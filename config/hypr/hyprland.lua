@@ -19,7 +19,7 @@ hl.monitor({
 	output = "",
 	mode = "1920x1080@60",
 	position = "auto",
-	scale = "1.25",
+	scale = "auto",
 })
 
 ---------------------
@@ -224,7 +224,7 @@ hl.config({
 		sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
 		touchpad = {
-			natural_scroll = false,
+			natural_scroll = true,
 		},
 	},
 })
