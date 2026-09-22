@@ -1,7 +1,8 @@
 # dotfiles – Arch + Hyprland (Quickshell, Glasmorphism)
 
-Desktop: Ryzen 5 5600G, GTX 1660 SUPER, Arch auf externer SSD (SanDisk Extreme) + Windows intern
-Laptop: Acer, Arch als Klon auf interner NVMe (Dual-Boot mit Windows 11)
+Läuft auf: Acer Laptop, Arch auf interner NVMe (Dual-Boot mit Windows 11),
+Intel-CPU mit integrierter Intel-Iris-Grafik (ursprünglich als Klon eines AMD/NVIDIA-Systems
+aufgesetzt, siehe docs/decisions.md und docs/open-issues.md).
 
 ## Aufbau
 

@@ -1,5 +1,17 @@
 *.psk
 *.key
+*.pem
 id_*
+.env
+.env.*
+*.token
+*secret*
+*password*
+*Password*
 .cache/
 generated/
+
+# OS/Editor-Kram
+.DS_Store
+*.swp
+*~
