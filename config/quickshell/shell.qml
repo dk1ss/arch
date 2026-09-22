@@ -168,7 +168,7 @@ ShellRoot {
                     anchors.centerIn: parent
                     text: "\uf1eb"
                     font.family: "Maple Mono NF"
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     color: "#" + adapter.textColor
                     opacity: bar.wifiConnected ? 1.0 : 0.35
                 }
@@ -187,7 +187,7 @@ ShellRoot {
                     anchors.centerIn: parent
                     text: "\uf294"
                     font.family: "Maple Mono NF"
-                    font.pixelSize: 12
+                    font.pixelSize: 15
                     color: Bluetooth.defaultAdapter?.enabled ? ("#" + adapter.textColor) : Qt.rgba(1, 1, 1, 0.35)
                 }
                 MouseArea { anchors.fill: parent; onClicked: bluetuiCmd.running = true }
@@ -208,7 +208,7 @@ ShellRoot {
                     Text {
                         text: bar.volumePct > 50 ? "\uf028" : "\uf027"
                         font.family: "Maple Mono NF"
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         color: "#" + adapter.textColor
                         horizontalAlignment: Text.AlignHCenter
                         Layout.preferredWidth: 16
@@ -247,7 +247,7 @@ ShellRoot {
                                bar.batteryPct > 25 ? "\uf242" :
                                bar.batteryPct > 10 ? "\uf243" : "\uf244")
                         font.family: "Maple Mono NF"
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         color: bar.batteryColor
                         horizontalAlignment: Text.AlignHCenter
                         Layout.preferredWidth: 16
@@ -274,7 +274,7 @@ ShellRoot {
                     anchors.centerIn: parent
                     text: "\uf011"
                     font.family: "Maple Mono NF"
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     color: "#" + adapter.textColor
                 }
                 MouseArea {
