@@ -1,5 +1,4 @@
 bibata-cursor-theme
-brave-bin
 btop-theme-catppuccin
 calcure
 catppuccin-gtk-theme-mocha
@@ -14,3 +13,4 @@ visual-studio-code-bin
 wiremix-git
 yay
 yay-debug
+zen-browser-bin

@@ -36,6 +36,7 @@ intel-ucode
 iwd
 jq
 kitty
+less
 linux
 linux-firmware
 linux-headers
@@ -46,6 +47,7 @@ neovim
 networkmanager
 nvidia-open-dkms
 nvidia-utils
+obsidian
 openssh
 os-prober
 pamixer
@@ -63,10 +65,12 @@ rtkit
 rustup
 sddm
 slurp
+sof-firmware
 starship
 sudo
 thunar
 unzip
+upower
 wireplumber
 wl-clipboard
 wpa_supplicant
