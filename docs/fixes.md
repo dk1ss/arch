@@ -32,3 +32,4 @@
 | Doppelter Windows-Eintrag (Laptop) | Firmware legt Eintrag für kopierte `bootmgfw.efi` an | `efibootmgr -b XXXX -B` |
 | Laptop-Klon bootet nicht korrekt | alte PARTUUID + `subvol=@` in cmdline, neue Partition ohne Subvolume | cmdline angepasst, `mkinitcpio -P` |
 | AUR/Mirror-Fehler (404 .sig) | fehlerhafter Mirror | `pacman -Syy` / reflector |
+| SUPER+L → schwarzer Screen statt Qylock | `themes_link`-Symlink zeigte auf `qylock-src` statt `.qylock-src` (Punkt fehlte) | Symlink neu gesetzt: `ln -s ~/.qylock-src/themes ~/.local/share/quickshell-lockscreen/themes_link` |
