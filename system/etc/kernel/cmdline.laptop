@@ -1,0 +1,1 @@
+root=PARTUUID=8a7f8126-0d2d-4fec-b727-d537a4d22d75 zswap.enabled=0 rw rootfstype=btrfs

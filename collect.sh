@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Kopiert die ECHTEN, aktuellen Configs von diesem System ins Repo.
+# Die echten Dateien sind maßgeblich (enthalten deine manuellen Anpassungen).
+# Aufruf aus dem Repo-Root: ./collect.sh
+set -u
+REPO="$(cd "$(dirname "$0")" && pwd)"
+
+copy() {  # copy <quelle> <ziel-relativ-im-repo>
+  local src="$1" dst="$REPO/$2"
+  if [ -e "$src" ]; then
+    mkdir -p "$(dirname "$dst")"
+    cp -r "$src" "$dst" && echo "  ok   $src"
+  else
+    echo "  --   fehlt: $src"
+  fi
+}
+
+echo "== ~/.config =="
+for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper \
+         matugen figlet calcure yazi; do
+  copy "$HOME/.config/$d" "config/"
+done
+copy "$HOME/.config/hypr/hyprland.lua"      "config/hypr/hyprland.lua"
+copy "$HOME/.config/hypr/themes"            "config/hypr/"
+copy "$HOME/.config/kitty/kitty.conf"       "config/kitty/kitty.conf"
+copy "$HOME/.config/dunst/dunstrc-base"     "config/dunst/dunstrc-base"
+copy "$HOME/.config/btop/btop.conf"         "config/btop/btop.conf"
+copy "$HOME/.config/btop/themes"            "config/btop/"
+copy "$HOME/.config/cava/config"            "config/cava/config"
+copy "$HOME/.config/starship.toml"          "config/starship.toml"
+copy "$HOME/.config/fastfetch"              "config/"
+copy "$HOME/.config/gtk-3.0/settings.ini"   "config/gtk-3.0/settings.ini"
+copy "$HOME/.config/gtk-4.0/settings.ini"   "config/gtk-4.0/settings.ini"
+
+echo "== ~/.local/bin =="
+for f in theme-switch toggle-launcher toggle-theme toggle-power toggle-wallpaper \
+         wallpaper-thumbs screenshot-region screenshot-full matrix; do
+  copy "$HOME/.local/bin/$f" "local/bin/$f"
+done
+
+echo "== Shell =="
+copy "$HOME/.bashrc" "home/.bashrc"
+copy "$HOME/.zshrc"  "home/.zshrc"
+
+echo "== System (sudo, nur lesen) =="
+for f in /etc/iwd/main.conf /etc/sddm.conf.d/theme.conf /etc/kernel/cmdline \
+         /etc/mkinitcpio.d/linux.preset /boot/loader/loader.conf; do
+  if sudo test -e "$f"; then
+    mkdir -p "$REPO/system$(dirname "$f")"
+    sudo cat "$f" > "$REPO/system$f" && echo "  ok   $f"
+  fi
+done
+sudo grep -v '^#' /etc/dhcpcd.conf | grep -E 'denyinterfaces' > "$REPO/system/etc/dhcpcd.denyinterfaces" 2>/dev/null
+
+echo "== Paketlisten =="
+pacman -Qqen > "$REPO/pkglist-repo.txt"
+pacman -Qqem > "$REPO/pkglist-aur.txt"
+
+echo
+echo "NICHT committen: /var/lib/iwd/*.psk (WLAN-Passwoerter), SSH-Keys, Tokens."
+echo "Fertig. Mit 'git diff' pruefen, was sich gegenueber den Referenzdateien geaendert hat."

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+THEME=$(cat ~/.local/state/current-theme 2>/dev/null || echo "tokyo-night")
+case "$THEME" in
+  catppuccin-mocha|dracula|rose-pine) COLOR=magenta ;;
+  tokyo-night) COLOR=blue ;;
+  nord) COLOR=cyan ;;
+  gruvbox) COLOR=yellow ;;
+  *) COLOR=green ;;
+esac
+cmatrix -C "$COLOR"

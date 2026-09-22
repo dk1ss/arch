@@ -1,0 +1,6 @@
+[color]
+;background = '#1a1b26'
+gradient = 1
+gradient_count = 2
+gradient_color_1 = '#565f89'
+gradient_color_2 = '#7aa2f7'

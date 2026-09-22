@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+SRC="$HOME/Pictures/wallpapers"
+THUMBS="$HOME/.cache/wallpaper-picker/thumbs"
+WIDE="$HOME/.cache/wallpaper-picker/wide"
+mkdir -p "$THUMBS" "$WIDE"
+
+for img in "$SRC"/*.jpg "$SRC"/*.jpeg "$SRC"/*.png; do
+    [ -f "$img" ] || continue
+    name=$(basename "$img")
+    thumb="$THUMBS/$name"
+    wide="$WIDE/$name"
+
+    if [ ! -f "$thumb" ] || [ "$img" -nt "$thumb" ]; then
+	magick "$img" -resize 560x840^ -gravity center -extent 560x840 -quality 90 "$thumb"
+    fi
+    if [ ! -f "$wide" ] || [ "$img" -nt "$wide" ]; then
+        magick "$img" -resize 900x900 -quality 85 "$wide"
+    fi
+done
+
+for f in "$THUMBS"/* "$WIDE"/*; do
+    [ -f "$f" ] || continue
+    name=$(basename "$f")
+    if [ ! -f "$SRC/$name" ]; then
+        rm -f "$f"
+    fi
+done

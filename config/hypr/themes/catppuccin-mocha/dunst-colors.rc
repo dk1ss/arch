@@ -1,0 +1,19 @@
+[global]
+    frame_color = "#ffffff2e"
+    background = "#00000059"
+    foreground = "#cdd6f4"
+
+[urgency_low]
+    background = "#00000059"
+    foreground = "#cdd6f4"
+    frame_color = "#ffffff2e"
+
+[urgency_normal]
+    background = "#00000059"
+    foreground = "#cdd6f4"
+    frame_color = "#ffffff2e"
+
+[urgency_critical]
+    background = "#00000059"
+    foreground = "#cdd6f4"
+    frame_color = "#ffffff2e"

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+THEMES_DIR="$HOME/.config/hypr/themes"
+
+declare -A GTK_THEME_NAME=(
+  [catppuccin-mocha]="catppuccin-mocha-mauve-standard+default"
+  [nord]="Nordic"
+  [tokyo-night]="Tokyonight-Dark"
+  [gruvbox]="Gruvbox-Orange-Dark"
+)
+
+declare -A BTOP_THEME=(
+  [catppuccin-mocha]=catppuccin_mocha [tokyo-night]=tokyo-night
+  [nord]=nord [gruvbox]=gruvbox_dark [dark]=dark
+)
+
+if [ "$1" = "matugen" ]; then
+  WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null)
+  if [ -z "$WALL" ]; then
+    echo "Kein Wallpaper gesetzt, matugen braucht eins."
+    exit 1
+  fi
+  matugen image "$WALL" --source-color-index 0
+  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=Adwaita/" ~/.config/gtk-3.0/settings.ini 2>/dev/null || true
+  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=Adwaita/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" 2>/dev/null || true
+  echo "matugen" > ~/.local/state/current-theme
+  notify-send "Theme gewechselt" "matugen"
+  exit 0
+fi
+
+if [ -n "${1:-}" ]; then
+    choice="$1"
+else
+    echo "Usage: theme-switch <name>"
+    exit 1
+fi
+[ -z "$choice" ] && exit 0
+
+SRC="$THEMES_DIR/$choice"
+[ -d "$SRC" ] || { notify-send "Theme '$choice' nicht gefunden"; exit 1; }
+
+cp "$SRC/colors.json" ~/.config/quickshell/colors.json
+cp "$SRC/colors.lua" ~/.config/hypr/colors.lua
+cp "$SRC/kitty-colors.conf" ~/.config/kitty/colors.conf
+cp "$SRC/cava-colors" ~/.config/cava/config
+
+cat ~/.config/dunst/dunstrc-base "$SRC/dunst-colors.rc" > ~/.config/dunst/dunstrc
+pkill -9 dunst 2>/dev/null
+dunst &
+
+GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
+if [ -n "$GTK_NAME" ]; then
+  rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
+else
+  cp "$SRC/gtk-colors.css" ~/.config/gtk-3.0/gtk.css
+  cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
+  GTK_NAME="Adwaita"
+fi
+
+mkdir -p ~/.local/state
+echo "$choice" > ~/.local/state/current-theme
+
+if [ -n "${BTOP_THEME[$choice]:-}" ]; then
+  sed -i "s/^color_theme = .*/color_theme = \"${BTOP_THEME[$choice]}\"/" ~/.config/btop/btop.conf 2>/dev/null || true
+fi
+
+sed -i "s/^gtk-theme-name=.*/gtk-theme-name=${GTK_NAME}/" ~/.config/gtk-3.0/settings.ini 2>/dev/null || true
+sed -i "s/^gtk-theme-name=.*/gtk-theme-name=${GTK_NAME}/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
+gsettings set org.gnome.desktop.interface gtk-theme "$GTK_NAME" 2>/dev/null || true
+
+hyprctl reload >/dev/null 2>&1 || true
+makoctl reload >/dev/null 2>&1 || true
+notify-send "Theme gewechselt" "$choice"

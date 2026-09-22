@@ -1,0 +1,37 @@
+format = """
+$os\
+$directory\
+$character"""
+
+[username]
+show_always = true
+format = "[ $user ]"
+disabled = false
+
+[directory]
+format = "[ $path ]($style)"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = " "
+"Pictures" = " "
+
+[git_branch]
+symbol = ""
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+format = "[($all_status$ahead_behind )]($style)"
+
+[os]
+format = "[ $symbol ]($style)"
+disabled = false
+
+[os.symbols]
+Windows = "󰍲"
+Macos = "󰀵"
+Linux = "󰌽"
+Amazon = ""
+Android = ""
+Arch = "󰣇"

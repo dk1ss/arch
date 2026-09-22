@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+CONFIG="$HOME/.config/quickshell-wallpaper"
+PID=$(pgrep -f "quickshell -p $CONFIG")
+if [ -n "$PID" ]; then
+    kill $PID
+else
+    ~/.local/bin/wallpaper-thumbs
+    quickshell -p "$CONFIG" &
+fi

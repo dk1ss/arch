@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# REKONSTRUIERTE REFERENZ-VERSION von ~/.local/bin/theme-switch
+# Maßgeblich ist deine echte Datei (collect.sh kopiert sie nach local/bin/theme-switch).
+# Diese Version enthaelt alle Fixes aus der Session in bereinigter Form.
+
+THEMES_DIR="$HOME/.config/hypr/themes"
+
+declare -A GTK_THEME_NAME=(
+  [catppuccin-mocha]="catppuccin-mocha-mauve-standard+default"
+  [nord]="Nordic"
+  [tokyo-night]="Tokyonight-Dark"
+  [gruvbox]="Gruvbox-Orange-Dark"
+)
+declare -A BTOP_THEME=(
+  [catppuccin-mocha]=catppuccin_mocha [tokyo-night]=tokyo-night
+  [nord]=nord [gruvbox]=gruvbox_dark [dark]=dark
+)
+
+if [ -n "${1:-}" ]; then
+  choice="$1"
+else
+  echo "Usage: theme-switch <name>   (Auswahl-UI: SUPER+T)"
+  exit 1
+fi
+
+set_gtk() {
+  local name="$1"
+  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=${name}/" ~/.config/gtk-3.0/settings.ini 2>/dev/null || true
+  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=${name}/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
+  sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=1/" ~/.config/gtk-3.0/settings.ini 2>/dev/null \
+    || echo "gtk-application-prefer-dark-theme=1" >> ~/.config/gtk-3.0/settings.ini
+  gsettings set org.gnome.desktop.interface gtk-theme "$name" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+}
+
+# --- matugen: Farben dynamisch aus aktuellem Wallpaper ---
+if [ "$choice" = "matugen" ]; then
+  WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null)
+  [ -z "$WALL" ] && { echo "Kein Wallpaper gesetzt, matugen braucht eins."; exit 1; }
+  # --source-color-index 0 = dominanteste Farbe, KEINE interaktive Abfrage
+  matugen image "$WALL" --source-color-index 0
+  set_gtk "Adwaita"   # matugen schreibt gtk.css, Basis-Theme muss Adwaita sein
+  echo "matugen" > ~/.local/state/current-theme
+  notify-send "Theme gewechselt" "matugen (aus Wallpaper)"
+  exit 0
+fi
+
+SRC="$THEMES_DIR/$choice"
+[ -d "$SRC" ] || { echo "Theme '$choice' nicht gefunden"; exit 1; }
+
+cp "$SRC/colors.json"       ~/.config/quickshell/colors.json
+cp "$SRC/colors.lua"        ~/.config/hypr/colors.lua
+cp "$SRC/kitty-colors.conf" ~/.config/kitty/colors.conf
+cp "$SRC/cava-colors"       ~/.config/cava/config
+
+# dunst: Basis-Config + Theme-Farben zusammenfuegen, dunst neu starten (kein Live-Reload)
+cat ~/.config/dunst/dunstrc-base "$SRC/dunst-colors.rc" > ~/.config/dunst/dunstrc
+pkill -9 dunst 2>/dev/null
+dunst &
+
+# GTK: echtes Theme falls vorhanden, sonst Adwaita + gtk-colors.css als Override
+GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
+if [ -n "$GTK_NAME" ]; then
+  rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
+else
+  cp "$SRC/gtk-colors.css" ~/.config/gtk-3.0/gtk.css
+  cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
+  GTK_NAME="Adwaita"     # NICHT "Adwaita:dark" – das ist kein gueltiger Theme-Name
+fi
+set_gtk "$GTK_NAME"
+
+if [ -n "${BTOP_THEME[$choice]:-}" ]; then
+  sed -i "s/^color_theme = .*/color_theme = \"${BTOP_THEME[$choice]}\"/" ~/.config/btop/btop.conf 2>/dev/null || true
+fi
+
+mkdir -p ~/.local/state
+echo "$choice" > ~/.local/state/current-theme
+hyprctl reload >/dev/null 2>&1 || true
+notify-send "Theme gewechselt" "$choice"
