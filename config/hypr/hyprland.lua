@@ -29,7 +29,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal = "kitty"
 local fileManager = "kitty -e yazi"
-local browser = "brave"
+local browser = "zen-browser"
 
 -------------------
 ---- AUTOSTART ----
