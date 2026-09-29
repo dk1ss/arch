@@ -172,7 +172,9 @@ ShellRoot {
 
             Row {
                 id: leftRow
-                anchors.centerIn: parent
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 0
                 Repeater {
                     model: 10
@@ -184,12 +186,16 @@ ShellRoot {
                         property bool isActive: Hyprland.focusedWorkspace?.id === wsId
                         property bool isUrgent: (ws?.urgent ?? false) && !isActive
 
-                        // Abstand zum vorherigen Punkt steckt mit in der Breite,
-                        // so klappt ein Punkt samt Abstand weich auf und zu.
+                        // reveal: 0 = eingeklappt, 1 = sichtbar. Nur das wird beim Auftauchen/
+                        // Verschwinden animiert. Beim Wechseln des aktiven Punkts folgt die Breite
+                        // dem Punkt direkt, sonst frisst er kurz den Abstand zum Nachbarn.
+                        property real reveal: shown ? 1 : 0
+                        Behavior on reveal { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+
                         height: 32
-                        width: shown ? dot.width + (index === 0 ? 0 : 8) : 0
+                        width: reveal * (dot.width + (index === 0 ? 0 : 8))
+                        opacity: reveal
                         clip: true
-                        Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
 
                         Rectangle {
                             id: dot
@@ -201,7 +207,7 @@ ShellRoot {
                             color: slot.isActive ? ("#" + adapter.primary) :
                                    slot.isUrgent ? "#ff9500" :
                                    slot.ws ? ("#" + adapter.secondary) : Qt.rgba(1, 1, 1, 0.15)
-                            Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+                            Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
 
                             // Dringender Workspace pulsiert leicht, bis du hinwechselst
                             SequentialAnimation on opacity {
@@ -422,7 +428,7 @@ ShellRoot {
                     anchors.centerIn: parent
                     text: "power_settings_new"
                     font.family: "Material Symbols Rounded"
-                    font.pixelSize: 17
+                    font.pixelSize: 18
                     color: "#" + adapter.textColor
                 }
                 MouseArea {
