@@ -16,14 +16,13 @@ copy() {  # copy <quelle> <ziel-relativ-im-repo>
 }
 
 echo "== ~/.config =="
-for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper quickshell-osd \
+for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper quickshell-osd quickshell-notify \
          matugen figlet calcure yazi; do
   copy "$HOME/.config/$d" "config/"
 done
 copy "$HOME/.config/hypr/hyprland.lua"      "config/hypr/hyprland.lua"
 copy "$HOME/.config/hypr/themes"            "config/hypr/"
 copy "$HOME/.config/kitty/kitty.conf"       "config/kitty/kitty.conf"
-copy "$HOME/.config/dunst/dunstrc-base"     "config/dunst/dunstrc-base"
 copy "$HOME/.config/btop/btop.conf"         "config/btop/btop.conf"
 copy "$HOME/.config/btop/themes"            "config/btop/"
 copy "$HOME/.config/cava/config"            "config/cava/config"

@@ -45,7 +45,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("sleep 1 && bash -c 'awww img \"$(cat ~/.local/state/current-wallpaper 2>/dev/null || echo ~/Pictures/wallpapers/img.jpg)\"'")
 	hl.exec_cmd("quickshell")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-osd")
-	hl.exec_cmd("dunst")
+	hl.exec_cmd("quickshell -p ~/.config/quickshell-notify")
 end)
 
 -------------------------------
@@ -382,5 +382,5 @@ hl.layer_rule({ name = "glass-bar", match = { namespace = "quickshell" }, blur =
 hl.layer_rule({ name = "glass-launcher", match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-theme", match = { namespace = "theme-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-power", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.05 })
-hl.layer_rule({ name = "glass-dunst", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, blur = true, ignore_alpha = 0.05 })
+   hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })

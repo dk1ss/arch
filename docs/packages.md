@@ -22,7 +22,8 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | thunar | GUI-Dateimanager (Fallback) |
 | reflector | Mirrorliste bei Download-Fehlern |
 | dosfstools, rsync, arch-install-scripts | Laptop-Klon (mkfs.fat, Kopie, genfstab/arch-chroot) |
-
+playerctl
+brightnessctl
 ## AUR (yay)
 
 | Paket | Zweck |

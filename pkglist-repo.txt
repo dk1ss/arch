@@ -13,7 +13,6 @@ cmatrix
 dhcpcd
 discord
 dosfstools
-dunst
 efibootmgr
 fastfetch
 fd
@@ -57,6 +56,7 @@ pamixer
 pipewire-alsa
 pipewire-jack
 pipewire-pulse
+playerctl
 poppler
 qt6-5compat
 qt6-imageformats
