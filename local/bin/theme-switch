@@ -2,6 +2,7 @@
 set -euo pipefail
 
 THEMES_DIR="$HOME/.config/hypr/themes"
+STATE="$HOME/.local/state/current-theme"
 
 declare -A GTK_THEME_NAME=(
   [catppuccin-mocha]="catppuccin-mocha-mauve-standard+default"
@@ -15,41 +16,51 @@ declare -A BTOP_THEME=(
   [nord]=nord [gruvbox]=gruvbox_dark [dark]=dark
 )
 
-if [ "$1" = "matugen" ]; then
-  WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null)
+choice="${1:-}"
+if [ -z "$choice" ]; then
+  echo "Usage: theme-switch <name>"
+  exit 1
+fi
+
+set_gtk() {
+  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$1/" ~/.config/gtk-3.0/settings.ini 2>/dev/null || true
+  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$1/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface gtk-theme "$1" 2>/dev/null || true
+}
+
+# --- matugen: Farben aus dem aktuellen Wallpaper ---
+if [ "$choice" = "matugen" ]; then
+  WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null || true)
   if [ -z "$WALL" ]; then
-    echo "No wallpaper set, matugen needs one."
+    notify-send "Theme" "No wallpaper set, matugen needs one." || true
     exit 1
   fi
+  mkdir -p "$(dirname "$STATE")"
+  echo "matugen" > "$STATE"
   matugen image "$WALL" --source-color-index 0
-  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=Adwaita/" ~/.config/gtk-3.0/settings.ini 2>/dev/null || true
-  sed -i "s/^gtk-theme-name=.*/gtk-theme-name=Adwaita/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
-  gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" 2>/dev/null || true
-  echo "matugen" > ~/.local/state/current-theme
-  notify-send "Theme changed" "matugen"
+  set_gtk "Adwaita"
+  notify-send "Theme changed" "Matugen" || true
   exit 0
 fi
 
-if [ -n "${1:-}" ]; then
-    choice="$1"
-else
-    echo "Usage: theme-switch <name>"
-    exit 1
-fi
-[ -z "$choice" ] && exit 0
-
+# --- feste Themes ---
 SRC="$THEMES_DIR/$choice"
-[ -d "$SRC" ] || { notify-send "Theme '$choice' not found"; exit 1; }
+if [ ! -d "$SRC" ]; then
+  notify-send "Theme" "Theme '$choice' not found" || true
+  exit 1
+fi
 
-cp "$SRC/colors.json" ~/.config/quickshell/colors.json
-cp "$SRC/colors.lua" ~/.config/hypr/colors.lua
+# Gleich am Anfang merken, damit ein späterer Fehler das nicht verhindert
+mkdir -p "$(dirname "$STATE")"
+echo "$choice" > "$STATE"
+
+mkdir -p ~/.config/kitty ~/.config/cava
+cp "$SRC/colors.json"       ~/.config/quickshell/colors.json
+cp "$SRC/colors.lua"        ~/.config/hypr/colors.lua
 cp "$SRC/kitty-colors.conf" ~/.config/kitty/colors.conf
-cp "$SRC/cava-colors" ~/.config/cava/config
+cp "$SRC/cava-colors"       ~/.config/cava/config
 
-cat ~/.config/dunst/dunstrc-base "$SRC/dunst-colors.rc" > ~/.config/dunst/dunstrc
-pkill -9 dunst 2>/dev/null
-dunst &
-
+# GTK: echtes Theme falls vorhanden, sonst Adwaita + gtk-colors.css
 GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
 if [ -n "$GTK_NAME" ]; then
   rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
@@ -58,18 +69,14 @@ else
   cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
   GTK_NAME="Adwaita"
 fi
-
-mkdir -p ~/.local/state
-echo "$choice" > ~/.local/state/current-theme
+set_gtk "$GTK_NAME"
 
 if [ -n "${BTOP_THEME[$choice]:-}" ]; then
   sed -i "s/^color_theme = .*/color_theme = \"${BTOP_THEME[$choice]}\"/" ~/.config/btop/btop.conf 2>/dev/null || true
 fi
 
-sed -i "s/^gtk-theme-name=.*/gtk-theme-name=${GTK_NAME}/" ~/.config/gtk-3.0/settings.ini 2>/dev/null || true
-sed -i "s/^gtk-theme-name=.*/gtk-theme-name=${GTK_NAME}/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
-gsettings set org.gnome.desktop.interface gtk-theme "$GTK_NAME" 2>/dev/null || true
-
 hyprctl reload >/dev/null 2>&1 || true
-makoctl reload >/dev/null 2>&1 || true
-notify-send "Theme changed" "$choice"
+
+# "tokyo-night" -> "Tokyo Night" für die Benachrichtigung
+pretty=$(echo "$choice" | sed -E 's/[-_]/ /g; s/(^| )(.)/\1\u\2/g')
+notify-send "Theme changed" "$pretty" || true
