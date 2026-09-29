@@ -4,7 +4,6 @@ awww
 base
 base-devel
 bluetui
-brightnessctl
 btop
 btrfs-progs
 cava

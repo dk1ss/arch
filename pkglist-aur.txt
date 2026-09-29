@@ -7,7 +7,6 @@ maplemono-nf-unhinted
 mpvpaper
 nordic-theme
 spotify
-ttf-material-symbols-variable-git
 ttf-rubik-vf
 visual-studio-code-bin
 wiremix-git

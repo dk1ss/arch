@@ -3,9 +3,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Bluetooth
-import Quickshell.Widgets
 import QtQuick
-import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
@@ -77,7 +75,6 @@ ShellRoot {
             onFileChanged: reload()
             JsonAdapter {
                 id: adapter
-                property string surface: "1a1a1a"
                 property string textColor: "e2e2e2"
                 property string primary: "ffffff"
                 property string secondary: "c6c6c6"
@@ -90,12 +87,7 @@ ShellRoot {
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
         property bool muted: sink?.audio?.muted ?? false
 
-        function adjustVolume(delta) {
-            if (!sink?.audio) return
-            sink.audio.muted = false
-            sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + delta))
-        }
-
+        
         // --- Akku ---
         property var batteryDevice: UPower.displayDevice
         property real batteryPct: bar.batteryDevice ? Math.round(bar.batteryDevice.percentage * 100) : 0
@@ -381,9 +373,9 @@ ShellRoot {
                                 Text {
                                     anchors.centerIn: parent
                                     visible: bar.batteryCharging
-                                    text: ""
-                                    font.family: "Maple Mono NF"
-                                    font.pixelSize: 8
+                                    text: "\ue1b4"   // Lucide: zap
+                                    font.family: "lucide"
+                                    font.pixelSize: 9
                                     color: "white"
                                     style: Text.Outline
                                     styleColor: Qt.rgba(0, 0, 0, 0.8)
