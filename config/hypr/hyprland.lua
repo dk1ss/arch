@@ -1,4 +1,4 @@
--- This is an example Hyprland Lua config file.
+#-- This is an example Hyprland Lua config file.
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/Configuring/Start/
 
@@ -311,8 +311,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n100 set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n100 set 5%-"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -383,3 +383,4 @@ hl.layer_rule({ name = "glass-launcher", match = { namespace = "launcher" }, blu
 hl.layer_rule({ name = "glass-theme", match = { namespace = "theme-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-power", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-dunst", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.05 })
+hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, blur = true, ignore_alpha = 0.05 })

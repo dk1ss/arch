@@ -49,23 +49,30 @@ ShellRoot {
         property int brightnessPct: 100
         property bool brightnessSeen: false
 
-        Process {
+	Process {
             running: true
             command: ["bash", "-c",
                 "d=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1); " +
                 "[ -z \"$d\" ] && exit 0; " +
                 "read -r max < \"$d/max_brightness\"; prev=''; " +
                 "while :; do read -r cur < \"$d/brightness\"; " +
-                "if [ \"$cur\" != \"$prev\" ]; then echo $((cur * 100 / max)); prev=$cur; fi; " +
+                "if [ \"$cur\" != \"$prev\" ]; then echo \"$cur $max\"; prev=$cur; fi; " +
                 "sleep 0.05; done"]
-            stdout: SplitParser {
+
+	    stdout: SplitParser {
                 onRead: data => {
-                    osd.brightnessPct = parseInt(data)
+                    const parts = data.trim().split(" ").map(Number)
+                    // Untergrenze muss zu "-n150" in hyprland.lua passen
+                    const minRaw = 150
+                    const p = Math.pow(parts[0] / parts[1], 1 / 4)
+                    const pMin = Math.pow(minRaw / parts[1], 1 / 4)
+                    osd.brightnessPct = Math.round(100 * Math.max(0, (p - pMin) / (1 - pMin)))
                     if (osd.brightnessSeen) osd.show("brightness")
                     osd.brightnessSeen = true
                 }
             }
-        }
+	
+        }        
 
         // --- Anzeigen / Ausblenden ---
         property string mode: "volume"
@@ -86,7 +93,7 @@ ShellRoot {
         Rectangle {
             anchors.fill: parent
             radius: 18
-            color: Qt.rgba(0, 0, 0, 0.45)
+            color: Qt.rgba(0, 0, 0, 0.35)
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.18)
 
@@ -95,16 +102,20 @@ ShellRoot {
                 anchors.margins: 14
                 spacing: 12
 
-                Text {
-                    text: osd.mode === "brightness" ? "\uf185" :
-                          (osd.volumePct > 50 ? "\uf028" : "\uf027")
-                    font.family: "Maple Mono NF"
-                    font.pixelSize: 16
+		Text {
+                    // Lucide: sun-dim / sun-medium / sun  bzw.  volume-x / volume / volume-1 / volume-2
+                    text: osd.mode === "brightness"
+                          ? (osd.brightnessPct < 34 ? "\ue299" : osd.brightnessPct < 67 ? "\ue2b1" : "\ue178")
+                          : (osd.muted ? "\ue1ac" :
+                             osd.volumePct === 0 ? "\ue1a9" :
+                             osd.volumePct < 50 ? "\ue1aa" : "\ue1ab")
+                    font.family: "lucide"
+                    font.pixelSize: 18
                     color: "#" + adapter.textColor
                     opacity: (osd.mode === "volume" && osd.muted) ? 0.35 : 1.0
                     horizontalAlignment: Text.AlignHCenter
-                    Layout.preferredWidth: 18
-                }
+                    Layout.preferredWidth: 20
+                }                
 
                 Rectangle {
                     Layout.fillWidth: true
