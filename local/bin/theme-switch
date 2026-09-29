@@ -18,7 +18,7 @@ declare -A BTOP_THEME=(
 if [ "$1" = "matugen" ]; then
   WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null)
   if [ -z "$WALL" ]; then
-    echo "Kein Wallpaper gesetzt, matugen braucht eins."
+    echo "No wallpaper set, matugen needs one."
     exit 1
   fi
   matugen image "$WALL" --source-color-index 0
@@ -26,7 +26,7 @@ if [ "$1" = "matugen" ]; then
   sed -i "s/^gtk-theme-name=.*/gtk-theme-name=Adwaita/" ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
   gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" 2>/dev/null || true
   echo "matugen" > ~/.local/state/current-theme
-  notify-send "Theme gewechselt" "matugen"
+  notify-send "Theme changed" "matugen"
   exit 0
 fi
 
@@ -39,7 +39,7 @@ fi
 [ -z "$choice" ] && exit 0
 
 SRC="$THEMES_DIR/$choice"
-[ -d "$SRC" ] || { notify-send "Theme '$choice' nicht gefunden"; exit 1; }
+[ -d "$SRC" ] || { notify-send "Theme '$choice' not found"; exit 1; }
 
 cp "$SRC/colors.json" ~/.config/quickshell/colors.json
 cp "$SRC/colors.lua" ~/.config/hypr/colors.lua
@@ -72,4 +72,4 @@ gsettings set org.gnome.desktop.interface gtk-theme "$GTK_NAME" 2>/dev/null || t
 
 hyprctl reload >/dev/null 2>&1 || true
 makoctl reload >/dev/null 2>&1 || true
-notify-send "Theme gewechselt" "$choice"
+notify-send "Theme changed" "$choice"

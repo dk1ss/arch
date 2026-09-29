@@ -16,7 +16,7 @@ copy() {  # copy <quelle> <ziel-relativ-im-repo>
 }
 
 echo "== ~/.config =="
-for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper \
+for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper quickshell-osd \
          matugen figlet calcure yazi; do
   copy "$HOME/.config/$d" "config/"
 done

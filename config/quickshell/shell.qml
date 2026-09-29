@@ -10,6 +10,57 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
 ShellRoot {
+
+    // Ein Eintrag in der Status-Pille: Icon, beim Drüberfahren klappt ein Text aus.
+    component StatusItem: Item {
+        id: item
+        property string icon: ""
+        property string label: ""
+        property bool dimmed: false
+        property color fg: "white"
+        signal clicked()
+
+        readonly property bool hovered: mouse.containsMouse
+        height: 32
+        clip: true
+        width: 30 + (hovered && label !== "" ? labelText.width + 8 : 0)
+        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+
+        Text {
+            x: 0
+            width: 30
+            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            text: item.icon
+            font.family: "Material Symbols Rounded"
+            font.pixelSize: 18
+            color: item.fg
+            opacity: item.dimmed ? 0.45 : 1.0
+        }
+
+        Text {
+            id: labelText
+            x: 30
+            width: Math.min(implicitWidth, 130)
+            elide: Text.ElideRight
+            anchors.verticalCenter: parent.verticalCenter
+            text: item.label
+            font.family: "Maple Mono NF"
+            font.pixelSize: 12
+            font.bold: true
+            color: item.fg
+            opacity: item.hovered ? 1.0 : 0.0
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+        }
+
+        MouseArea {
+            id: mouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: item.clicked()
+        }
+    }
+
     PanelWindow {
         id: bar
         anchors.top: true
@@ -33,6 +84,7 @@ ShellRoot {
             }
         }
 
+        // --- Lautstärke ---
         PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
         property var sink: Pipewire.defaultAudioSink
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
@@ -44,6 +96,7 @@ ShellRoot {
             sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + delta))
         }
 
+        // --- Akku ---
         property var batteryDevice: UPower.displayDevice
         property real batteryPct: bar.batteryDevice ? Math.round(bar.batteryDevice.percentage * 100) : 0
         property bool batteryCharging: bar.batteryDevice ? bar.batteryDevice.state === UPowerDeviceState.Charging : false
@@ -52,8 +105,14 @@ ShellRoot {
                                       (bar.batteryPct <= 15 ? "#ff3b30" :
                                        bar.batteryPct <= 30 ? "#ff9500" : ("#" + adapter.textColor))
 
+        // --- Bluetooth ---
+        property bool btEnabled: Bluetooth.defaultAdapter?.enabled ?? false
+        property var btDevice: Bluetooth.devices.values.find(d => d.connected) ?? null
+
+        // --- WLAN ---
         property bool wifiConnected: false
         property string wifiSsid: ""
+        property int wifiStrength: 0   // 0-100, aus RSSI umgerechnet
 
         // HINWEIS: Interface "wlan0" ist hart kodiert (auf dem Laptop pruefen: ip link)
         Process {
@@ -65,9 +124,12 @@ ShellRoot {
                     if (text.includes("Connected network")) {
                         bar.wifiConnected = true
                         bar.wifiSsid = text.split("Connected network")[1].split("\n")[0].trim()
+                        const m = text.match(/^\s*RSSI\s+(-?\d+)/m)
+                        if (m) bar.wifiStrength = Math.max(0, Math.min(100, 2 * (parseInt(m[1]) + 100)))
                     } else {
                         bar.wifiConnected = false
                         bar.wifiSsid = ""
+                        bar.wifiStrength = 0
                     }
                 }
             }
@@ -148,7 +210,7 @@ ShellRoot {
             MouseArea { anchors.fill: parent; onClicked: calcureCmd.running = true }
         }
 
-        // --- Rechts: Wifi / Bluetooth / Lautstaerke / Akku / Power ---
+        // --- Rechts: eine Status-Pille + Power ---
         Row {
             id: rightIslands
             anchors.right: parent.right
@@ -156,99 +218,129 @@ ShellRoot {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
+            // Status-Pille: WLAN, Bluetooth, Lautstärke, Akku
             Rectangle {
-                width: 32
                 height: 32
+                width: statusRow.implicitWidth + 12
                 radius: 18
                 color: Qt.rgba(0, 0, 0, 0.35)
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.18)
-                Text {
-                    id: wifiIcon
-                    anchors.centerIn: parent
-                    text: "\uf1eb"
-                    font.family: "Maple Mono NF"
-                    font.pixelSize: 13
-                    color: "#" + adapter.textColor
-                    opacity: bar.wifiConnected ? 1.0 : 0.35
-                }
-                MouseArea { anchors.fill: parent; onClicked: iwctlCmd.running = true }
-            }
 
-            Rectangle {
-                width: 32
-                height: 32
-                radius: 18
-                color: Qt.rgba(0, 0, 0, 0.35)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.18)
-                Text {
-                    id: btIcon
+                Row {
+                    id: statusRow
                     anchors.centerIn: parent
-                    text: "\uf294"
-                    font.family: "Maple Mono NF"
-                    font.pixelSize: 15
-                    color: Bluetooth.defaultAdapter?.enabled ? ("#" + adapter.textColor) : Qt.rgba(1, 1, 1, 0.35)
-                }
-                MouseArea { anchors.fill: parent; onClicked: bluetuiCmd.running = true }
-            }
+                    spacing: 0
 
-	    Rectangle {
-                width: 32
-                height: 32
-                radius: 18
-                color: Qt.rgba(0, 0, 0, 0.35)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.18)
-                Text {
-                    anchors.centerIn: parent
-                    text: bar.volumePct > 50 ? "\uf028" : "\uf027"
-                    font.family: "Maple Mono NF"
-                    font.pixelSize: 12
-                    color: "#" + adapter.textColor
-                    opacity: bar.muted ? 0.35 : 1.0
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: audioCmd.running = true
-                    onWheel: wheel => bar.adjustVolume(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
-                }
-            }            
-
-            Rectangle {
-                visible: bar.batteryPresent
-                width: batteryContent.implicitWidth + 20
-                height: 32
-                radius: 18
-                color: Qt.rgba(0, 0, 0, 0.35)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.18)
-                RowLayout {
-                    id: batteryContent
-                    anchors.centerIn: parent
-                    spacing: 3
-                    Text {
-                        text: bar.batteryCharging ? "\uf0e7" :
-                              (bar.batteryPct > 75 ? "\uf240" :
-                               bar.batteryPct > 50 ? "\uf241" :
-                               bar.batteryPct > 25 ? "\uf242" :
-                               bar.batteryPct > 10 ? "\uf243" : "\uf244")
-                        font.family: "Maple Mono NF"
-                        font.pixelSize: 13
-                        color: bar.batteryColor
-                        horizontalAlignment: Text.AlignHCenter
-                        Layout.preferredWidth: 16
+                    // WLAN: Balken je nach Signalstärke, Netzwerkname beim Drüberfahren
+                    StatusItem {
+                        fg: "#" + adapter.textColor
+                        icon: !bar.wifiConnected ? "signal_wifi_off" :
+                              bar.wifiStrength > 80 ? "signal_wifi_4_bar" :
+                              bar.wifiStrength > 60 ? "network_wifi_3_bar" :
+                              bar.wifiStrength > 40 ? "network_wifi_2_bar" :
+                              bar.wifiStrength > 20 ? "network_wifi_1_bar" : "signal_wifi_0_bar"
+                        dimmed: !bar.wifiConnected
+                        label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
+                        onClicked: iwctlCmd.running = true
                     }
-                    Text {
-                        text: String(bar.batteryPct).padStart(3, " ") + "%"
-                        font.family: "Maple Mono NF"
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: bar.batteryColor
+
+                    // Bluetooth: verbundenes Gerät beim Drüberfahren
+                    StatusItem {
+                        fg: "#" + adapter.textColor
+                        icon: !bar.btEnabled ? "bluetooth_disabled" :
+                              bar.btDevice ? "bluetooth_connected" : "bluetooth"
+                        dimmed: !bar.btEnabled
+                        label: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
+                        onClicked: bluetuiCmd.running = true
+                    }
+
+                    // Lautstärke: Prozent beim Drüberfahren
+                    StatusItem {
+                        fg: "#" + adapter.textColor
+                        icon: bar.muted ? "volume_off" :
+                              bar.volumePct === 0 ? "volume_mute" :
+                              bar.volumePct < 50 ? "volume_down" : "volume_up"
+                        dimmed: bar.muted
+                        label: bar.muted ? "Muted" : bar.volumePct + "%"
+                        onClicked: audioCmd.running = true
+                    }
+
+                    // Akku: selbst gezeichnet, Prozent beim Drüberfahren
+                    Item {
+                        id: batteryItem
+                        visible: bar.batteryPresent
+                        height: 32
+                        clip: true
+                        property bool hovered: batteryHover.containsMouse
+                        width: 34 + (hovered ? batteryPctText.implicitWidth + 8 : 0)
+                        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+
+                        Item {
+                            x: 5
+                            width: 24
+                            height: 11
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Rectangle {
+                                width: 21
+                                height: 11
+                                radius: 3
+                                color: "transparent"
+                                border.width: 1.5
+                                border.color: Qt.rgba(1, 1, 1, 0.55)
+
+                                Rectangle {
+                                    x: 2.5
+                                    y: 2.5
+                                    height: parent.height - 5
+                                    width: Math.max(1.5, (parent.width - 5) * Math.min(100, bar.batteryPct) / 100)
+                                    radius: 1.5
+                                    color: bar.batteryColor
+                                    Behavior on width { NumberAnimation { duration: 200 } }
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: bar.batteryCharging
+                                    text: ""
+                                    font.family: "Maple Mono NF"
+                                    font.pixelSize: 8
+                                    color: "white"
+                                    style: Text.Outline
+                                    styleColor: Qt.rgba(0, 0, 0, 0.8)
+                                }
+                            }
+
+                            Rectangle {
+                                x: 22
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: 5
+                                radius: 1
+                                color: Qt.rgba(1, 1, 1, 0.55)
+                            }
+                        }
+
+                        Text {
+                            id: batteryPctText
+                            x: 34
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: bar.batteryPct + "%"
+                            font.family: "Maple Mono NF"
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: bar.batteryColor
+                            opacity: batteryItem.hovered ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 160 } }
+                        }
+
+                        MouseArea { id: batteryHover; anchors.fill: parent; hoverEnabled: true }
                     }
                 }
             }
 
+            // Power bleibt ein eigener Kreis
             Rectangle {
                 width: 32
                 height: 32
@@ -257,11 +349,10 @@ ShellRoot {
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.18)
                 Text {
-                    id: powerIcon
                     anchors.centerIn: parent
-                    text: "\uf011"
-                    font.family: "Maple Mono NF"
-                    font.pixelSize: 13
+                    text: "power_settings_new"
+                    font.family: "Material Symbols Rounded"
+                    font.pixelSize: 17
                     color: "#" + adapter.textColor
                 }
                 MouseArea {

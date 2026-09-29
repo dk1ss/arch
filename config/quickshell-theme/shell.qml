@@ -142,7 +142,6 @@ ShellRoot {
                         clip: true
                         model: root.filteredThemes
                         spacing: 2
-                        onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
                         delegate: Rectangle {
                             width: list.width
                             height: 44

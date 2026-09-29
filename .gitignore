@@ -15,3 +15,4 @@ generated/
 .DS_Store
 *.swp
 *~
+*.bak
