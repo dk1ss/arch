@@ -92,7 +92,7 @@ ShellRoot {
                                 color: "#" + adapter.secondary
                                 font.family: "sans-serif"
                                 font.pixelSize: 13
-                                    font.bold: true
+                                font.weight: Font.Medium
                             }
 
                             TextInput {
@@ -102,7 +102,7 @@ ShellRoot {
                                 color: "#" + adapter.textColor
                                 font.family: "sans-serif"
                                 font.pixelSize: 13
-                                    font.bold: true
+                                font.weight: Font.Medium
                                 focus: true
 
                                 Keys.onDownPressed: list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1)
@@ -139,7 +139,7 @@ ShellRoot {
 			        color: "#" + adapter.textColor
 			        font.family: "sans-serif"
 			        font.pixelSize: 13
-                                    font.bold: true
+                                font.weight: list.currentIndex === index ? Font.Medium : Font.Normal
 			    }
 			}			
 

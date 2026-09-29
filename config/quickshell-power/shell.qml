@@ -87,7 +87,7 @@ ShellRoot {
                             color: "#" + adapter.textColor
                             font.family: "sans-serif"
                             font.pixelSize: 13
-                                    font.bold: true
+                                font.weight: Font.Medium
                         }
 
                         MouseArea {
