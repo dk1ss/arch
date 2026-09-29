@@ -44,6 +44,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("sleep 1 && bash -c 'awww img \"$(cat ~/.local/state/current-wallpaper 2>/dev/null || echo ~/Pictures/wallpapers/img.jpg)\"'")
 	hl.exec_cmd("quickshell")
+	hl.exec_cmd("quickshell -p ~/.config/quickshell-osd")
 	hl.exec_cmd("dunst")
 end)
 

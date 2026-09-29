@@ -6,7 +6,6 @@ claude-desktop
 maplemono-nf-unhinted
 mpvpaper
 nordic-theme
-quickshell-git
 spotify
 ttf-rubik-vf
 visual-studio-code-bin
