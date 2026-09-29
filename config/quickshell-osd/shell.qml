@@ -136,8 +136,9 @@ ShellRoot {
 
                 Text {
                     visible: osd.mode === "volume"
-                    text: String(osd.volumePct).padStart(3, " ")
-                    font.family: "Maple Mono NF"
+		    text: String(osd.volumePct).padStart(3, "\u2007")
+                    font.features: { "tnum": 1 }
+                    font.family: "sans-serif"
                     font.pixelSize: 14
                     font.bold: true
                     color: "#" + adapter.textColor

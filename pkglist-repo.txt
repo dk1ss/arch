@@ -32,6 +32,7 @@ hyprpaper
 imagemagick
 impala
 intel-ucode
+inter-font
 iwd
 jq
 kitty

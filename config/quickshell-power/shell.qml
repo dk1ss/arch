@@ -85,7 +85,7 @@ ShellRoot {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label
                             color: "#" + adapter.textColor
-                            font.family: "Maple Mono NF"
+                            font.family: "sans-serif"
                             font.pixelSize: 13
                                     font.bold: true
                         }

@@ -6,13 +6,16 @@ import Quickshell.Widgets
 import Quickshell.Services.Notifications
 
 // Eigener Benachrichtigungs-Dienst (ersetzt dunst).
-// Popups oben rechts unter der Bar, gleicher Glas-Stil wie Bar, Launcher und OSD.
-//  - Klick auf die Karte: Standard-Aktion der App (z. B. Chat öffnen), sonst schließen
+// Aufbau wie macOS (Icon, Titel + Zeit, Text), dazu eine ablaufende Leiste in der Theme-Farbe.
+// Schrift: Systemschrift (keine feste Angabe, Qt nimmt die Standard-Sans von fontconfig).
+//  - Klick: Standard-Aktion der App (z. B. Chat öffnen), sonst schließen
 //  - Rechtsklick: schließen
-//  - Maus drüber: Karte bleibt stehen, solange du drauf bist
-//  - Kritische Meldungen (z. B. Akku fast leer) bleiben, bis du sie wegklickst
+//  - Maus drauf: Timer pausiert, Aktions-Knöpfe und ganzer Text erscheinen
+//  - Kritische Meldungen bleiben, bis du sie schließt (rote Leiste)
 
 ShellRoot {
+    id: root
+
     FileView {
         id: colorFile
         path: Qt.resolvedUrl(Quickshell.env("HOME") + "/.config/quickshell/colors.json")
@@ -22,7 +25,6 @@ ShellRoot {
             id: adapter
             property string textColor: "e2e2e2"
             property string primary: "ffffff"
-            property string secondary: "c6c6c6"
         }
     }
 
@@ -35,169 +37,253 @@ ShellRoot {
         onNotification: n => n.tracked = true
     }
 
+    // Für die Zeitangabe ("now", "2m ago") – tickt alle 30 Sekunden
+    property real now: Date.now()
+    Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = Date.now() }
+
     PanelWindow {
         id: popupWindow
         anchors.top: true
         anchors.right: true
         margins.top: 52        // unter der Bar (44) + Abstand
         margins.right: 8
-        implicitWidth: 340
-        implicitHeight: Math.max(1, stack.implicitHeight)
+        // Feste Größe: das Fenster springt nie in der Höhe, dadurch keine Blur-Reste.
+        // Durchsichtige Bereiche werden nicht weichgezeichnet (ignore_alpha in Hyprland)
+        // und sind dank der Maske auch durchklickbar.
+        implicitWidth: 350
+        implicitHeight: 720
         color: "transparent"
         exclusiveZone: 0
         visible: server.trackedNotifications.values.length > 0
+        mask: Region { item: stack }
         WlrLayershell.namespace: "quickshell-notify"
         WlrLayershell.layer: WlrLayer.Overlay
 
         Column {
             id: stack
             width: parent.width
-            spacing: 8
+            spacing: 0   // Abstand steckt in jedem Eintrag, damit er beim Verschwinden mit zusammenklappt
 
             Repeater {
                 model: server.trackedNotifications
 
-                Rectangle {
-                    id: card
+                Item {
+                    id: entry
                     required property var modelData
                     required property int index
                     readonly property var n: modelData
+                    readonly property bool critical: n.urgency === NotificationUrgency.Critical
+                    readonly property real arrived: Date.now()
+                    readonly property bool hovered: hoverH.hovered
+                    readonly property var buttons: Array.from(n.actions ?? []).filter(a => a.identifier !== "default" && a.text !== "")
+
+                    property real life: 1        // 1 = gerade gekommen, 0 = läuft ab
+                    property real collapse: 1    // 1 = offen, 0 = zusammengeklappt
+                    property bool leaving: false
+                    property var pendingAction: null
+                    property string closeKind: "dismiss"
 
                     // Höchstens 4 gleichzeitig, ältere warten unsichtbar
                     visible: index >= server.trackedNotifications.values.length - 4
                     width: stack.width
-                    height: content.implicitHeight + 24
-                    radius: 18
-                    color: Qt.rgba(0, 0, 0, 0.35)
-                    border.width: 1
-                    border.color: n.urgency === NotificationUrgency.Critical
-                                  ? Qt.rgba(1, 0.23, 0.19, 0.6)
-                                  : Qt.rgba(1, 1, 1, 0.18)
+                    height: (card.height + 10) * collapse
+                    clip: true
 
-                    // Reinrutschen von rechts
-                    opacity: 0
-                    transform: Translate { id: slide; x: 30 }
-                    Component.onCompleted: enterAnim.start()
+                    // Schließen mit Animation: rausgleiten, dann zusammenklappen, dann wirklich entfernen
+                    function close(kind, action) {
+                        if (leaving) return
+                        leaving = true
+                        closeKind = kind
+                        pendingAction = action ?? null
+                        lifeAnim.stop()
+                        exitAnim.start()
+                    }
+
+                    Component.onCompleted: {
+                        enterAnim.start()
+                        if (!critical) lifeAnim.start()
+                    }
+
+                    NumberAnimation {
+                        id: lifeAnim
+                        target: entry
+                        property: "life"
+                        from: 1; to: 0
+                        duration: entry.n.expireTimeout > 0 ? entry.n.expireTimeout * 1000 : 5000
+                        paused: running && entry.hovered
+                        onFinished: if (!entry.leaving) entry.close("expire")
+                    }
+
                     ParallelAnimation {
                         id: enterAnim
-                        NumberAnimation { target: card; property: "opacity"; to: 1; duration: 180; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: slide; property: "x"; to: 0; duration: 220; easing.type: Easing.OutQuad }
+                        NumberAnimation { target: card; property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: slide; property: "x"; from: 40; to: 0; duration: 260; easing.type: Easing.OutCubic }
                     }
 
-                    // Automatisch ausblenden (nicht bei kritischen, nicht solange die Maus drauf ist)
-                    Timer {
-                        interval: card.n.expireTimeout > 0 ? card.n.expireTimeout * 1000 : 5000
-                        running: card.n.urgency !== NotificationUrgency.Critical && !hover.containsMouse
-                        onTriggered: card.n.expire()
-                    }
-
-                    MouseArea {
-                        id: hover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: mouse => {
-                            if (mouse.button === Qt.RightButton) { card.n.dismiss(); return }
-                            const def = Array.from(card.n.actions ?? []).find(a => a.identifier === "default")
-                            if (def) def.invoke(); else card.n.dismiss()
+                    SequentialAnimation {
+                        id: exitAnim
+                        ParallelAnimation {
+                            NumberAnimation { target: card; property: "opacity"; to: 0; duration: 180; easing.type: Easing.InCubic }
+                            NumberAnimation { target: slide; property: "x"; to: 60; duration: 200; easing.type: Easing.InCubic }
+                        }
+                        NumberAnimation { target: entry; property: "collapse"; to: 0; duration: 160; easing.type: Easing.OutCubic }
+                        ScriptAction {
+                            script: {
+                                const n = entry.n
+                                const a = entry.pendingAction
+                                if (a) {
+                                    // "resident"-Meldungen bleiben nach einer Aktion bestehen – dann selbst schließen
+                                    const keep = n.resident
+                                    a.invoke()
+                                    if (keep) n.dismiss()
+                                } else if (entry.closeKind === "expire") n.expire()
+                                else n.dismiss()
+                            }
                         }
                     }
 
-                    Row {
-                        id: content
-                        x: 12
-                        y: 12
-                        width: parent.width - 24
-                        spacing: 12
+                    Rectangle {
+                        id: card
+                        width: parent.width
+                        height: body.implicitHeight + 30
+                        radius: 18
+                        color: Qt.rgba(0, 0, 0, 0.35)
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, 0.18)
+                        transform: Translate { id: slide; x: 40 }
+                        opacity: 0
+                        Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-                        // App-Icon oder Bild der Nachricht (z. B. Profilbild)
-                        IconImage {
-                            id: icon
-                            readonly property string src: {
-                                const img = card.n.image
-                                const app = card.n.appIcon
-                                if (img !== "") return img.startsWith("/") ? "file://" + img : img
-                                if (app === "") return ""
-                                if (app.startsWith("/")) return "file://" + app
-                                if (app.startsWith("file:") || app.startsWith("image:")) return app
-                                return Quickshell.iconPath(app, true)
+                        HoverHandler { id: hoverH }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton) { entry.close("dismiss"); return }
+                                const def = Array.from(entry.n.actions ?? []).find(a => a.identifier === "default")
+                                entry.close("dismiss", def)
                             }
-                            visible: src !== ""
-                            source: src
-                            implicitSize: 36
-                            anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        Column {
-                            width: content.width - (icon.visible ? icon.width + content.spacing : 0)
-                            spacing: 3
+                        Item {
+                            id: body
+                            x: 14
+                            y: 14
+                            width: parent.width - 28
+                            implicitHeight: Math.max(icon.visible ? 38 : 0, textCol.implicitHeight)
 
-                            Text {
-                                width: parent.width
-                                text: card.n.appName
-                                visible: text !== ""
-                                elide: Text.ElideRight
-                                font.family: "Maple Mono NF"
-                                font.pixelSize: 11
-                                color: "#" + adapter.secondary
+                            // App-Icon oder Bild der Nachricht (z. B. Profilbild), leicht abgerundet
+                            ClippingRectangle {
+                                id: icon
+                                readonly property string src: {
+                                    const img = entry.n.image
+                                    const app = entry.n.appIcon
+                                    if (img !== "") return img.startsWith("/") ? "file://" + img : img
+                                    if (app === "") return ""
+                                    if (app.startsWith("/")) return "file://" + app
+                                    if (app.startsWith("file:") || app.startsWith("image:")) return app
+                                    return Quickshell.iconPath(app, true)
+                                }
+                                visible: src !== ""
+                                width: 38
+                                height: 38
+                                radius: 9
+                                color: "transparent"
+                                IconImage {
+                                    anchors.fill: parent
+                                    source: icon.src
+                                }
                             }
 
-                            Text {
-                                width: parent.width
-                                text: card.n.summary
-                                elide: Text.ElideRight
-                                font.family: "Maple Mono NF"
-                                font.pixelSize: 13
-                                font.bold: true
-                                color: "#" + adapter.textColor
-                            }
+                            Column {
+                                id: textCol
+                                x: icon.visible ? icon.width + 12 : 0
+                                width: parent.width - x
+                                spacing: 2
 
-                            Text {
-                                width: parent.width
-                                text: card.n.body
-                                visible: text !== ""
-                                textFormat: Text.PlainText
-                                wrapMode: Text.Wrap
-                                maximumLineCount: 3
-                                elide: Text.ElideRight
-                                font.family: "Maple Mono NF"
-                                font.pixelSize: 12
-                                color: "#" + adapter.textColor
-                                opacity: 0.8
-                            }
-
-                            // Aktions-Buttons (z. B. "Antworten"), die Standard-Aktion liegt auf der Karte selbst
-                            Row {
-                                readonly property var buttons: Array.from(card.n.actions ?? []).filter(a => a.identifier !== "default" && a.text !== "")
-                                visible: buttons.length > 0
-                                topPadding: 6
-                                spacing: 6
-                                Repeater {
-                                    model: parent.buttons
-                                    Rectangle {
-                                        required property var modelData
-                                        height: 26
-                                        width: label.implicitWidth + 20
-                                        radius: 13
-                                        color: btnHover.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                                        Text {
-                                            id: label
-                                            anchors.centerIn: parent
-                                            text: modelData.text
-                                            font.family: "Maple Mono NF"
-                                            font.pixelSize: 11
-                                            font.bold: true
-                                            color: "#" + adapter.textColor
+                                // Titel + Zeit in einer Zeile
+                                Item {
+                                    width: parent.width
+                                    height: title.implicitHeight
+                                    Text {
+                                        id: title
+                                        width: parent.width - time.implicitWidth - 8
+                                        text: entry.n.summary !== "" ? entry.n.summary : entry.n.appName
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 13
+                                        font.weight: Font.DemiBold
+                                        color: "#" + adapter.textColor
+                                    }
+                                    Text {
+                                        id: time
+                                        anchors.right: parent.right
+                                        anchors.baseline: title.baseline
+                                        text: {
+                                            const mins = Math.floor((root.now - entry.arrived) / 60000)
+                                            return mins < 1 ? "now" : mins < 60 ? mins + "m ago" : Math.floor(mins / 60) + "h ago"
                                         }
-                                        MouseArea {
-                                            id: btnHover
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            onClicked: modelData.invoke()
+                                        font.pixelSize: 11
+                                        color: "#" + adapter.textColor
+                                        opacity: 0.5
+                                    }
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: entry.n.body
+                                    visible: text !== ""
+                                    textFormat: Text.PlainText
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: entry.hovered ? 8 : 3
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 13
+                                    color: "#" + adapter.textColor
+                                    opacity: 0.8
+                                }
+
+                                // Aktionen nur beim Drüberfahren
+                                Row {
+                                    visible: entry.hovered && entry.buttons.length > 0
+                                    topPadding: 8
+                                    spacing: 6
+                                    Repeater {
+                                        model: entry.buttons
+                                        Rectangle {
+                                            required property var modelData
+                                            height: 26
+                                            width: label.implicitWidth + 22
+                                            radius: 13
+                                            color: btnHover.containsMouse ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(1, 1, 1, 0.1)
+                                            Text {
+                                                id: label
+                                                anchors.centerIn: parent
+                                                text: modelData.text
+                                                font.pixelSize: 12
+                                                font.weight: Font.Medium
+                                                color: "#" + adapter.textColor
+                                            }
+                                            MouseArea {
+                                                id: btnHover
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                onClicked: entry.close("dismiss", modelData)
+                                            }
                                         }
                                     }
                                 }
                             }
+                        }
+
+                        // Ablaufende Leiste unten: Theme-Farbe, bei kritischen Meldungen rot und voll
+                        Rectangle {
+                            x: 18
+                            y: parent.height - 7
+                            height: 2
+                            radius: 1
+                            width: (parent.width - 36) * (entry.critical ? 1 : entry.life)
+                            color: entry.critical ? "#ff3b30" : ("#" + adapter.primary)
+                            opacity: 0.6
                         }
                     }
                 }

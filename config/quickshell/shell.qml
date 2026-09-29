@@ -43,9 +43,9 @@ ShellRoot {
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             text: item.label
-            font.family: "Maple Mono NF"
+            font.family: "sans-serif"
             font.pixelSize: 12
-            font.bold: true
+	    font.weight: Font.Medium
             color: item.fg
             opacity: item.hovered ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 160 } }
@@ -251,9 +251,9 @@ ShellRoot {
                     x: 0
                     anchors.verticalCenter: parent.verticalCenter
                     text: clock.date.toLocaleDateString(Qt.locale("en_US"), "ddd, d MMM")
-                    font.family: "Maple Mono NF"
+                    font.family: "sans-serif"
                     font.pixelSize: 12
-                    font.bold: true
+		    font.weight: Font.Medium
                     color: "#" + adapter.textColor
                     opacity: 0.7 * Math.pow(clockItem.openness, 3)
                 }
@@ -264,10 +264,11 @@ ShellRoot {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Qt.formatDateTime(clock.date, "hh:mm")
                     color: "#" + adapter.textColor
-                    font.family: "Maple Mono NF"
+                    font.family: "sans-serif"
                     font.pixelSize: 14
                     font.bold: true
-                }
+                    font.features: { "tnum": 1 }
+		}
 
                 MouseArea {
                     id: clockHover
@@ -395,9 +396,9 @@ ShellRoot {
                             x: 34
                             anchors.verticalCenter: parent.verticalCenter
                             text: bar.batteryPct + "%"
-                            font.family: "Maple Mono NF"
+                            font.family: "sans-serif"
                             font.pixelSize: 12
-                            font.bold: true
+			    font.weight: Font.Medium
                             color: bar.batteryColor
                             opacity: batteryItem.hovered ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 160 } }

@@ -90,7 +90,7 @@ ShellRoot {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: ">"
                                 color: "#" + adapter.secondary
-                                font.family: "Maple Mono NF"
+                                font.family: "sans-serif"
                                 font.pixelSize: 13
                                     font.bold: true
                             }
@@ -100,7 +100,7 @@ ShellRoot {
                                 width: 220
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: "#" + adapter.textColor
-                                font.family: "Maple Mono NF"
+                                font.family: "sans-serif"
                                 font.pixelSize: 13
                                     font.bold: true
                                 focus: true
@@ -137,7 +137,7 @@ ShellRoot {
 			        anchors.verticalCenter: parent.verticalCenter
 			        text: modelData.name
 			        color: "#" + adapter.textColor
-			        font.family: "Maple Mono NF"
+			        font.family: "sans-serif"
 			        font.pixelSize: 13
                                     font.bold: true
 			    }
