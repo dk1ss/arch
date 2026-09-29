@@ -193,40 +193,27 @@ ShellRoot {
                 MouseArea { anchors.fill: parent; onClicked: bluetuiCmd.running = true }
             }
 
-            Rectangle {
-                width: volumeContent.implicitWidth + 20
+	    Rectangle {
+                width: 32
                 height: 32
                 radius: 18
                 color: Qt.rgba(0, 0, 0, 0.35)
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.18)
-                RowLayout {
-                    id: volumeContent
+                Text {
                     anchors.centerIn: parent
-                    spacing: 9
+                    text: bar.volumePct > 50 ? "\uf028" : "\uf027"
+                    font.family: "Maple Mono NF"
+                    font.pixelSize: 12
+                    color: "#" + adapter.textColor
                     opacity: bar.muted ? 0.35 : 1.0
-                    Text {
-                        text: bar.volumePct > 50 ? "\uf028" : "\uf027"
-                        font.family: "Maple Mono NF"
-                        font.pixelSize: 13
-                        color: "#" + adapter.textColor
-                        horizontalAlignment: Text.AlignHCenter
-                        Layout.preferredWidth: 16
-                    }
-                    Text {
-                        text: String(bar.volumePct).padStart(3, " ")
-                        font.family: "Maple Mono NF"
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: "#" + adapter.textColor
-                    }
                 }
                 MouseArea {
                     anchors.fill: parent
                     onClicked: audioCmd.running = true
                     onWheel: wheel => bar.adjustVolume(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
                 }
-            }
+            }            
 
             Rectangle {
                 visible: bar.batteryPresent
