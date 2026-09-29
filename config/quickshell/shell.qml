@@ -368,21 +368,19 @@ ShellRoot {
                                     radius: 1.5
                                     color: bar.batteryColor
                                     Behavior on width { NumberAnimation { duration: 200 } }
+
+                                    // Beim Laden atmet die Füllung langsam
+                                    SequentialAnimation on opacity {
+                                        running: bar.batteryCharging
+                                        loops: Animation.Infinite
+                                        alwaysRunToEnd: true
+                                        NumberAnimation { to: 0.4; duration: 1000; easing.type: Easing.InOutSine }
+                                        NumberAnimation { to: 1.0; duration: 1000; easing.type: Easing.InOutSine }
+                                    }
                                 }
 
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: bar.batteryCharging
-                                    text: "\ue1b4"   // Lucide: zap
-                                    font.family: "lucide"
-                                    font.pixelSize: 9
-                                    color: "white"
-                                    style: Text.Outline
-                                    styleColor: Qt.rgba(0, 0, 0, 0.8)
-                                }
-                            }
-
-                            Rectangle {
+                        }    
+			Rectangle {
                                 x: 22
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 2
