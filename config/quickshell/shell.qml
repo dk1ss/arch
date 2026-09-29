@@ -32,8 +32,8 @@ ShellRoot {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
-            font.family: "Material Symbols Rounded"
-            font.pixelSize: 18
+            font.family: "lucide"
+            font.pixelSize: 16
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
         }
@@ -311,11 +311,11 @@ ShellRoot {
                     // WLAN: Balken je nach Signalstärke, Netzwerkname beim Drüberfahren
                     StatusItem {
                         fg: "#" + adapter.textColor
-                        icon: !bar.wifiConnected ? "signal_wifi_off" :
-                              bar.wifiStrength > 80 ? "signal_wifi_4_bar" :
-                              bar.wifiStrength > 60 ? "network_wifi_3_bar" :
-                              bar.wifiStrength > 40 ? "network_wifi_2_bar" :
-                              bar.wifiStrength > 20 ? "network_wifi_1_bar" : "signal_wifi_0_bar"
+                        // Lucide: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
+                        icon: !bar.wifiConnected ? "\ue1af" :
+                              bar.wifiStrength > 75 ? "\ue1ae" :
+                              bar.wifiStrength > 50 ? "\ue5f7" :
+                              bar.wifiStrength > 25 ? "\ue5f8" : "\ue5f9"
                         dimmed: !bar.wifiConnected
                         label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
                         onClicked: iwctlCmd.running = true
@@ -324,8 +324,9 @@ ShellRoot {
                     // Bluetooth: verbundenes Gerät beim Drüberfahren
                     StatusItem {
                         fg: "#" + adapter.textColor
-                        icon: !bar.btEnabled ? "bluetooth_disabled" :
-                              bar.btDevice ? "bluetooth_connected" : "bluetooth"
+                        // Lucide: bluetooth-off / bluetooth-connected / bluetooth
+                        icon: !bar.btEnabled ? "\ue1b9" :
+                              bar.btDevice ? "\ue1b8" : "\ue05c"
                         dimmed: !bar.btEnabled
                         label: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
                         onClicked: bluetuiCmd.running = true
@@ -334,9 +335,10 @@ ShellRoot {
                     // Lautstärke: Prozent beim Drüberfahren
                     StatusItem {
                         fg: "#" + adapter.textColor
-                        icon: bar.muted ? "volume_off" :
-                              bar.volumePct === 0 ? "volume_mute" :
-                              bar.volumePct < 50 ? "volume_down" : "volume_up"
+                        // Lucide: volume-x / volume / volume-1 / volume-2
+                        icon: bar.muted ? "\ue1ac" :
+                              bar.volumePct === 0 ? "\ue1a9" :
+                              bar.volumePct < 50 ? "\ue1aa" : "\ue1ab"
                         dimmed: bar.muted
                         label: bar.muted ? "Muted" : bar.volumePct + "%"
                         onClicked: audioCmd.running = true
@@ -426,9 +428,9 @@ ShellRoot {
                 border.color: Qt.rgba(1, 1, 1, 0.18)
                 Text {
                     anchors.centerIn: parent
-                    text: "power_settings_new"
-                    font.family: "Material Symbols Rounded"
-                    font.pixelSize: 18
+                    text: "\ue140"   // Lucide: power
+                    font.family: "lucide"
+                    font.pixelSize: 16
                     color: "#" + adapter.textColor
                 }
                 MouseArea {
