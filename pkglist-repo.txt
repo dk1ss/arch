@@ -16,7 +16,6 @@ dosfstools
 efibootmgr
 fastfetch
 fd
-figlet
 fzf
 git
 gnome-themes-extra

@@ -11,6 +11,5 @@ PS1='[\u@\h \W]\$ '
 alias matugen-update='matugen image ~/Pictures/wallpapers/img.jpg --type scheme-monochrome'
 eval "$(starship init bash)"
 alias matugen-mono='matugen image ~/Pictures/wallpapers/img.jpg --type scheme-monochrome'
-~/.config/figlet/banner.sh
 export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"

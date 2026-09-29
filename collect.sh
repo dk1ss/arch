@@ -17,7 +17,7 @@ copy() {  # copy <quelle> <ziel-relativ-im-repo>
 
 echo "== ~/.config =="
 for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper quickshell-osd quickshell-notify \
-         matugen figlet calcure yazi; do
+         matugen calcure yazi; do
   copy "$HOME/.config/$d" "config/"
 done
 copy "$HOME/.config/hypr/hyprland.lua"      "config/hypr/hyprland.lua"
