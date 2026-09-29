@@ -151,6 +151,13 @@ ShellRoot {
         SystemClock { id: clock; precision: SystemClock.Seconds }
 
         // --- Links: Workspaces ---
+        // Es gibt immer 10 feste Punkte. Sichtbar sind die von 1 bis zum höchsten
+        // benutzten bzw. aktuellen Workspace, leere dazwischen ganz schwach.
+        // Dadurch stimmt die Position immer, und beim Wechseln wird nichts neu aufgebaut.
+        property int maxWorkspace: Math.min(10, Math.max(1,
+            Hyprland.focusedWorkspace?.id ?? 1,
+            ...Hyprland.workspaces.values.filter(w => w.id > 0 && w.id <= 10).map(w => w.id)))
+
         Rectangle {
             id: leftPill
             anchors.left: parent.left
@@ -166,21 +173,49 @@ ShellRoot {
             Row {
                 id: leftRow
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: 0
                 Repeater {
                     model: 10
-                    Rectangle {
-                        property var ws: Hyprland.workspaces.values.find(w => w.id === index + 1)
-                        property bool isActive: Hyprland.focusedWorkspace?.id === (index + 1)
-                        width: isActive ? 22 : 8
-                        height: 8
-                        radius: 4
-                        color: isActive ? ("#" + adapter.primary) : (ws ? ("#" + adapter.secondary) : Qt.rgba(1, 1, 1, 0.15))
-                        Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+                    Item {
+                        id: slot
+                        property int wsId: index + 1
+                        property bool shown: wsId <= bar.maxWorkspace
+                        property var ws: Hyprland.workspaces.values.find(w => w.id === wsId) ?? null
+                        property bool isActive: Hyprland.focusedWorkspace?.id === wsId
+                        property bool isUrgent: (ws?.urgent ?? false) && !isActive
+
+                        // Abstand zum vorherigen Punkt steckt mit in der Breite,
+                        // so klappt ein Punkt samt Abstand weich auf und zu.
+                        height: 32
+                        width: shown ? dot.width + (index === 0 ? 0 : 8) : 0
+                        clip: true
+                        Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+
+                        Rectangle {
+                            id: dot
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: slot.isActive ? 22 : 8
+                            height: 8
+                            radius: 4
+                            color: slot.isActive ? ("#" + adapter.primary) :
+                                   slot.isUrgent ? "#ff9500" :
+                                   slot.ws ? ("#" + adapter.secondary) : Qt.rgba(1, 1, 1, 0.15)
+                            Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+
+                            // Dringender Workspace pulsiert leicht, bis du hinwechselst
+                            SequentialAnimation on opacity {
+                                running: slot.isUrgent
+                                loops: Animation.Infinite
+                                alwaysRunToEnd: true
+                                NumberAnimation { to: 0.35; duration: 600; easing.type: Easing.InOutQuad }
+                                NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutQuad }
+                            }
+                        }
+
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -6
-                            onClicked: Hyprland.dispatch("workspace " + (index + 1))
+                            onClicked: Hyprland.dispatch("workspace " + slot.wsId)
                         }
                     }
                 }
@@ -188,26 +223,61 @@ ShellRoot {
         }
 
         // --- Mitte: Uhr ---
+        // Beim Drüberfahren klappt das Datum davor aus, Klick öffnet den Kalender.
         Rectangle {
             id: centerPill
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            width: clockText.implicitWidth + 24
+            width: clockItem.width + 24
             height: 32
             radius: 18
             color: Qt.rgba(0, 0, 0, 0.35)
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.18)
-            Text {
-                id: clockText
+
+            Item {
+                id: clockItem
                 anchors.centerIn: parent
-                text: Qt.formatDateTime(clock.date, "hh:mm")
-                color: "#" + adapter.textColor
-                font.family: "Maple Mono NF"
-                font.pixelSize: 14
-                font.bold: true
+                height: 32
+                clip: true
+                readonly property bool hovered: clockHover.containsMouse
+                readonly property real extra: dateText.implicitWidth + 8
+                width: clockText.implicitWidth + (hovered ? extra : 0)
+                Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+
+                // 0 = zu, 1 = ganz offen. Der Text wird erst sichtbar, wenn Platz da ist.
+                readonly property real openness: Math.max(0, Math.min(1, (width - clockText.implicitWidth) / extra))
+
+                Text {
+                    id: dateText
+                    x: 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: clock.date.toLocaleDateString(Qt.locale("en_US"), "ddd, d MMM")
+                    font.family: "Maple Mono NF"
+                    font.pixelSize: 12
+                    font.bold: true
+                    color: "#" + adapter.textColor
+                    opacity: 0.7 * Math.pow(clockItem.openness, 3)
+                }
+
+                Text {
+                    id: clockText
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Qt.formatDateTime(clock.date, "hh:mm")
+                    color: "#" + adapter.textColor
+                    font.family: "Maple Mono NF"
+                    font.pixelSize: 14
+                    font.bold: true
+                }
+
+                MouseArea {
+                    id: clockHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: calcureCmd.running = true
+                }
             }
-            MouseArea { anchors.fill: parent; onClicked: calcureCmd.running = true }
         }
 
         // --- Rechts: eine Status-Pille + Power ---
