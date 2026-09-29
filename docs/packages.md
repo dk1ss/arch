@@ -7,14 +7,20 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 
 | Paket | Zweck |
 |---|---|
-| hyprland, quickshell | Compositor, Bar/Picker |
+| hyprland, quickshell | Compositor, Bar/Picker/OSD/Benachrichtigungen (Quickshell nach Qt-Updates ggf. neu installieren) |
 | kitty, starship | Terminal, Prompt |
 | btop, cava, fastfetch, cmatrix, figlet | CLI-Tools / Banner |
-| dunst | Notifications (ersetzt mako → swaync → dunst) |
 | awww | Wallpaper-Daemon (Nachfolger von swww, `awww-daemon`/`awww img`) |
 | grim, slurp, wl-clipboard, jq | Screenshots |
 | iwd, dhcpcd | WLAN (iwd) + Ethernet-DHCP (dhcpcd), ersetzt NetworkManager |
 | bluetui | Bluetooth-TUI |
+| upower | Akkustand für die Bar |
+| brightnessctl | Helligkeitstasten (Hyprland-Binds, `-e4 -n150`) |
+| playerctl | Medientasten (Play/Pause, Weiter, Zurück, Stop) |
+| libnotify | `notify-send` (Theme-Wechsel, Tests) |
+| sof-firmware, alsa-ucm-conf | Intel-Audio (sonst nur „Dummy Output“) |
+| less | Pager für `git diff` |
+| inter-font | Systemschrift (sans-serif) für alle Quickshell-Oberflächen |
 | yazi, ffmpeg, 7zip, jq, poppler, fd, ripgrep, fzf, zoxide, resvg, imagemagick | Dateimanager + Vorschau-Deps |
 | ttf-nerd-fonts-symbols-mono | Icon-Fallback-Font |
 | matugen | Farbschema aus Wallpaper |
@@ -22,8 +28,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | thunar | GUI-Dateimanager (Fallback) |
 | reflector | Mirrorliste bei Download-Fehlern |
 | dosfstools, rsync, arch-install-scripts | Laptop-Klon (mkfs.fat, Kopie, genfstab/arch-chroot) |
-playerctl
-brightnessctl
+
 ## AUR (yay)
 
 | Paket | Zweck |
@@ -34,7 +39,13 @@ brightnessctl
 | visual-studio-code-bin | VS Code (Microsoft-Build, voller Marketplace) |
 | catppuccin/Nordic/Tokyonight/Gruvbox GTK-Themes | echte GTK-Themes pro Farbschema |
 
-Schriftart: **Maple Mono NF** (liegt unter `/usr/share/fonts/MapleMono-NF-unhinted/`).
+## Schriften
+
+| Schrift | Wofür | Woher |
+|---|---|---|
+| Inter | Systemschrift, alle Quickshell-Oberflächen | `inter-font` + `config/fontconfig/fonts.conf` |
+| Maple Mono NF | Terminal (kitty) | `/usr/share/fonts/MapleMono-NF-unhinted/` |
+| Lucide (v1.48.0) | Icons in Bar, OSD | `fonts/lucide.ttf` aus dem Repo nach `~/.local/share/fonts/`, dann `fc-cache -f` |
 
 ## Qylock (nicht über Paketmanager)
 
@@ -46,10 +57,13 @@ Genutzt: SDDM-Theme `orbital`, Lockscreen `clockwork/orbital`.
 
 ## Bewusst entfernt
 
-waybar, wlogout, rofi, fuzzel, mako, swaync, swappy, pipes.sh, hyprlock, blueman,
-network-manager-applet, nm-connection-editor, matugen (zwischenzeitlich, später wieder rein),
+waybar, wlogout, rofi, fuzzel, mako, swaync, dunst (ersetzt durch eigene Quickshell-
+Benachrichtigungen), swappy, pipes.sh, hyprlock, blueman, network-manager-applet,
+nm-connection-editor, ttf-material-symbols-variable-git (ersetzt durch Lucide),
 orchis-theme-git, Discord-Mods (vesktop, equibop, legcord, BetterDiscord, Vencord, Equicord),
 Dracula- und Rose-Pine-Theme (Löschung geplant, siehe open-issues).
 NetworkManager ist deaktiviert (`systemctl disable NetworkManager`).
 
-Aktive Dienste: `iwd`, `dhcpcd`, `bluetooth`, `sddm`.
+Aktive Dienste: `iwd`, `dhcpcd`, `bluetooth`, `sddm`, `upower`.
+Autostart (Hyprland): `awww-daemon`, `quickshell`, `quickshell -p ~/.config/quickshell-osd`,
+`quickshell -p ~/.config/quickshell-notify`.

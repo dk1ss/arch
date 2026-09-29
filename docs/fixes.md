@@ -19,8 +19,8 @@
 | Power-Menü: Pfeiltasten tot | `ReferenceError: actions` | `root.actions` |
 | Theme-Picker öffnet fuzzel | `theme-switch` ignorierte Argument | `$1` auswerten |
 | swaync startet nicht | verwaister mako-Prozess hielt DBus-Namen | `pkill mako` |
-| dunst-Transparenz wirkungslos | `transparency` nur X11 | Alpha im Farbwert `#RRGGBBAA` |
-| dunst-Trennlinie | `separator_height` | `gap_size = 10` |
+| dunst-Transparenz wirkungslos | `transparency` nur X11 | Alpha im Farbwert `#RRGGBBAA` (dunst später entfernt) |
+| dunst-Trennlinie | `separator_height` | `gap_size = 10` (dunst später entfernt) |
 | SDDM: virtuelle Tastatur | `GreeterEnvironment=QT_IM_MODULE=qtvirtualkeyboard` | Zeile gelöscht, `InputMethod=` leer |
 | GTK-Apps plötzlich hell | ungültiger Name `Adwaita:dark` | `Adwaita` + `prefer-dark` separat |
 | Orchis greift nicht | zweite `GTK_NAME=`-Zeile überschrieb Wert | Duplikat gelöscht |
@@ -33,3 +33,22 @@
 | Laptop-Klon bootet nicht korrekt | alte PARTUUID + `subvol=@` in cmdline, neue Partition ohne Subvolume | cmdline angepasst, `mkinitcpio -P` |
 | AUR/Mirror-Fehler (404 .sig) | fehlerhafter Mirror | `pacman -Syy` / reflector |
 | SUPER+L → schwarzer Screen statt Qylock | `themes_link`-Symlink zeigte auf `qylock-src` statt `.qylock-src` (Punkt fehlte) | Symlink neu gesetzt: `ln -s ~/.qylock-src/themes ~/.local/share/quickshell-lockscreen/themes_link` |
+| `git diff` bricht ab | Pager `less` fehlt | `sudo pacman -S less` |
+| Kein Ton, nur „Dummy Output“ | Intel-Audio braucht SOF-Firmware (nach Wechsel auf Intel) | `sof-firmware` + `alsa-ucm-conf`, Neustart |
+| Kein Akku in der Bar | UPower-Dienst fehlte | `sudo pacman -S upower`, `systemctl enable --now upower` |
+| Mute-Icon zeigt kaputtes Zeichen | Font-Awesome-Glyphe `` fehlt in Maple Mono | Icon abdunkeln statt tauschen, später Lucide `volume-x` |
+| Bar-Elemente verschieben sich bei Lautstärke/Akku | Breite hing an Zahl und Icon | feste Breite für Icon, Ziffern aufgefüllt, später `tnum` |
+| `quickshell: undefined symbol … Qt_6_PRIVATE_API` | Quickshell gegen ältere Qt-Version gebaut (nach Qt-Update/Steam-Installation) | Quickshell neu bauen/installieren |
+| OSD-Popup plötzlich weg | `pkill -x quickshell` beendete alle Instanzen | Bar mit `pkill -xf quickshell` neu laden |
+| Helligkeitstasten tot | `brightnessctl` beim Aufräumen entfernt, Hyprland-Binds brauchen es | `brightnessctl` wieder installiert |
+| Medientasten (Play/Weiter/Zurück) tot | `playerctl` fehlte, Binds waren da | `sudo pacman -S playerctl` |
+| Helligkeit ungleichmäßig, unten tote Schritte | linearer Rohwert; Werte < ~150 von 19200 unsichtbar | `brightnessctl -e4 -n150`, Popup mit gleicher Kurve und Untergrenze |
+| OSD ohne Blur | keine Layer-Regel für Namespace `quickshell-osd` | `hl.layer_rule` für den Namespace |
+| Theme-Picker: Animation anders als Launcher | `positionViewAtIndex` sprang hart statt weich zu scrollen | Zeile entfernt |
+| Workspace-Punkte „verschmelzen“ | zwei Animationen mit unterschiedlicher Dauer übereinander, Reihe zentriert | Slot folgt Punkt direkt, nur Auf-/Zuklappen animiert, Reihe links verankert |
+| Workspaces ruckeln beim Hinzufügen | Repeater baute alle Punkte neu auf | 10 feste Slots |
+| Uhr-Hover: Text vor der Box | Pille hatte eigene Animation und lief dem Inhalt hinterher | Pille folgt Inhalt direkt, Text blendet nach Platz ein |
+| Blur-Rest nach verschwundener Benachrichtigung | Fenster wurde verzögert kleiner | Fenster fest groß + `mask: Region` |
+| Theme-Picker: Häkchen beim falschen Theme | `theme-switch` brach bei `pkill -9 dunst` ab (`set -e`), bevor das Theme gespeichert wurde | dunst-Zeilen raus, Theme zuerst speichern |
+| Theme-Picker: Auswahl springt beim Öffnen | Maus über einem Eintrag setzte Auswahl per `onEntered` | nur bei Mausbewegung (`onPositionChanged`) |
+| Benachrichtigungen wirkten generisch | keine Systemschrift installiert (FreeSans) | `inter-font` + `fonts.conf` |
