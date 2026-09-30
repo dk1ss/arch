@@ -26,6 +26,7 @@ gst-plugins-base
 gst-plugins-good
 gst-plugins-ugly
 gtk4
+hypridle
 hyprland
 hyprpaper
 imagemagick

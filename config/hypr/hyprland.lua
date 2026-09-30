@@ -46,6 +46,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("quickshell")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-osd")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-notify")
+	hl.exec_cmd("hypridle")
 end)
 
 -------------------------------

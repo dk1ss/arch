@@ -2,6 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
+import Quickshell.Widgets
+
+// App-Launcher (SUPER+R): Suchzeile oben, gefilterte Apps mit Icon darunter.
 
 ShellRoot {
     PanelWindow {
@@ -21,12 +24,9 @@ ShellRoot {
             path: Qt.resolvedUrl(Quickshell.env("HOME") + "/.config/quickshell/colors.json")
             watchChanges: true
             onFileChanged: reload()
-
             JsonAdapter {
                 id: adapter
-                property string surface: "1a1a1a"
                 property string textColor: "e2e2e2"
-                property string primary: "ffffff"
                 property string secondary: "c6c6c6"
             }
         }
@@ -36,31 +36,21 @@ ShellRoot {
             all.sort((a, b) => a.name.localeCompare(b.name))
             const q = searchInput.text.trim().toLowerCase()
             if (q === "") return all
-            return all.filter(d => {
-                const name = (d.name || "").toLowerCase()
-                const comment = (d.comment || "").toLowerCase()
-                return name.includes(q) || comment.includes(q)
-            })
+            return all.filter(d => (d.name || "").toLowerCase().includes(q) || (d.comment || "").toLowerCase().includes(q))
         }
 
         onFilteredAppsChanged: list.currentIndex = filteredApps.length > 0 ? 0 : -1
 
         function launchCurrent() {
             if (list.currentIndex < 0 || list.currentIndex >= filteredApps.length) return
-            const entry = filteredApps[list.currentIndex]
-            entry.execute()
+            filteredApps[list.currentIndex].execute()
             Qt.quit()
         }
 
         Rectangle {
             anchors.fill: parent
             color: "transparent"
-
-            MouseArea {
-                anchors.fill: parent
-                z: -1
-                onClicked: Qt.quit()
-            }
+            MouseArea { anchors.fill: parent; z: -1; onClicked: Qt.quit() }
 
             Rectangle {
                 anchors.centerIn: parent
@@ -68,8 +58,8 @@ ShellRoot {
                 height: 260
                 radius: 18
                 color: Qt.rgba(0, 0, 0, 0.35)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.18)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.18)
 
                 Column {
                     anchors.fill: parent
@@ -79,13 +69,11 @@ ShellRoot {
                     Item {
                         width: parent.width
                         height: 30
-
                         Row {
                             anchors.left: parent.left
                             anchors.leftMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 8
-
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: ">"
@@ -94,7 +82,6 @@ ShellRoot {
                                 font.pixelSize: 13
                                 font.weight: Font.Medium
                             }
-
                             TextInput {
                                 id: searchInput
                                 width: 220
@@ -104,7 +91,6 @@ ShellRoot {
                                 font.pixelSize: 13
                                 font.weight: Font.Medium
                                 focus: true
-
                                 Keys.onDownPressed: list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1)
                                 Keys.onUpPressed: list.currentIndex = Math.max(0, list.currentIndex - 1)
                                 Keys.onReturnPressed: root.launchCurrent()
@@ -120,37 +106,49 @@ ShellRoot {
                         clip: true
                         model: root.filteredApps
                         spacing: 2
-
                         delegate: Rectangle {
                             width: list.width
                             height: 44
                             radius: 10
                             color: ListView.isCurrentItem ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
 
-			Row {
-			    anchors.fill: parent
-			    anchors.leftMargin: 10
-			    anchors.rightMargin: 10
-			    spacing: 12
+                            Row {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 10
 
-			    Text {
-			        anchors.verticalCenter: parent.verticalCenter
-			        text: modelData.name
-			        color: "#" + adapter.textColor
-			        font.family: "sans-serif"
-			        font.pixelSize: 13
-                                font.weight: list.currentIndex === index ? Font.Medium : Font.Normal
-			    }
-			}			
+                                // App-Icon aus dem Icon-Theme; fehlt es, bleibt der Platz frei, damit die Namen bündig sind
+                                Item {
+                                    width: 24
+                                    height: 24
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    IconImage {
+                                        anchors.fill: parent
+                                        readonly property string src: modelData.icon ? Quickshell.iconPath(modelData.icon, true) : ""
+                                        visible: src !== ""
+                                        source: src
+                                    }
+                                }
 
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: list.width - 54
+                                    elide: Text.ElideRight
+                                    text: modelData.name
+                                    color: "#" + adapter.textColor
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 13
+                                    font.weight: list.currentIndex === index ? Font.Medium : Font.Normal
+                                }
+                            }
+
+                            // Auswahl folgt der Maus erst bei Bewegung
                             MouseArea {
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onEntered: list.currentIndex = index
-                                onClicked: {
-                                    modelData.execute()
-                                    Qt.quit()
-                                }
+                                onPositionChanged: list.currentIndex = index
+                                onClicked: { modelData.execute(); Qt.quit() }
                             }
                         }
                     }

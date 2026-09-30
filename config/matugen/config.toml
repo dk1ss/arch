@@ -9,11 +9,6 @@ output_path = '~/.config/quickshell/colors.json'
 input_path = '~/.config/matugen/templates/kitty-colors.conf'
 output_path = '~/.config/kitty/colors.conf'
 
-[templates.dunst]
-input_path = '~/.config/matugen/templates/dunst-colors.rc'
-output_path = '~/.config/matugen/generated/dunst-colors.rc'
-post_hook = 'cat ~/.config/dunst/dunstrc-base ~/.config/matugen/generated/dunst-colors.rc > ~/.config/dunst/dunstrc && pkill -9 dunst 2>/dev/null; dunst &'
-
 [templates.gtk3]
 input_path = '~/.config/matugen/templates/gtk-colors.css'
 output_path = '~/.config/gtk-3.0/gtk.css'

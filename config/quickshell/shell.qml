@@ -97,6 +97,24 @@ ShellRoot {
                                       (bar.batteryPct <= 15 ? "#ff3b30" :
                                        bar.batteryPct <= 30 ? "#ff9500" : ("#" + adapter.textColor))
 
+	// --- Akku-Warnung: einmal bei 15 %, kritisch bei 5 %, nach dem Laden wieder scharf ---
+        property int warnedLevel: 100
+        onBatteryPctChanged: checkBattery()
+        onBatteryChargingChanged: checkBattery()
+        function checkBattery() {
+            if (!bar.batteryPresent) return
+            if (bar.batteryCharging) { bar.warnedLevel = 100; return }
+            if (bar.batteryPct <= 5 && bar.warnedLevel > 5) {
+                bar.warnedLevel = 5
+                Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Battery",
+                    "Battery critical", bar.batteryPct + "% left – plug in now"])
+            } else if (bar.batteryPct <= 15 && bar.warnedLevel > 15) {
+                bar.warnedLevel = 15
+                Quickshell.execDetached(["notify-send", "-a", "Battery",
+                    "Battery low", bar.batteryPct + "% left"])
+            }
+        }
+
         // --- Bluetooth ---
         property bool btEnabled: Bluetooth.defaultAdapter?.enabled ?? false
         property var btDevice: Bluetooth.devices.values.find(d => d.connected) ?? null
