@@ -1,4 +1,4 @@
-#-- This is an example Hyprland Lua config file.
+-- This is an example Hyprland Lua config file.
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/Configuring/Start/
 
@@ -83,47 +83,54 @@ hl.env("HYPRCURSOR_SIZE", "24")
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
-general = {
-    gaps_in = 5,
-    gaps_out = 8,
+	general = {
+		gaps_in = 4,
+		gaps_out = 8,
 
-    border_size = 0,
+		border_size = 0,
 
-    col = {
-	active_border   = colors.primary,
-        inactive_border = "rgba(00000000)",
-    },
+		col = {
+			active_border = colors.primary,
+			inactive_border = "rgba(00000000)",
+		},
 
-    resize_on_border = false,
-    allow_tearing = false,
-    layout = "dwindle",
-},
+		resize_on_border = false,
+		allow_tearing = false,
+		layout = "dwindle",
+	},
+
 	decoration = {
-		rounding = 10,
-		rounding_power = 2,
+		-- Apple-Ecken: rounding_power > 2 macht aus dem Kreisbogen eine "Squircle"-Ecke wie bei macOS/iOS.
+		-- Wirkt dadurch kleiner, deshalb etwas größerer Radius.
+		rounding = 14,
+		rounding_power = 3,
 
-		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
-		inactive_opacity = 0.9,
+		inactive_opacity = 0.92,
 
+		-- Weicher, großer Schatten wie bei macOS-Fenstern; inaktive Fenster schwächer
 		shadow = {
-			enabled = false,
-			range = 4,
+			enabled = true,
+			range = 24,
 			render_power = 3,
-			color = 0xee1a1a1a,
+			color = 0x55000000,
+			color_inactive = 0x28000000,
 		},
 
+		-- Milchglas: mehr Durchgänge = weicher, etwas Rauschen gegen Farbstreifen.
+		-- xray = false: Bar und Popups zeigen die Fenster dahinter verschwommen (echtes Glas),
+		-- nicht nur das Wallpaper.
 		blur = {
-    			enabled   = true,
-    			size      = 6,
-    			passes    = 2,
-    			vibrancy  = 0.1,
-    			new_optimizations = true,
-    			xray      = true,
-    			ignore_opacity = true,
-    			popups    = true,
+			enabled = true,
+			size = 8,
+			passes = 3,
+			vibrancy = 0.17,
+			noise = 0.015,
+			new_optimizations = true,
+			xray = false,
+			ignore_opacity = true,
+			popups = true,
 		},
-
 	},
 
 	animations = {
@@ -313,8 +320,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n100 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n100 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%-"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -385,4 +392,4 @@ hl.layer_rule({ name = "glass-launcher", match = { namespace = "launcher" }, blu
 hl.layer_rule({ name = "glass-theme", match = { namespace = "theme-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-power", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, blur = true, ignore_alpha = 0.05 })
-   hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })
+hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })
