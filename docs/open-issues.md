@@ -7,8 +7,6 @@
   (optional Hostname ändern: `sudo hostnamectl set-hostname david-laptop`)
 - **WLAN-Interface**: Bar fragt fest `wlan0` ab. Mit `ip link` prüfen, ggf. in
   `quickshell/shell.qml` anpassen.
-- **dhcpcd `denyinterfaces wlp4s0`** ist veraltet (Interface heißt jetzt `wlan0`) →
-  dhcpcd könnte mit iwd um WLAN konkurrieren. Auf `denyinterfaces wlan0` ändern.
 - **NVIDIA-Reste prüfen**: `lspci | grep -iE 'vga|3d'` sollte nur Intel zeigen,
   `pacman -Qs nvidia` sollte leer sein, sonst die Pakete entfernen.
 - **Monitor-Config** in `hyprland.lua` evtl. noch an das alte Setup angepasst, für den
@@ -16,8 +14,6 @@
 - **BIOS-Passwort** gesperrt (Acer, Unlock-Key angezeigt). Freischalten via Acer-Support
   oder Master-Code-Generator. Nach Reset prüft/stellt sich die Boot-Reihenfolge ggf. zurück:
   `efibootmgr -v` → Geister-Eintrag löschen, `efibootmgr -o <Linux>,<Windows>,...`
-- `/boot` world-readable Warnung von `bootctl` (Sicherheit, nicht kritisch): in fstab für
-  die ESP `fmask=0077,dmask=0077` setzen.
 
 ## Themes
 - **Dracula/Rose Pine löschen**: Ordner + GTK-Paket entfernen, Einträge in `theme-switch`.
