@@ -15,6 +15,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | iwd, dhcpcd | WLAN (iwd) + Ethernet-DHCP (dhcpcd), ersetzt NetworkManager |
 | bluetui | Bluetooth-TUI |
 | upower | Akkustand für die Bar |
+| hypridle | Leerlauf: dimmen, sperren, Bildschirm aus, Standby |
 | brightnessctl | Helligkeitstasten (Hyprland-Binds, `-e4 -n150`) |
 | playerctl | Medientasten (Play/Pause, Weiter, Zurück, Stop) |
 | libnotify | `notify-send` (Theme-Wechsel, Tests) |
@@ -28,7 +29,6 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | thunar | GUI-Dateimanager (Fallback) |
 | reflector | Mirrorliste bei Download-Fehlern |
 | dosfstools, rsync, arch-install-scripts | Laptop-Klon (mkfs.fat, Kopie, genfstab/arch-chroot) |
-hyperidle
 
 ## AUR (yay)
 

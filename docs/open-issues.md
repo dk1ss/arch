@@ -1,10 +1,9 @@
 # Offene Punkte
 
 ## Laptop (Klon) – wichtig
-- **Duplizierte Identität**: Klon hat gleiche `/etc/machine-id` (und ggf. SSH-Host-Keys)
-  wie der ursprüngliche Desktop-Quellrechner. Beheben:
-  `sudo rm /etc/machine-id && sudo systemd-machine-id-setup`
-  (optional Hostname ändern: `sudo hostnamectl set-hostname david-laptop`)
+- **Bootloader unklar**: `bootctl status` zeigt GRUB 2.14 als aktiven Bootloader, im UEFI
+  steht aber zusätzlich noch „Linux Boot Manager“ (systemd-boot). Klären, welcher gebraucht
+  wird, den anderen Eintrag mit `efibootmgr -b <ID> -B` entfernen und `decisions.md` anpassen.
 - **WLAN-Interface**: Bar fragt fest `wlan0` ab. Mit `ip link` prüfen, ggf. in
   `quickshell/shell.qml` anpassen.
 - **NVIDIA-Reste prüfen**: `lspci | grep -iE 'vga|3d'` sollte nur Intel zeigen,
@@ -17,8 +16,6 @@
 
 ## Themes
 - **Dracula/Rose Pine löschen**: Ordner + GTK-Paket entfernen, Einträge in `theme-switch`.
-- **dunst-Reste**: `dunst-colors.rc` in allen Theme-Ordnern und der dunst-Eintrag in
-  `matugen/config.toml` werden nicht mehr gebraucht.
 - **colors.lua der Themes `dark`/`matugen`** liefert `active_border`/`inactive_border`,
   `hyprland.lua` nutzt aber evtl. `colors.primary`. Wegen `border_size = 0` unsichtbar,
   aber prüfen, ob `hyprctl reload` Fehler wirft.
@@ -28,8 +25,6 @@
 ## Quickshell
 - **Benachrichtigungen**: noch kein Verlauf zum Nachschauen und kein „Nicht stören“-Modus.
 - **Workspaces über 10** werden in der Bar nicht angezeigt.
-- **App-Launcher** nutzt noch `>` und fette Einträge; Theme-Picker ist inzwischen auf
-  Medium/Normal umgestellt – bei Bedarf angleichen.
 
 ## Kleinkram
 - **Spotify stockt kurz beim Weiterspringen/Play**: passiert auch mit `playerctl` im Terminal,
@@ -40,3 +35,10 @@
 - Arduino IDE (`arduino-ide-bin`) Installation abgebrochen (AUR-Git-Fehler), nicht installiert.
 - Sicherheit: dein WLAN-Passwort war in einem Chat-Screenshot sichtbar – nie ins Repo,
   ggf. am Router ändern.
+
+## Erledigt (September 2026)
+- Neue `machine-id` für den Laptop-Klon
+- dhcpcd `denyinterfaces wlan0`
+- `/boot` nur noch für root lesbar (`fmask=0077,dmask=0077`)
+- dunst-Reste entfernt (Theme-Dateien, matugen-Template)
+- Launcher und Power-Menü an den Theme-Picker angeglichen

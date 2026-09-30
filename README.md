@@ -1,8 +1,7 @@
-# dotfiles – Arch + Hyprland (Quickshell, Glasmorphism)
+# dotfiles – Arch + Hyprland + Quickshell
 
-Läuft auf: Acer Laptop, Arch auf interner NVMe (Dual-Boot mit Windows 11),
-Intel-CPU mit integrierter Intel-Iris-Grafik (ursprünglich als Klon eines AMD/NVIDIA-Systems
-aufgesetzt, siehe docs/decisions.md und docs/open-issues.md).
+Acer-Laptop (Intel-CPU, Intel-Iris-Grafik), Dual-Boot mit Windows 11.
+Glas-Look im Apple-Stil: dunkle, halbdurchsichtige Flächen mit Blur, Inter als Schrift, Lucide-Icons.
 
 ## Aufbau
 
@@ -10,58 +9,71 @@ aufgesetzt, siehe docs/decisions.md und docs/open-issues.md).
 |---|---|
 | `config/*` | `~/.config/*` |
 | `local/bin/*` | `~/.local/bin/*` |
-| `system/*` | `/` (mit sudo, nur manuell übernehmen!) |
-| `docs/` | Doku: Pakete, Entscheidungen, offene Punkte, gelöste Probleme |
+| `fonts/lucide.ttf` | `~/.local/share/fonts/` |
+| `system/*` | `/` – nur von Hand und einzeln übernehmen (UUIDs/Interfaces sind maschinenspezifisch) |
+| `docs/` | Pakete, Entscheidungen, gelöste Probleme, offene Punkte |
 
-## Wichtig
+## Aktualisieren
 
-Die Dateien hier sind der letzte **bekannte** Stand aus dem Chat. Du hast einiges selbst
-nachjustiert. **Zuerst `./collect.sh` ausführen** – das überschreibt die Referenzen mit
-deinen echten Dateien und erzeugt Paketlisten. Danach mit `git diff` prüfen.
+```
+cd ~/dotfiles
+./collect.sh          # kopiert die echten Dateien ins Repo + erzeugt Paketlisten
+git status && git diff
+git add -A && git commit -m "…" && git push
+```
 
-`local/bin/theme-switch.reference` ist eine bereinigte Rekonstruktion des Theme-Scripts
-mit allen Fixes. Deine echte Version landet per `collect.sh` in `local/bin/theme-switch`.
+`collect.sh` erfasst nicht alles – `hypridle.conf`, `fontconfig/fonts.conf` und die
+WirePlumber-Config bei Änderungen von Hand nach `config/` kopieren.
 
 ## Komponenten
 
 | Zweck | Tool | Aufruf |
 |---|---|---|
-| Bar | Quickshell (`~/.config/quickshell`) | Autostart |
+| Compositor | Hyprland (Config in Lua) | – |
+| Bar | Quickshell (`quickshell`) | Autostart |
+| Lautstärke-/Helligkeits-Popup | Quickshell (`quickshell-osd`) | Autostart, reagiert auf die Tasten |
+| Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
 | App-Launcher | Quickshell (`quickshell-launcher`) | SUPER+R |
-| Theme-Switcher | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
+| Theme-Picker | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
 | Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + awww | SUPER+W |
-| Power-Menü | Quickshell (`quickshell-power`) | Power-Icon in Bar |
-| Lockscreen | Qylock (Quickshell, Theme clockwork/orbital) | SUPER+L |
-| Login | SDDM, Theme `orbital` (Qylock) | – |
-| Notifications | dunst | – |
-| Terminal | kitty + starship | – |
+| Power-Menü | Quickshell (`quickshell-power`) | Power-Kreis in der Bar |
+| Lockscreen | Qylock | SUPER+L, automatisch über hypridle |
+| Leerlauf | hypridle: 2,5 min dimmen, 5 min sperren, 5,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
+| Login | SDDM, Qylock-Theme `orbital` | – |
+| Terminal | kitty + starship, Schrift Maple Mono NF | – |
 | Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
-| WLAN / BT / Audio | impala / bluetui / wiremix (TUIs) | Klick auf Bar-Icons |
-| Kalender | calcure | Klick auf Uhrzeit |
+| WLAN / Bluetooth / Audio | impala / bluetui / wiremix | Klick auf das Icon in der Bar |
+| Kalender | calcure | Klick auf die Uhr |
 | Screenshots | grim + slurp + wl-copy | Print / Shift+Print |
-| Bootloader | systemd-boot (UKI) | – |
+| Netzwerk | iwd (WLAN) + dhcpcd (nur Ethernet) | – |
+| Bootloader | GRUB (Dual-Boot mit Windows) | – |
+
+Quickshell-Instanzen, die bei Bedarf starten, laufen über `toggle-*`-Wrapper in `local/bin/`.
+Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beendet auch OSD und Benachrichtigungen).
 
 ## Themes
 
-`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `dark` (eigenes, Apple-Farben),
-`matugen` (dynamisch aus Wallpaper). Ordner: `~/.config/hypr/themes/<name>/`
-(`matugen/` ist nur ein leerer Marker-Ordner für die Picker-Liste).
+`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `dark` (eigenes, Apple-Farben) und
+`matugen` (Farben aus dem Wallpaper, erneuert sich beim Wallpaper-Wechsel).
+Ordner: `~/.config/hypr/themes/<name>/` – `matugen/` ist nur ein leerer Marker für die Picker-Liste.
 
-Jedes Theme enthält: `colors.json`, `colors.lua`, `kitty-colors.conf`, `dunst-colors.rc`,
-`cava-colors`, `gtk-colors.css` (+ ggf. btop-Theme unter `~/.config/btop/themes/`).
+Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty-colors.conf`,
+`cava-colors`, `gtk-colors.css`, ggf. ein btop-Theme. Umschalten: `theme-switch <name>`.
 
-## Glas-Stil (überall gleich)
+## Stil (überall gleich)
 
-- Hintergrund `Qt.rgba(0, 0, 0, 0.35)`, Rand 1px `Qt.rgba(1, 1, 1, 0.18)`, Radius 18
-- Schrift `Maple Mono NF`, 13px bold (Picker), Bar-Icons 12px, Uhr/Prozent 14px bold
-- dunst: `background "#00000059"`, `frame_color "#ffffff2e"`, `corner_radius 18`,
-  `frame_width 1`, `gap_size 10`, `width 340`, Font `Maple Mono NF 11`
-- Blur via Hyprland-Layer-Regeln (siehe `config/hypr/snippets/`)
+- Fläche `Qt.rgba(0, 0, 0, 0.35)`, Rand 1 px `Qt.rgba(1, 1, 1, 0.18)`, Radius 18
+- Schrift `sans-serif` (= Inter über fontconfig); Uhr fett, Hover-Texte und Auswahl Medium, sonst Normal
+- Zahlen mit `font.features: { "tnum": 1 }`, damit nichts springt
+- Icons: Lucide (`fonts/lucide.ttf`, genau diese Version – die Codepoints ändern sich)
+- Blur über Hyprland-Layer-Regeln pro Namespace; jede neue Quickshell-Instanz braucht eine eigene Regel
 
 ## Neues System aufsetzen
 
-1. Pakete aus `docs/packages.md` installieren
-2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (chmod +x)
+1. Pakete aus `docs/packages.md` bzw. `pkglist-repo.txt` / `pkglist-aur.txt` installieren
+2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`), `fonts/lucide.ttf` → `~/.local/share/fonts/`, dann `fc-cache -f`
 3. Qylock (Lockscreen + SDDM) separat installieren, siehe `docs/packages.md`
-4. `system/`-Dateien **einzeln** prüfen und übernehmen (UUIDs/Interfaces sind maschinenspezifisch!)
+4. `system/`-Dateien einzeln prüfen und übernehmen
 5. `theme-switch dark`
+
+Keine Passwörter, Schlüssel oder `.psk`-Dateien ins Repo – `.gitignore` schließt sie aus.

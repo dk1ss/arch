@@ -5,9 +5,9 @@
 **Linux nur auf dem Laptop** – Desktop und externe SSD spielen keine Rolle mehr. Laptop: Acer,
 Intel-CPU mit Intel-Iris-Grafik, Dual-Boot mit Windows 11.
 
-**systemd-boot statt GRUB** – war bereits installiert (UKI via mkinitcpio). Nur Reihenfolge
-und Timeout angepasst. Einschränkung: systemd-boot liest nur seine eigene EFI-Partition,
-deshalb werden Windows-Bootdateien in die Arch-ESP kopiert (siehe fixes.md).
+**Bootloader** – ursprünglich systemd-boot (UKI via mkinitcpio, Windows-Bootdateien in die
+Arch-ESP kopiert, siehe fixes.md). `bootctl status` zeigt inzwischen GRUB 2.14 als aktiven
+Bootloader – noch offen, welcher bleibt (siehe open-issues.md).
 
 **Eigene EFI-Partition für Arch auf dem Laptop** – Windows-ESP hat nur 200 MB, zu klein für
 UKIs; Vollschreiben könnte Windows-Updates blockieren.
@@ -37,7 +37,7 @@ Benachrichtigungen, weil alle Instanzen `quickshell` heißen.
 Radius 18, Theme-Farbe nur für Text/Akzente. Blur kommt aus Hyprland-Layer-Regeln pro
 Namespace; jede neue Instanz braucht ihre eigene Regel.
 
-**Keine Control-Center-Box** – jedes Bar-Icon öffnet direkt sein TUI (impala/bluetui/wiremix).
+**Keine Control-Center-Box (bisher)** – jedes Bar-Icon öffnet direkt sein TUI (impala/bluetui/wiremix).
 
 ## Bar
 
@@ -108,3 +108,13 @@ schöne Namen („Tokyo Night“), startet auf dem aktiven Theme.
 
 **`theme-switch` merkt sich das Theme zuerst** – wegen `set -euo pipefail` bricht das Script
 beim ersten Fehler ab; das Merken steht deshalb vor allen Kopien.
+
+## Leerlauf
+
+**hypridle nach dem Wiki-Beispiel** – 2,5 min dimmen, 5 min sperren (Qylock), 5,5 min
+Bildschirm aus, 15 min Standby. Standby nur im Akkubetrieb: `grep -qsx 1
+/sys/class/power_supply/*/online || systemctl suspend` prüft alle Stromquellen (`ACAD` und
+USB-C), damit Laden per USB-C auch zählt.
+
+**Akku-Warnung in der Bar** – Benachrichtigung bei 15 % und kritisch bei 5 %, jeweils nur
+einmal pro Entladung.
