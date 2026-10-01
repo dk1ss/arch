@@ -12,6 +12,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | btop, cava, fastfetch, cmatrix, figlet | CLI-Tools / Banner |
 | awww | Wallpaper-Daemon (Nachfolger von swww, `awww-daemon`/`awww img`) |
 | grim, slurp, wl-clipboard, jq | Screenshots |
+| satty | Screenshot bearbeiten (Klick auf die Benachrichtigung) |
 | iwd, dhcpcd | WLAN (iwd) + Ethernet-DHCP (dhcpcd), ersetzt NetworkManager |
 | bluetui | Bluetooth-TUI |
 | upower | Akkustand für die Bar |

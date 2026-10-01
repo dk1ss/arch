@@ -137,6 +137,43 @@ Fenster dahinter verschwommen). Animationen bewusst auf dem Hyprland-Standard ge
 eigene Kurven (popin mit Bezier, slide) wirkten beim Öffnen von Fenstern nicht besser.
 
 **Trackpad** – `natural_scroll`, `clickfinger_behavior` (2-Finger-Klick = Rechtsklick),
-`scroll_factor` kleiner als 1 für langsameres Scrollen. `ELECTRON_OZONE_PLATFORM_HINT=auto`,
+`scroll_factor = 0.5` für langsameres Scrollen. `ELECTRON_OZONE_PLATFORM_HINT=auto`,
 damit Electron-Apps nativ unter Wayland laufen und pixelgenau scrollen. In Zen:
 `general.smoothScroll.msdPhysics.enabled = true` für macOS-artige Scroll-Physik.
+
+## Tastenkürzel
+
+**Nah am Hyprland-Standard** – Grundlage ist die offizielle Beispiel-Config (SUPER+Q Terminal,
+SUPER+C schließen, SUPER+V schwebend, SUPER+R Launcher). Ergänzt, wo Ricer eine klare Mehrheit
+haben: SUPER+F Vollbild, Print für Screenshots. Ohne Standard frei gewählt: SUPER+H
+Kürzel-Übersicht (H wie Hilfe, SUPER+/ ist auf deutscher Tastatur umständlich),
+SUPER+Shift+Leertaste Bar aus/ein (wie Omarchy).
+
+**Kürzel-Übersicht von Hand gepflegt** – `quickshell-keybinds/shell.qml` enthält eine feste
+Liste; bei neuen Binds in `hyprland.lua` dort ergänzen. Texte auf Englisch wie Bar und
+Benachrichtigungen.
+
+**Kein Zwischenablage-Verlauf** – cliphist ausprobiert und wieder entfernt: dauerhafter
+Hintergrundprozess, und alles Kopierte (auch Passwörter) landet auf der Festplatte.
+
+**Kein Dropdown-Terminal, keine Workspace-Übersicht** – das Scratchpad (SUPER+S) reicht;
+Übersicht bräuchte das Plugin hyprexpo, Plugins brechen oft bei Hyprland-Updates.
+
+**Bar per Kürzel statt Auto-Hide** – Auto-Hide verworfen, weil die Bar beim Griff zu den
+Browser-Tabs ständig hereinfahren würde. Ausblenden per `qs ipc call bar toggle`; nach
+Neustart der Bar wieder sichtbar.
+
+## Screenshots
+
+**grim + slurp + satty** – `local/bin/screenshot` (`--full` für den ganzen Bildschirm):
+speichert nach `~/Pictures/screenshots`, kopiert in die Zwischenablage, Benachrichtigung mit
+Vorschau. Klick darauf öffnet satty (Pfeile, Text, Unschärfe, Zuschneiden), Speichern
+überschreibt die Datei.
+
+## Wallpaper-Picker
+
+**Karussell wie bei den meisten Quickshell-Setups** – Hochformat-Karten (bewusst, zeigen einen
+Ausschnitt), Auswahl größer, andere abgedunkelt, runde Ecken wie der Rest. Hintergrund
+abgedunkelt und weichgezeichnet über den ganzen Bildschirm inkl. Bar
+(`exclusionMode: ExclusionMode.Ignore`, Layer-Regel `glass-wallpaper`). Übergang `grow` aus der
+Mitte mit 60 fps.

@@ -76,6 +76,7 @@ sof-firmware
 starship
 steam
 sudo
+tailscale
 thunar
 unzip
 upower

@@ -3,6 +3,7 @@ btop-theme-catppuccin
 calcure
 catppuccin-gtk-theme-mocha
 claude-desktop
+lunar-client
 maplemono-nf-unhinted
 mpvpaper
 nordic-theme

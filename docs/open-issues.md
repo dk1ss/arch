@@ -24,7 +24,9 @@
 - Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
 
 ## Quickshell
-- **Benachrichtigungen**: noch kein Verlauf zum Nachschauen und kein „Nicht stören“-Modus.
+- **Kontrollzentrum** (nächstes Projekt): Klick auf die Status-Pille → WLAN, Bluetooth,
+  Regler für Lautstärke/Helligkeit, Medien, Mitteilungs-Verlauf und „Nicht stören“.
+- **README mit Screenshots** (später).
 - **Workspaces über 10** werden in der Bar nicht angezeigt.
 
 ## Kleinkram
@@ -46,3 +48,6 @@
 - Alter systemd-boot-Eintrag im UEFI entfernt
 - Sperren vor dem Standby (Qylock), Power-Knopf = Standby
 - Helligkeits-Popup erscheint nicht mehr beim Dimmen
+- Screenshots mit satty, Tastenkürzel-Übersicht (SUPER+H), Vollbild auf SUPER+F
+- Bar per SUPER+Shift+Leertaste ausblendbar
+- Wallpaper-Picker im neuen Glas-Stil

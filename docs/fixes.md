@@ -59,3 +59,5 @@
 | Helligkeits-Popup beim Dimmen | OSD fragte Helligkeit dauerhaft ab | OSD nur noch per `qs ipc` von den Tasten |
 | Helligkeitsanzeige stimmte unten nicht | Binds mit `-n100`, OSD rechnet mit 150 | überall `-n150` |
 | Fenster öffnen ruckelt (eigene Kurven) | vermutlich: popin skaliert Fenster samt Schatten/Blur pro Frame (Intel-Grafik) | Hyprland-Standard-Animationen belassen |
+| Harte Kante unter der Bar beim Wallpaper-Picker | Overlay respektierte den reservierten Platz der Bar (`exclusiveZone: 0`) | `exclusionMode: ExclusionMode.Ignore` |
+| Wallpaper-Übergang ruckelt leicht | awww nutzt standardmäßig 30 fps | `--transition-fps 60` |

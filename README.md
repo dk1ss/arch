@@ -30,13 +30,14 @@ WirePlumber-Config bei Änderungen von Hand nach `config/` kopieren.
 | Zweck | Tool | Aufruf |
 |---|---|---|
 | Compositor | Hyprland (Config in Lua) | – |
-| Bar | Quickshell (`quickshell`) | Autostart |
-| Lautstärke-/Helligkeits-Popup | Quickshell (`quickshell-osd`) | Autostart, reagiert auf die Tasten |
+| Bar | Quickshell (`quickshell`) | Autostart, SUPER+Shift+Leertaste blendet sie aus/ein |
+| Lautstärke-/Helligkeits-Popup | Quickshell (`quickshell-osd`) | Autostart; Helligkeit per `qs ipc` von den Tasten |
 | Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
 | App-Launcher | Quickshell (`quickshell-launcher`) | SUPER+R |
 | Theme-Picker | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
 | Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + awww | SUPER+W |
 | Power-Menü | Quickshell (`quickshell-power`) | Power-Kreis in der Bar |
+| Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
 | Lockscreen | Qylock | SUPER+L, automatisch über hypridle |
 | Leerlauf | hypridle: 2,5 min dimmen, 5 min sperren, 5,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
 | Login | SDDM, Qylock-Theme `orbital` | – |
@@ -44,7 +45,7 @@ WirePlumber-Config bei Änderungen von Hand nach `config/` kopieren.
 | Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
 | WLAN / Bluetooth / Audio | impala / bluetui / wiremix | Klick auf das Icon in der Bar |
 | Kalender | calcure | Klick auf die Uhr |
-| Screenshots | grim + slurp + wl-copy | Print / Shift+Print |
+| Screenshots | grim + slurp + wl-copy, Bearbeiten mit satty (`local/bin/screenshot`) | Print (Bereich) / Shift+Print (ganz) |
 | Netzwerk | iwd (WLAN) + dhcpcd (nur Ethernet) | – |
 | Bootloader | GRUB (Dual-Boot mit Windows) | – |
 
