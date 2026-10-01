@@ -340,6 +340,7 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot --full"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/share/quickshell-lockscreen/lock.sh"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.local/bin/toggle-theme"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.local/bin/toggle-wallpaper"))
+hl.bind(mainMod .. " + SHIFT + space", hl.dsp.exec_cmd("qs ipc call bar toggle"))
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -400,3 +401,4 @@ hl.layer_rule({ name = "glass-power", match = { namespace = "power-menu" }, blur
 hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-keybinds", match = { namespace = "keybinds" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })
+hl.layer_rule({ name = "glass-wallpaper", match = { namespace = "wallpaper-picker" }, blur = true, ignore_alpha = 0.05 })

@@ -68,6 +68,13 @@ ShellRoot {
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
 
+	// SUPER+SHIFT+Leertaste blendet die Bar aus und wieder ein (qs ipc call bar toggle).
+        // Ausgeblendet geben die Fenster den Platz frei.
+        IpcHandler {
+            target: "bar"
+            function toggle(): void { bar.visible = !bar.visible }
+        }
+
         FileView {
             id: colorFile
             path: Qt.resolvedUrl(Quickshell.env("HOME") + "/.config/quickshell/colors.json")
