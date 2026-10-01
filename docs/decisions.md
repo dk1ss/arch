@@ -5,9 +5,9 @@
 **Linux nur auf dem Laptop** – Desktop und externe SSD spielen keine Rolle mehr. Laptop: Acer,
 Intel-CPU mit Intel-Iris-Grafik, Dual-Boot mit Windows 11.
 
-**Bootloader** – ursprünglich systemd-boot (UKI via mkinitcpio, Windows-Bootdateien in die
-Arch-ESP kopiert, siehe fixes.md). `bootctl status` zeigt inzwischen GRUB 2.14 als aktiven
-Bootloader – noch offen, welcher bleibt (siehe open-issues.md).
+**Bootloader GRUB** – ursprünglich systemd-boot (UKI via mkinitcpio, Windows-Bootdateien in
+die Arch-ESP kopiert, siehe fixes.md). Inzwischen bootet der Laptop über GRUB 2.14; der alte
+UEFI-Eintrag „Linux Boot Manager“ (systemd-boot) wurde entfernt.
 
 **Eigene EFI-Partition für Arch auf dem Laptop** – Windows-ESP hat nur 200 MB, zu klein für
 UKIs; Vollschreiben könnte Windows-Updates blockieren.
@@ -82,9 +82,10 @@ normale Listeneinträge Normal.
 
 ## Popups
 
-**OSD passiv statt eigener Tasten** – die Laptop-Tasten funktionieren über die Hyprland-Binds
-mit `wpctl`/`brightnessctl`. Das Popup belegt nichts selbst, sondern reagiert auf
-Pipewire-Änderungen und fragt die Helligkeit alle 50 ms aus `/sys/class/backlight` ab.
+**OSD: Lautstärke passiv, Helligkeit per Taste** – Lautstärke reagiert auf Pipewire-Änderungen.
+Helligkeit: die Hyprland-Binds rufen nach `brightnessctl` `qs ipc -p ~/.config/quickshell-osd
+call osd brightness` auf (wie bei den meisten Setups). Vorher wurde `/sys/class/backlight` alle
+50 ms abgefragt – dann erschien das Popup auch beim Dimmen durch hypridle.
 
 **Helligkeit wahrnehmungsgerecht** – `brightnessctl -e4 -n150`: gleichmäßig wirkende Schritte,
 Untergrenze 150 (darunter zeigt das Panel keinen Unterschied). Das Popup rechnet mit derselben
@@ -111,10 +112,31 @@ beim ersten Fehler ab; das Merken steht deshalb vor allen Kopien.
 
 ## Leerlauf
 
-**hypridle nach dem Wiki-Beispiel** – 2,5 min dimmen, 5 min sperren (Qylock), 5,5 min
-Bildschirm aus, 15 min Standby. Standby nur im Akkubetrieb: `grep -qsx 1
+**hypridle nach dem Wiki-Beispiel** – 2,5 min auf 1 % dimmen, 5 min sperren (Qylock), 5,5 min
+Bildschirm aus, 15 min Standby. `inhibit_sleep = 3`: Standby erst, wenn der Lockscreen steht
+(gilt für Sleep-Button, Deckel und Power-Knopf). Vor dem Sperren `dpms off`, damit Qylock nicht
+kurz aufblitzt. `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland als Absicherung. Standby nur im Akkubetrieb: `grep -qsx 1
 /sys/class/power_supply/*/online || systemctl suspend` prüft alle Stromquellen (`ACAD` und
 USB-C), damit Laden per USB-C auch zählt.
 
 **Akku-Warnung in der Bar** – Benachrichtigung bei 15 % und kritisch bei 5 %, jeweils nur
 einmal pro Entladung.
+
+**Power-Knopf = Standby** – wie bei Windows. `/etc/systemd/logind.conf.d/power-key.conf`:
+`HandlePowerKey=suspend`, `HandlePowerKeyLongPress=poweroff` (Kopie unter `system/`).
+
+**Lua-Config: `hyprctl dispatch` braucht Lua** – Anleitungen aus dem Netz nutzen meist die
+alte Schreibweise (`hyprctl dispatch dpms off`). Bei der Lua-Config:
+`hyprctl dispatch 'hl.dsp.dpms("off")'`. Optionen live testen mit `hyprctl eval '<lua>'`.
+
+## Look & Feel (Hyprland)
+
+**Squircle-Ecken, Schatten, Milchglas** – `rounding = 14`, `rounding_power = 3` (macOS-artige
+Ecken), Schatten `range = 24`, Blur 3 Durchgänge mit `xray = false` (Bar/Popups zeigen die
+Fenster dahinter verschwommen). Animationen bewusst auf dem Hyprland-Standard gelassen –
+eigene Kurven (popin mit Bezier, slide) wirkten beim Öffnen von Fenstern nicht besser.
+
+**Trackpad** – `natural_scroll`, `clickfinger_behavior` (2-Finger-Klick = Rechtsklick),
+`scroll_factor` kleiner als 1 für langsameres Scrollen. `ELECTRON_OZONE_PLATFORM_HINT=auto`,
+damit Electron-Apps nativ unter Wayland laufen und pixelgenau scrollen. In Zen:
+`general.smoothScroll.msdPhysics.enabled = true` für macOS-artige Scroll-Physik.

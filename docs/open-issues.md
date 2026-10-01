@@ -1,9 +1,8 @@
 # Offene Punkte
 
 ## Laptop (Klon) – wichtig
-- **Bootloader unklar**: `bootctl status` zeigt GRUB 2.14 als aktiven Bootloader, im UEFI
-  steht aber zusätzlich noch „Linux Boot Manager“ (systemd-boot). Klären, welcher gebraucht
-  wird, den anderen Eintrag mit `efibootmgr -b <ID> -B` entfernen und `decisions.md` anpassen.
+- **Fingerabdruck**: EgisTec EH575 (`1c7a:0575`) wird von libfprint nicht unterstützt.
+  Gelegentlich prüfen (`fprintd-list $USER`), ob sich das ändert.
 - **WLAN-Interface**: Bar fragt fest `wlan0` ab. Mit `ip link` prüfen, ggf. in
   `quickshell/shell.qml` anpassen.
 - **NVIDIA-Reste prüfen**: `lspci | grep -iE 'vga|3d'` sollte nur Intel zeigen,
@@ -15,6 +14,8 @@
   `efibootmgr -v` → Geister-Eintrag löschen, `efibootmgr -o <Linux>,<Windows>,...`
 
 ## Themes
+- **Icon-Theme auswählen**: MoreWaita (GNOME-Stil, plastisch) oder Colloid (flach, modern).
+  WhiteSur verworfen (zu sehr 1:1 macOS). Für Qt/Quickshell zusätzlich qt6ct nötig.
 - **Dracula/Rose Pine löschen**: Ordner + GTK-Paket entfernen, Einträge in `theme-switch`.
 - **colors.lua der Themes `dark`/`matugen`** liefert `active_border`/`inactive_border`,
   `hyprland.lua` nutzt aber evtl. `colors.primary`. Wegen `border_size = 0` unsichtbar,
@@ -42,3 +43,6 @@
 - `/boot` nur noch für root lesbar (`fmask=0077,dmask=0077`)
 - dunst-Reste entfernt (Theme-Dateien, matugen-Template)
 - Launcher und Power-Menü an den Theme-Picker angeglichen
+- Alter systemd-boot-Eintrag im UEFI entfernt
+- Sperren vor dem Standby (Qylock), Power-Knopf = Standby
+- Helligkeits-Popup erscheint nicht mehr beim Dimmen

@@ -52,3 +52,10 @@
 | Theme-Picker: Häkchen beim falschen Theme | `theme-switch` brach bei `pkill -9 dunst` ab (`set -e`), bevor das Theme gespeichert wurde | dunst-Zeilen raus, Theme zuerst speichern |
 | Theme-Picker: Auswahl springt beim Öffnen | Maus über einem Eintrag setzte Auswahl per `onEntered` | nur bei Mausbewegung (`onPositionChanged`) |
 | Benachrichtigungen wirkten generisch | keine Systemschrift installiert (FreeSans) | `inter-font` + `fonts.conf` |
+| Nach Standby nicht gesperrt | `pgrep -f lock_shell.qml` fand die eigene Shell-Befehlszeile → `lock.sh` lief nie | Muster `"[l]ock_shell.qml"` |
+| Qylock blitzt vor dem Standby kurz auf | Lockscreen startet langsamer als hyprlock | `before_sleep_cmd` schaltet vorher `dpms off` |
+| `hyprctl dispatch dpms off` → Lua-Fehler | Lua-Config erwartet Lua-Ausdrücke | `hyprctl dispatch 'hl.dsp.dpms("off")'` |
+| Bildschirm geht nach 5,5 min nie aus | gleicher Lua-Syntaxfehler im hypridle-Listener | Lua-Schreibweise |
+| Helligkeits-Popup beim Dimmen | OSD fragte Helligkeit dauerhaft ab | OSD nur noch per `qs ipc` von den Tasten |
+| Helligkeitsanzeige stimmte unten nicht | Binds mit `-n100`, OSD rechnet mit 150 | überall `-n150` |
+| Fenster öffnen ruckelt (eigene Kurven) | vermutlich: popin skaliert Fenster samt Schatten/Blur pro Frame (Intel-Grafik) | Hyprland-Standard-Animationen belassen |

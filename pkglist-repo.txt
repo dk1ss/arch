@@ -40,6 +40,7 @@ lazygit
 less
 lib32-mesa
 lib32-vulkan-intel
+libayatana-indicator
 linux
 linux-firmware
 linux-headers
