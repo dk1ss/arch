@@ -213,6 +213,9 @@ hl.config({
 	misc = {
 		force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
+		-- Jede Taste / Mausbewegung weckt einen ausgeschalteten Bildschirm (Absicherung zu hypridle)
+		key_press_enables_dpms = true,
+		mouse_move_enables_dpms = true,
 	},
 })
 
@@ -268,7 +271,10 @@ hl.bind(
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/toggle-clipboard"))
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("~/.local/bin/toggle-keybinds"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/toggle-launcher"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
@@ -320,8 +326,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%+ && qs ipc -p ~/.config/quickshell-osd call osd brightness"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%- && qs ipc -p ~/.config/quickshell-osd call osd brightness"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -329,8 +335,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
-hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot-region"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot-full"))
+hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot --full"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/share/quickshell-lockscreen/lock.sh"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.local/bin/toggle-theme"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.local/bin/toggle-wallpaper"))
@@ -392,4 +398,5 @@ hl.layer_rule({ name = "glass-launcher", match = { namespace = "launcher" }, blu
 hl.layer_rule({ name = "glass-theme", match = { namespace = "theme-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-power", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, blur = true, ignore_alpha = 0.05 })
+hl.layer_rule({ name = "glass-keybinds", match = { namespace = "keybinds" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })

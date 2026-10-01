@@ -69,6 +69,7 @@ ripgrep
 rsync
 rtkit
 rustup
+satty
 sddm
 slurp
 sof-firmware
