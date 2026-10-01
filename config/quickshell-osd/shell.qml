@@ -56,7 +56,7 @@ ShellRoot {
                 "[ -z \"$d\" ] && exit 0; " +
                 "read -r max < \"$d/max_brightness\"; prev=''; " +
                 "while :; do read -r cur < \"$d/brightness\"; " +
-                "if [ \"$cur\" != \"$prev\" ]; then echo \"$cur $max\"; prev=$cur; fi; " +
+                "if [ \"$cur\" != \"$prev\" ]; then [ -e $XDG_RUNTIME_DIR/osd-quiet ] || echo \"$cur $max\"; prev=$cur; fi; " +
                 "sleep 0.05; done"]
 
 	    stdout: SplitParser {
