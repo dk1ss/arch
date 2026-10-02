@@ -75,6 +75,27 @@ ShellRoot {
             function toggle(): void { bar.visible = !bar.visible }
         }
 
+        // Live-Wallpaper anhalten, solange auf dem aktiven Workspace Fenster offen sind (spart Akku).
+        // mpvpaper -p greift hier nicht, weil der Hintergrund durch Lücken und Transparenz sichtbar bleibt.
+        Process {
+            id: wallPauseCheck
+            command: ["bash", "-c", "n=$(hyprctl activeworkspace -j | jq .windows); if [ \"$n\" -gt 0 ]; then pkill -STOP -x mpvpaper; else pkill -CONT -x mpvpaper; fi"]
+        }
+        // Kurz warten, damit mehrere Ereignisse auf einmal (Fenster zu + Workspace-Wechsel) nur eine Prüfung auslösen
+        Timer {
+            id: wallPauseTimer
+            interval: 150
+            running: true
+            onTriggered: wallPauseCheck.running = true
+        }
+        Connections {
+            target: Hyprland
+            function onRawEvent(event) {
+                if (["workspace", "workspacev2", "openwindow", "closewindow", "movewindow", "movewindowv2", "focusedmon"].includes(event.name))
+                    wallPauseTimer.restart()
+            }
+        }
+
         FileView {
             id: colorFile
             path: Qt.resolvedUrl(Quickshell.env("HOME") + "/.config/quickshell/colors.json")

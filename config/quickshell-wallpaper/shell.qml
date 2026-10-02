@@ -6,6 +6,8 @@ import Quickshell.Io
 import Quickshell.Widgets
 
 // Wallpaper-Picker (SUPER+W): Karussell, Auswahl in der Mitte größer.
+// Bilder und Videos (Live-Wallpaper) aus ~/Pictures/wallpapers; Videos tragen ein "Live"-Schild.
+// Das eigentliche Setzen übernimmt ~/.local/bin/set-wallpaper (awww bzw. mpvpaper).
 //  - Pfeiltasten, Mausrad oder Trackpad: blättern
 //  - Enter oder Klick auf die Mitte: übernehmen
 //  - Esc oder Klick daneben: schließen
@@ -47,7 +49,8 @@ ShellRoot {
         function trySelectCurrent() {
             if (root.currentWallpaperName === "" || wallModel.count === 0) return
             for (let i = 0; i < wallModel.count; i++) {
-                if (wallModel.get(i, "fileName") === root.currentWallpaperName) {
+                const f = wallModel.get(i, "fileName")
+                if (f === root.currentWallpaperName || f === root.currentWallpaperName + ".jpg") {
                     view.currentIndex = i
                     view.positionViewAtIndex(i, ListView.Center)
                     return
@@ -55,22 +58,24 @@ ShellRoot {
             }
         }
 
+        function isVideoThumb(name) {
+            return /\.(mp4|webm|mkv|mov)\.jpg$/i.test(name)
+        }
+
+        // Vorschaubild -> Original. Bei Videos hängt am Vorschaubild ein ".jpg" (foo.mp4.jpg)
         function thumbUrlToOriginalPath(url) {
-            return String(url).replace("file://", "").replace(root.thumbsPath, root.wallpapersPath)
+            let p = String(url).replace("file://", "").replace(root.thumbsPath, root.wallpapersPath)
+            if (root.isVideoThumb(p)) p = p.slice(0, -4)
+            return decodeURIComponent(p)
         }
 
         function step(dir) {
             view.currentIndex = Math.max(0, Math.min(wallModel.count - 1, view.currentIndex + dir))
         }
 
-        // Merkt die Auswahl für den Neustart und erzeugt matugen-Farben neu, wenn matugen aktiv ist.
-        // Übergang "grow": das neue Bild zieht aus der Mitte auf (60 fps statt der ruckeligen 30 Standard-fps).
         function applyWallpaper(path) {
-            const p = path.replace(/'/g, "'\\''")
-            Quickshell.execDetached(["bash", "-c",
-                "mkdir -p ~/.local/state && echo '" + p + "' > ~/.local/state/current-wallpaper && " +
-                "awww img '" + p + "' --transition-type grow --transition-pos center --transition-duration 0.8 --transition-fps 60 && " +
-                "if [ \"$(cat ~/.local/state/current-theme 2>/dev/null)\" = \"matugen\" ]; then ~/.local/bin/theme-switch matugen; fi"])
+            // Pfad als Argument übergeben, damit Leer- und Sonderzeichen keine Rolle spielen
+            Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/set-wallpaper\" \"$1\"", "_", path])
             Qt.quit()
         }
 
@@ -162,6 +167,29 @@ ShellRoot {
                             fillMode: Image.PreserveAspectCrop
                             source: fileUrl
                             asynchronous: true
+                        }
+                    }
+
+                    // "Live"-Schild bei Videos
+                    Rectangle {
+                        visible: root.isVideoThumb(fileName)
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.margins: 12
+                        height: 22
+                        width: liveLabel.implicitWidth + 18
+                        radius: 11
+                        color: Qt.rgba(0, 0, 0, 0.45)
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, 0.18)
+                        Text {
+                            id: liveLabel
+                            anchors.centerIn: parent
+                            text: "Live"
+                            color: "white"
+                            font.family: "sans-serif"
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
                         }
                     }
 

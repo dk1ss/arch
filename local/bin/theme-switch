@@ -31,6 +31,7 @@ set_gtk() {
 # --- matugen: Farben aus dem aktuellen Wallpaper ---
 if [ "$choice" = "matugen" ]; then
   WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null || true)
+  case "${WALL,,}" in *.mp4|*.webm|*.mkv|*.mov) WALL="$HOME/.cache/wallpaper-picker/frames/$(basename "$WALL").png" ;; esac
   if [ -z "$WALL" ]; then
     notify-send "Theme" "No wallpaper set, matugen needs one." || true
     exit 1

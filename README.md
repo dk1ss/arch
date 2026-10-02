@@ -35,7 +35,7 @@ WirePlumber-Config bei Änderungen von Hand nach `config/` kopieren.
 | Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
 | App-Launcher | Quickshell (`quickshell-launcher`) | SUPER+R |
 | Theme-Picker | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
-| Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + awww | SUPER+W |
+| Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww für Bilder, mpvpaper für Videos) | SUPER+W |
 | Power-Menü | Quickshell (`quickshell-power`) | Power-Kreis in der Bar |
 | Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
 | Lockscreen | Qylock | SUPER+L, automatisch über hypridle |

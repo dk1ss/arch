@@ -24,6 +24,12 @@
 - Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
 
 ## Quickshell
+- **Zuklappen sperrt nicht immer**: manchmal Standby + Qylock, manchmal passiert nichts und
+  der Laptop ist danach entsperrt. Verdacht: hängender Qylock-Prozess, sodass
+  `pgrep -f "[l]ock_shell.qml"` „schon gesperrt“ meldet. Prüfen mit `pgrep -af lock_shell.qml`
+  im entsperrten Zustand, sonst `journalctl` und `systemd-inhibit --list`.
+- **Kurzer Freeze nach dem Aufwachen** (~2 s): s2idle aktiv. Test offen, ob die Tastatur sofort
+  reagiert (dann Touchpad/I²C) oder alles hängt (dann Qylock).
 - **Kontrollzentrum** (nächstes Projekt): Klick auf die Status-Pille → WLAN, Bluetooth,
   Regler für Lautstärke/Helligkeit, Medien, Mitteilungs-Verlauf und „Nicht stören“.
 - **README mit Screenshots** (später).
@@ -51,3 +57,5 @@
 - Screenshots mit satty, Tastenkürzel-Übersicht (SUPER+H), Vollbild auf SUPER+F
 - Bar per SUPER+Shift+Leertaste ausblendbar
 - Wallpaper-Picker im neuen Glas-Stil
+- Live-Wallpaper mit mpvpaper, pausiert bei offenen Fenstern
+- Split-Lock-Bremse für Steam-Spiele abgeschaltet

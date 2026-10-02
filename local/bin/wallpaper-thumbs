@@ -1,27 +1,32 @@
 #!/usr/bin/env bash
+# Erzeugt Vorschaubilder (2x Anzeigegröße, damit auch die vergrößerte Auswahl scharf bleibt)
+# und löscht Vorschaubilder, deren Original nicht mehr existiert.
+# Videos bekommen ein Standbild mit angehängtem .jpg (foo.mp4 -> foo.mp4.jpg).
+shopt -s nullglob nocaseglob
 SRC="$HOME/Pictures/wallpapers"
 THUMBS="$HOME/.cache/wallpaper-picker/thumbs"
-WIDE="$HOME/.cache/wallpaper-picker/wide"
-mkdir -p "$THUMBS" "$WIDE"
+mkdir -p "$THUMBS"
 
 for img in "$SRC"/*.jpg "$SRC"/*.jpeg "$SRC"/*.png; do
-    [ -f "$img" ] || continue
-    name=$(basename "$img")
-    thumb="$THUMBS/$name"
-    wide="$WIDE/$name"
-
+    thumb="$THUMBS/$(basename "$img")"
     if [ ! -f "$thumb" ] || [ "$img" -nt "$thumb" ]; then
-	magick "$img" -resize 560x840^ -gravity center -extent 560x840 -quality 90 "$thumb"
-    fi
-    if [ ! -f "$wide" ] || [ "$img" -nt "$wide" ]; then
-        magick "$img" -resize 900x900 -quality 85 "$wide"
+        magick "$img" -resize 560x840^ -gravity center -extent 560x840 -quality 90 "$thumb"
     fi
 done
 
-for f in "$THUMBS"/* "$WIDE"/*; do
-    [ -f "$f" ] || continue
-    name=$(basename "$f")
-    if [ ! -f "$SRC/$name" ]; then
-        rm -f "$f"
+for vid in "$SRC"/*.mp4 "$SRC"/*.webm "$SRC"/*.mkv "$SRC"/*.mov; do
+    thumb="$THUMBS/$(basename "$vid").jpg"
+    if [ ! -f "$thumb" ] || [ "$vid" -nt "$thumb" ]; then
+        ffmpeg -loglevel error -y -i "$vid" -frames:v 1 \
+            -vf "scale=560:840:force_original_aspect_ratio=increase,crop=560:840" -q:v 3 "$thumb"
     fi
+done
+
+for f in "$THUMBS"/*; do
+    name=$(basename "$f")
+    case "${name,,}" in
+        *.mp4.jpg|*.webm.jpg|*.mkv.jpg|*.mov.jpg) orig="$SRC/${name%.*}" ;;
+        *) orig="$SRC/$name" ;;
+    esac
+    [ -f "$orig" ] || rm -f "$f"
 done

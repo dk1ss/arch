@@ -177,3 +177,32 @@ Ausschnitt), Auswahl größer, andere abgedunkelt, runde Ecken wie der Rest. Hin
 abgedunkelt und weichgezeichnet über den ganzen Bildschirm inkl. Bar
 (`exclusionMode: ExclusionMode.Ignore`, Layer-Regel `glass-wallpaper`). Übergang `grow` aus der
 Mitte mit 60 fps.
+
+## Live-Wallpaper
+
+**Bilder und Videos in einem Picker** – `~/Pictures/wallpapers` darf `.mp4/.webm/.mkv/.mov`
+enthalten; Karten mit „Live“-Schild. `local/bin/set-wallpaper` setzt Bilder mit awww
+(„grow“-Übergang) und Videos mit mpvpaper (ohne Ton, Endlosschleife, `hwdec=auto`). Bei Videos
+liegt das erste Bild sofort als normales Wallpaper darunter (kein schwarzes Aufblitzen) und
+dient matugen als Farbquelle (`~/.cache/wallpaper-picker/frames/`). Video-Vorschaubilder heißen
+`<name>.mp4.jpg`. Meist Standbild (Akku), Videos für zwischendurch.
+
+**Pausieren über die Bar** – `mpvpaper -p` greift nicht, weil der Hintergrund durch Lücken und
+transparente Fenster immer sichtbar bleibt. Die Bar hört auf Hyprland-Ereignisse und hält
+mpvpaper per `SIGSTOP` an, sobald auf dem aktiven Workspace ein Fenster offen ist (`SIGCONT`
+auf leerem Workspace). hypridle hält es zusätzlich bei ausgeschaltetem Bildschirm an.
+
+**1080p statt 4K** – der Bildschirm hat 1080p; 4K-Videos verlängern den Start und kosten Akku.
+Umwandeln: `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 20 -preset slow -an out.mp4`.
+
+## Lockscreen
+
+**Qylock statt hyprlock** – Login (SDDM) und Lockscreen nutzen dasselbe Qylock-Theme und sehen
+dadurch identisch aus. hyprlock wäre schneller, hätte aber entweder ein nur ähnliches
+SDDM-Theme oder Autologin (unsicher ohne Festplattenverschlüsselung) bedeutet.
+
+## Spiele
+
+**Split-Lock-Bremse aus** – der Kernel bremst Programme mit „split locks“ absichtlich aus
+(sichtbar als `split_lock trap` von Steam in `dmesg`), was Ruckler in Spielen verursachen kann.
+`/etc/sysctl.d/99-split-lock.conf`: `kernel.split_lock_mitigate=0` (wie auf dem Steam Deck).

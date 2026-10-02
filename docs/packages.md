@@ -13,6 +13,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | awww | Wallpaper-Daemon (Nachfolger von swww, `awww-daemon`/`awww img`) |
 | grim, slurp, wl-clipboard, jq | Screenshots |
 | satty | Screenshot bearbeiten (Klick auf die Benachrichtigung) |
+| mpv, intel-media-driver, libva-utils | Live-Wallpaper: Wiedergabe, Hardware-Dekodierung (Intel), `vainfo` zum Prüfen |
 | iwd, dhcpcd | WLAN (iwd) + Ethernet-DHCP (dhcpcd), ersetzt NetworkManager |
 | bluetui | Bluetooth-TUI |
 | upower | Akkustand für die Bar |
@@ -36,6 +37,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | Paket | Zweck |
 |---|---|
 | impala | WLAN-TUI für iwd |
+| mpvpaper | Videos als Wallpaper |
 | wiremix | Pipewire-Mixer-TUI |
 | calcure | Kalender-TUI |
 | visual-studio-code-bin | VS Code (Microsoft-Build, voller Marketplace) |
