@@ -54,9 +54,12 @@ Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beend
 
 ## Themes
 
-`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `dark` (eigenes, Apple-Farben) und
-`matugen` (Farben aus dem Wallpaper, erneuert sich beim Wallpaper-Wechsel).
-Ordner: `~/.config/hypr/themes/<name>/` – `matugen/` ist nur ein leerer Marker für die Picker-Liste.
+`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord` und `whitesur` (eigenes, Apple-Farben,
+GTK-Theme WhiteSur-Dark). Ordner: `~/.config/hypr/themes/<name>/`. Jedes Theme hat ein echtes
+GTK-Theme (in `theme-switch` eingetragen) und ein btop-Theme.
+
+Übergreifend: Icons **WhiteSur-dark** (für Qt/Quickshell über `qt6ct`), Cursor **Bibata-Modern-Classic**,
+GRUB-Theme **WhiteSur** (aus vinceliuice/grub2-themes, `install.sh -t whitesur -i whitesur -s 1080p`).
 
 Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty-colors.conf`,
 `cava-colors`, `gtk-colors.css`, ggf. ein btop-Theme. Umschalten: `theme-switch <name>`.
@@ -75,6 +78,6 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`), `fonts/lucide.ttf` → `~/.local/share/fonts/`, dann `fc-cache -f`
 3. Qylock (Lockscreen + SDDM) separat installieren, siehe `docs/packages.md`
 4. `system/`-Dateien einzeln prüfen und übernehmen
-5. `theme-switch dark`
+5. `theme-switch whitesur`, in `qt6ct` Icon-Theme WhiteSur-dark und Schrift Inter setzen
 
 Keine Passwörter, Schlüssel oder `.psk`-Dateien ins Repo – `.gitignore` schließt sie aus.

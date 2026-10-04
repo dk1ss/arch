@@ -98,11 +98,13 @@ keine Blur-Reste bleiben. Karten gleiten raus und klappen zusammen.
 
 ## Themes
 
-**Theme-Auswahl** – nur populäre Schemata behalten; Adwaita als GTK-Basis für `dark`/`matugen`
-(Orchis getestet, verworfen). Adwaita ist Teil von GTK und nicht löschbar.
+**Theme-Auswahl** – nur populäre Schemata mit offiziellen GTK- und btop-Themes. Das eigene
+Apple-Farben-Theme heißt `whitesur` (früher `dark`) und nutzt das GTK-Theme WhiteSur-Dark statt
+Adwaita (Adwaita gefiel nicht; Orchis getestet, verworfen).
 
-**matugen als eigenes Theme** – Farben aus Wallpaper, regeneriert automatisch beim
-Wallpaper-Wechsel, solange `matugen` aktiv ist.
+**Kein matugen mehr** – Farben aus dem Wallpaper ausprobiert und entfernt: oft kaum
+unterscheidbare Farben, kein btop-/GTK-Theme dazu. Die meisten Ricer nutzen feste Schemata mit
+fertigen Themes für jedes Programm.
 
 **Theme-Picker ohne Suche** – bei 5–6 Themes unnötig. Gleicher Stil wie der Launcher,
 schöne Namen („Tokyo Night“), startet auf dem aktiven Theme.
@@ -184,7 +186,7 @@ Mitte mit 60 fps.
 enthalten; Karten mit „Live“-Schild. `local/bin/set-wallpaper` setzt Bilder mit awww
 („grow“-Übergang) und Videos mit mpvpaper (ohne Ton, Endlosschleife, `hwdec=auto`). Bei Videos
 liegt das erste Bild sofort als normales Wallpaper darunter (kein schwarzes Aufblitzen) und
-dient matugen als Farbquelle (`~/.cache/wallpaper-picker/frames/`). Video-Vorschaubilder heißen
+wird unter `~/.cache/wallpaper-picker/frames/` zwischengespeichert. Video-Vorschaubilder heißen
 `<name>.mp4.jpg`. Meist Standbild (Akku), Videos für zwischendurch.
 
 **Pausieren über die Bar** – `mpvpaper -p` greift nicht, weil der Hintergrund durch Lücken und
@@ -206,3 +208,20 @@ SDDM-Theme oder Autologin (unsicher ohne Festplattenverschlüsselung) bedeutet.
 **Split-Lock-Bremse aus** – der Kernel bremst Programme mit „split locks“ absichtlich aus
 (sichtbar als `split_lock trap` von Steam in `dmesg`), was Ruckler in Spielen verursachen kann.
 `/etc/sysctl.d/99-split-lock.conf`: `kernel.split_lock_mitigate=0` (wie auf dem Steam Deck).
+
+## Icons, GTK, GRUB
+
+**WhiteSur für Icons, GTK (Theme `whitesur`) und GRUB** – Papirus (häufigste Wahl) wirkt zu
+flach/bunt, MoreWaita und Colloid gefielen weniger. Bewusst nah am macOS-Look; die anderen
+Farbschemata sorgen für Abwechslung. Qt-Apps und Quickshell bekommen die Icons über
+`QT_QPA_PLATFORMTHEME=qt6ct` (wie bei den meisten). Neuere libadwaita-Apps ignorieren GTK-Themes.
+
+**GRUB-Schrift unverändert** – Versuch, die dünne Bitmap-Schrift durch Inter zu ersetzen
+(`grub-mkfont`), verworfen: zu viel Aufwand für etwas, das man nur beim Booten sieht.
+`GRUB_GFXMODE=1920x1080,auto` ist gesetzt.
+
+## Deckel
+
+**`HoldoffTimeoutSec=5s`** – systemd ignoriert den Deckel standardmäßig 30 s nach Start/Aufwachen.
+Kurz auf- und wieder zuklappen tat deshalb nichts (kein Standby, keine Sperre). Steht in
+`/etc/systemd/logind.conf.d/power-key.conf`.

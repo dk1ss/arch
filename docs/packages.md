@@ -26,7 +26,6 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | inter-font | Systemschrift (sans-serif) für alle Quickshell-Oberflächen |
 | yazi, ffmpeg, 7zip, jq, poppler, fd, ripgrep, fzf, zoxide, resvg, imagemagick | Dateimanager + Vorschau-Deps |
 | ttf-nerd-fonts-symbols-mono | Icon-Fallback-Font |
-| matugen | Farbschema aus Wallpaper |
 | sddm, qt6-declarative, qt6-5compat, qt6-svg, qt6-multimedia, qt6-multimedia-ffmpeg, gst-plugins-{base,good,bad,ugly} | Login + Qylock-Deps |
 | thunar | GUI-Dateimanager (Fallback) |
 | reflector | Mirrorliste bei Download-Fehlern |
@@ -71,3 +70,13 @@ NetworkManager ist deaktiviert (`systemctl disable NetworkManager`).
 Aktive Dienste: `iwd`, `dhcpcd`, `bluetooth`, `sddm`, `upower`.
 Autostart (Hyprland): `awww-daemon`, `quickshell`, `quickshell -p ~/.config/quickshell-osd`,
 `quickshell -p ~/.config/quickshell-notify`.
+
+## Optik (nachträglich)
+
+| Paket | Zweck |
+|---|---|
+| whitesur-gtk-theme (AUR) | GTK-Theme für `whitesur` |
+| whitesur-icon-theme (AUR) | Icon-Theme |
+| qt6ct | Qt-Apps/Quickshell nutzen Icons und Schrift (`QT_QPA_PLATFORMTHEME=qt6ct`) |
+| bibata-cursor-theme (AUR) | Cursor |
+| os-prober | Windows im GRUB-Menü |

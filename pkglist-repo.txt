@@ -46,7 +46,6 @@ libva-utils
 linux
 linux-firmware
 linux-headers
-matugen
 mkinitcpio
 nano
 neovim
@@ -66,6 +65,7 @@ qt6-5compat
 qt6-imageformats
 qt6-multimedia-ffmpeg
 qt6-virtualkeyboard
+qt6ct
 quickshell
 ripgrep
 rsync

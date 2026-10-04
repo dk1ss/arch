@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
+# Wechselt das Farbschema: Quickshell, Hyprland, kitty, cava, GTK und btop.
+# Aufruf: theme-switch <name>   (Ordner unter ~/.config/hypr/themes/<name>)
 set -euo pipefail
 
 THEMES_DIR="$HOME/.config/hypr/themes"
 STATE="$HOME/.local/state/current-theme"
 
+# Echtes GTK-Theme pro Farbschema
 declare -A GTK_THEME_NAME=(
   [catppuccin-mocha]="catppuccin-mocha-mauve-standard+default"
   [nord]="Nordic"
   [tokyo-night]="Tokyonight-Dark"
   [gruvbox]="Gruvbox-Orange-Dark"
+  [whitesur]="WhiteSur-Dark"
 )
 
 declare -A BTOP_THEME=(
   [catppuccin-mocha]=catppuccin_mocha [tokyo-night]=tokyo-night
-  [nord]=nord [gruvbox]=gruvbox_dark [dark]=dark
+  [nord]=nord [gruvbox]=gruvbox_dark [whitesur]=whitesur
 )
 
 choice="${1:-}"
@@ -28,23 +32,6 @@ set_gtk() {
   gsettings set org.gnome.desktop.interface gtk-theme "$1" 2>/dev/null || true
 }
 
-# --- matugen: Farben aus dem aktuellen Wallpaper ---
-if [ "$choice" = "matugen" ]; then
-  WALL=$(cat ~/.local/state/current-wallpaper 2>/dev/null || true)
-  case "${WALL,,}" in *.mp4|*.webm|*.mkv|*.mov) WALL="$HOME/.cache/wallpaper-picker/frames/$(basename "$WALL").png" ;; esac
-  if [ -z "$WALL" ]; then
-    notify-send "Theme" "No wallpaper set, matugen needs one." || true
-    exit 1
-  fi
-  mkdir -p "$(dirname "$STATE")"
-  echo "matugen" > "$STATE"
-  matugen image "$WALL" --source-color-index 0
-  set_gtk "Adwaita"
-  notify-send "Theme changed" "Matugen" || true
-  exit 0
-fi
-
-# --- feste Themes ---
 SRC="$THEMES_DIR/$choice"
 if [ ! -d "$SRC" ]; then
   notify-send "Theme" "Theme '$choice' not found" || true
@@ -61,13 +48,15 @@ cp "$SRC/colors.lua"        ~/.config/hypr/colors.lua
 cp "$SRC/kitty-colors.conf" ~/.config/kitty/colors.conf
 cp "$SRC/cava-colors"       ~/.config/cava/config
 
-# GTK: echtes Theme falls vorhanden, sonst Adwaita + gtk-colors.css
+# GTK: echtes Theme falls eingetragen, sonst Adwaita + gtk-colors.css als Rückfall
 GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
 if [ -n "$GTK_NAME" ]; then
   rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
-else
+elif [ -f "$SRC/gtk-colors.css" ]; then
   cp "$SRC/gtk-colors.css" ~/.config/gtk-3.0/gtk.css
   cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
+  GTK_NAME="Adwaita"
+else
   GTK_NAME="Adwaita"
 fi
 set_gtk "$GTK_NAME"

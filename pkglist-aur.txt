@@ -10,6 +10,8 @@ nordic-theme
 spotify
 ttf-rubik-vf
 visual-studio-code-bin
+whitesur-gtk-theme
+whitesur-icon-theme
 wiremix-git
 yay
 yay-debug

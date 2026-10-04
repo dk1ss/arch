@@ -61,3 +61,5 @@
 | Fenster öffnen ruckelt (eigene Kurven) | vermutlich: popin skaliert Fenster samt Schatten/Blur pro Frame (Intel-Grafik) | Hyprland-Standard-Animationen belassen |
 | Harte Kante unter der Bar beim Wallpaper-Picker | Overlay respektierte den reservierten Platz der Bar (`exclusiveZone: 0`) | `exclusionMode: ExclusionMode.Ignore` |
 | Wallpaper-Übergang ruckelt leicht | awww nutzt standardmäßig 30 fps | `--transition-fps 60` |
+| Zuklappen tut manchmal nichts, danach entsperrt | logind ignoriert den Deckel 30 s nach dem Aufwachen (`HoldoffTimeoutSec`) | `HoldoffTimeoutSec=5s` im logind-Drop-in |
+| Launcher zeigt keine Theme-Icons | Qt kennt das Icon-Theme ohne Platform-Theme nicht | `qt6ct` + `QT_QPA_PLATFORMTHEME=qt6ct` |
