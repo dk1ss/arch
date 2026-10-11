@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Screenshot: Bereich auswählen (Standard) oder ganzer Bildschirm (--full).
+# Speichert nach ~/Pictures/screenshots, kopiert in die Zwischenablage und zeigt eine
+# Benachrichtigung mit Vorschau. Klick darauf (oder "Bearbeiten") öffnet satty.
+set -u
+dir="$HOME/Pictures/screenshots"
+mkdir -p "$dir"
+file="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+if [ "${1:-}" = "--full" ]; then
+    grim "$file" || exit 1
+else
+    geom=$(slurp -d) || exit 0        # Esc bei der Auswahl bricht ohne Meldung ab
+    grim -g "$geom" "$file" || exit 1
+fi
+
+wl-copy < "$file"
+
+# notify-send wartet, bis die Meldung geklickt wird oder abläuft, und gibt die Aktion aus
+action=$(notify-send -a "Screenshot" -i "$file" -t 6000 \
+    -A "default=Edit" -A "edit=Edit" \
+    "Screenshot saved" "Copied to clipboard")
+
+if [ "$action" = "default" ] || [ "$action" = "edit" ]; then
+    # Speichern überschreibt die Datei, --early-exit schließt satty danach
+    satty --filename "$file" --output-filename "$file" --copy-command wl-copy --early-exit
+fi

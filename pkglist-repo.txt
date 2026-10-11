@@ -16,6 +16,7 @@ dosfstools
 efibootmgr
 fastfetch
 fd
+ffmpegthumbnailer
 fzf
 git
 gnome-themes-extra
@@ -80,6 +81,7 @@ steam
 sudo
 tailscale
 thunar
+tumbler
 unzip
 upower
 vulkan-intel

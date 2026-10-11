@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Setzt ein Wallpaper – Bild (awww) oder Video/Live-Wallpaper (mpvpaper).
+#   set-wallpaper <datei>          mit Übergang, erneuert die matugen-Farben, falls matugen aktiv ist
+#   set-wallpaper --init <datei>   beim Login: ohne Übergang, ohne Theme-Neuberechnung
+set -u
+init=0
+[ "${1:-}" = "--init" ] && { init=1; shift; }
+wall="${1:-}"
+[ -f "$wall" ] || { echo "Datei nicht gefunden: $wall" >&2; exit 1; }
+
+frames="$HOME/.cache/wallpaper-picker/frames"
+mkdir -p "$frames" "$HOME/.local/state"
+echo "$wall" > "$HOME/.local/state/current-wallpaper"
+
+if [ "$init" = 1 ]; then
+    transition=(--transition-type none)
+else
+    transition=(--transition-type grow --transition-pos center --transition-duration 0.8 --transition-fps 60)
+fi
+
+# Ein laufendes Video immer zuerst beenden
+pkill -x mpvpaper
+
+case "${wall,,}" in
+    *.mp4|*.webm|*.mkv|*.mov)
+        # Erstes Bild des Videos: liegt als normales Wallpaper darunter (kein schwarzes Aufblitzen)
+        # und dient matugen als Farbquelle
+        frame="$frames/$(basename "$wall").png"
+        if [ ! -f "$frame" ] || [ "$wall" -nt "$frame" ]; then
+            ffmpeg -loglevel error -y -i "$wall" -frames:v 1 "$frame"
+        fi
+        awww img "$frame" --transition-type none
+        # -p: pausiert, solange Fenster den Hintergrund verdecken (spart Akku)
+        # ohne Ton, Endlosschleife, Hardware-Dekodierung, füllt den Bildschirm
+        setsid -f mpvpaper -p -o "no-audio loop hwdec=auto panscan=1.0" '*' "$wall" >/dev/null 2>&1
+        ;;
+    *)
+        awww img "$wall" "${transition[@]}"
+        ;;
+esac
+

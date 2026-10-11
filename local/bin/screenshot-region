@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-mkdir -p ~/Pictures/screenshots
-FILE=~/Pictures/screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png
-grim -g "$(slurp)" "$FILE" && wl-copy < "$FILE"

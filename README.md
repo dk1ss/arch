@@ -22,8 +22,9 @@ git status && git diff
 git add -A && git commit -m "…" && git push
 ```
 
-`collect.sh` erfasst nicht alles – `hypridle.conf`, `fontconfig/fonts.conf` und die
-WirePlumber-Config bei Änderungen von Hand nach `config/` kopieren.
+`collect.sh` erfasst alle `~/.config/quickshell*`-Instanzen, alle `toggle-*`-Scripts sowie
+hypridle, fontconfig, qt6ct, Portal- und WirePlumber-Config. Neue Scripts in `~/.local/bin`
+in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die mit `git rm` löschen.
 
 ## Komponenten
 
@@ -54,12 +55,12 @@ Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beend
 
 ## Themes
 
-`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord` und `whitesur` (eigenes, Apple-Farben,
-GTK-Theme WhiteSur-Dark). Ordner: `~/.config/hypr/themes/<name>/`. Jedes Theme hat ein echtes
+`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `kanagawa`, `everforest` und `whitesur`
+(eigenes, Apple-Farben, GTK-Theme WhiteSur-Dark). Ordner: `~/.config/hypr/themes/<name>/`. Jedes Theme hat ein echtes
 GTK-Theme (in `theme-switch` eingetragen) und ein btop-Theme.
 
-Übergreifend: Icons **WhiteSur-dark** (für Qt/Quickshell über `qt6ct`), Cursor **Bibata-Modern-Classic**,
-GRUB-Theme **WhiteSur** (aus vinceliuice/grub2-themes, `install.sh -t whitesur -i whitesur -s 1080p`).
+Übergreifend: Icons **WhiteSur-dark** (für Qt/Quickshell über `qt6ct`), Cursor **Bibata-Modern-Classic**.
+GRUB ohne Theme (Standard-Menü).
 
 Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty-colors.conf`,
 `cava-colors`, `gtk-colors.css`, ggf. ein btop-Theme. Umschalten: `theme-switch <name>`.

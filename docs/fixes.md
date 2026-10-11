@@ -63,3 +63,7 @@
 | Wallpaper-Übergang ruckelt leicht | awww nutzt standardmäßig 30 fps | `--transition-fps 60` |
 | Zuklappen tut manchmal nichts, danach entsperrt | logind ignoriert den Deckel 30 s nach dem Aufwachen (`HoldoffTimeoutSec`) | `HoldoffTimeoutSec=5s` im logind-Drop-in |
 | Launcher zeigt keine Theme-Icons | Qt kennt das Icon-Theme ohne Platform-Theme nicht | `qt6ct` + `QT_QPA_PLATFORMTHEME=qt6ct` |
+| Seiten laden nicht, `ping 1.1.1.1` geht | `tailscaled` hing, Tailscale verwaltet `/etc/resolv.conf` | `sudo systemctl restart tailscaled` |
+| DNS kaputt nach ProtonVPN-Versuch | WireGuard-Config + resolvconf kollidierte mit Tailscale | WireGuard/Proton komplett entfernt, `tailscaled` neu gestartet |
+| GRUB-Schrift pixelig | WhiteSur-GRUB-Theme mit Bitmap-Schrift | Theme entfernt (`GRUB_THEME` auskommentiert), `grub-mkconfig -o /boot/grub/grub.cfg` |
+| GRUB-Befehl findet Theme-Pfad nicht | Variable `$T` war in einer neuen Shell leer | vollen Pfad verwenden |

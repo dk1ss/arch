@@ -102,6 +102,13 @@ keine Blur-Reste bleiben. Karten gleiten raus und klappen zusammen.
 Apple-Farben-Theme heißt `whitesur` (früher `dark`) und nutzt das GTK-Theme WhiteSur-Dark statt
 Adwaita (Adwaita gefiel nicht; Orchis getestet, verworfen).
 
+**Kanagawa und Everforest dazu** – aus den Omarchy-Themes ausgesucht. Bedingung: es gibt ein
+fertiges GTK-Theme (`Kanagawa-Dark`, `Everforest-Dark`), selbst gebaut wird nichts. Fehlt das
+GTK-Theme, nimmt `theme-switch` WhiteSur-Dark als neutralen Rückfall.
+
+**Cursor bleibt für alle Themes gleich** – Bibata in den Akzentfarben der Themes gebaut und
+ausprobiert, gefiel in der Vorschau nicht. Bleibt beim schwarzen Bibata-Modern-Classic.
+
 **Kein matugen mehr** – Farben aus dem Wallpaper ausprobiert und entfernt: oft kaum
 unterscheidbare Farben, kein btop-/GTK-Theme dazu. Die meisten Ricer nutzen feste Schemata mit
 fertigen Themes für jedes Programm.
@@ -211,17 +218,39 @@ SDDM-Theme oder Autologin (unsicher ohne Festplattenverschlüsselung) bedeutet.
 
 ## Icons, GTK, GRUB
 
-**WhiteSur für Icons, GTK (Theme `whitesur`) und GRUB** – Papirus (häufigste Wahl) wirkt zu
+**WhiteSur für Icons und GTK (Theme `whitesur`)** – Papirus (häufigste Wahl) wirkt zu
 flach/bunt, MoreWaita und Colloid gefielen weniger. Bewusst nah am macOS-Look; die anderen
 Farbschemata sorgen für Abwechslung. Qt-Apps und Quickshell bekommen die Icons über
 `QT_QPA_PLATFORMTHEME=qt6ct` (wie bei den meisten). Neuere libadwaita-Apps ignorieren GTK-Themes.
 
-**GRUB-Schrift unverändert** – Versuch, die dünne Bitmap-Schrift durch Inter zu ersetzen
-(`grub-mkfont`), verworfen: zu viel Aufwand für etwas, das man nur beim Booten sieht.
-`GRUB_GFXMODE=1920x1080,auto` ist gesetzt.
+**GRUB ohne Theme** – das WhiteSur-GRUB-Theme war installiert, die Schrift wirkte aber
+pixelig; Inter per `grub-mkfont` war zu viel Aufwand für etwas, das man nur beim Booten sieht.
+Zurück zum Standard-Menü: `GRUB_THEME` in `/etc/default/grub` auskommentiert,
+`GRUB_GFXMODE=1920x1080,auto` bleibt.
 
 ## Deckel
 
 **`HoldoffTimeoutSec=5s`** – systemd ignoriert den Deckel standardmäßig 30 s nach Start/Aufwachen.
 Kurz auf- und wieder zuklappen tat deshalb nichts (kein Standby, keine Sperre). Steht in
 `/etc/systemd/logind.conf.d/power-key.conf`.
+
+## Netzwerk und VPN
+
+**Tailscale verwaltet `/etc/resolv.conf`** – hängt `tailscaled`, funktioniert kein DNS mehr
+(Seiten laden nicht, `ping 1.1.1.1` geht aber). Dann `sudo systemctl restart tailscaled`.
+
+**Kein ProtonVPN** – die offizielle App braucht NetworkManager und einen Schlüsselbund;
+WireGuard mit Proton-Config kollidierte mit Tailscale beim DNS (resolvconf). Alles wieder
+entfernt. WireGuard-Configs enthalten den privaten Schlüssel und kommen nie ins Repo.
+
+## Bar
+
+**Inseln statt durchgehender Bar** – mehrere einzelne Glas-Blöcke passen besser zu Blur und
+Live-Wallpapern; beide Varianten sind unter Ricern verbreitet. Bei zu vielen Modulen wäre
+eine durchgehende Bar ruhiger.
+
+## Wallpaper
+
+**Quellen** – Bilder aus dharmx/walls (dunkel, ruhig: Wasser, Nebel, Stadt bei Nacht),
+Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
+

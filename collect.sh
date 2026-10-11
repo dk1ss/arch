@@ -16,24 +16,31 @@ copy() {  # copy <quelle> <ziel-relativ-im-repo>
 }
 
 echo "== ~/.config =="
-for d in quickshell quickshell-launcher quickshell-theme quickshell-power quickshell-wallpaper quickshell-osd quickshell-notify quickshell-keybinds \
-         matugen calcure yazi; do
+# alle Quickshell-Instanzen (Bar, OSD, Benachrichtigungen, Launcher, Picker, Keybinds …)
+for d in "$HOME"/.config/quickshell*; do
+  copy "$d" "config/"
+done
+for d in figlet calcure yazi fastfetch; do
   copy "$HOME/.config/$d" "config/"
 done
 copy "$HOME/.config/hypr/hyprland.lua"      "config/hypr/hyprland.lua"
+copy "$HOME/.config/hypr/hypridle.conf"     "config/hypr/hypridle.conf"
 copy "$HOME/.config/hypr/themes"            "config/hypr/"
 copy "$HOME/.config/kitty/kitty.conf"       "config/kitty/kitty.conf"
 copy "$HOME/.config/btop/btop.conf"         "config/btop/btop.conf"
 copy "$HOME/.config/btop/themes"            "config/btop/"
 copy "$HOME/.config/cava/config"            "config/cava/config"
 copy "$HOME/.config/starship.toml"          "config/starship.toml"
-copy "$HOME/.config/fastfetch"              "config/"
 copy "$HOME/.config/gtk-3.0/settings.ini"   "config/gtk-3.0/settings.ini"
 copy "$HOME/.config/gtk-4.0/settings.ini"   "config/gtk-4.0/settings.ini"
+copy "$HOME/.config/fontconfig/fonts.conf"  "config/fontconfig/fonts.conf"
+copy "$HOME/.config/qt6ct/qt6ct.conf"       "config/qt6ct/qt6ct.conf"
+copy "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" "config/xdg-desktop-portal/hyprland-portals.conf"
+copy "$HOME/.config/wireplumber"            "config/"
 
 echo "== ~/.local/bin =="
-for f in theme-switch toggle-launcher toggle-theme toggle-power toggle-wallpaper \
-         wallpaper-thumbs screenshot-region screenshot-full matrix; do
+for f in theme-switch set-wallpaper wallpaper-thumbs screenshot matrix "$HOME"/.local/bin/toggle-*; do
+  f=$(basename "$f")
   copy "$HOME/.local/bin/$f" "local/bin/$f"
 done
 
@@ -42,8 +49,8 @@ copy "$HOME/.bashrc" "home/.bashrc"
 copy "$HOME/.zshrc"  "home/.zshrc"
 
 echo "== System (sudo, nur lesen) =="
-for f in /etc/iwd/main.conf /etc/sddm.conf.d/theme.conf /etc/kernel/cmdline \
-         /etc/mkinitcpio.d/linux.preset /boot/loader/loader.conf; do
+for f in /etc/iwd/main.conf /etc/sddm.conf.d/theme.conf /etc/default/grub \
+         /etc/systemd/logind.conf.d/power-key.conf /etc/sysctl.d/99-split-lock.conf; do
   if sudo test -e "$f"; then
     mkdir -p "$REPO/system$(dirname "$f")"
     sudo cat "$f" > "$REPO/system$f" && echo "  ok   $f"
@@ -56,5 +63,5 @@ pacman -Qqen > "$REPO/pkglist-repo.txt"
 pacman -Qqem > "$REPO/pkglist-aur.txt"
 
 echo
-echo "NICHT committen: /var/lib/iwd/*.psk (WLAN-Passwoerter), SSH-Keys, Tokens."
-echo "Fertig. Mit 'git diff' pruefen, was sich gegenueber den Referenzdateien geaendert hat."
+echo "NICHT committen: /var/lib/iwd/*.psk (WLAN-Passwoerter), WireGuard-.conf, SSH-Keys, Tokens."
+echo "Fertig. Mit 'git status' und 'git diff' pruefen."

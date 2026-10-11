@@ -28,6 +28,18 @@
 - **README mit Screenshots** (später).
 - **Workspaces über 10** werden in der Bar nicht angezeigt.
 
+## System
+- **WLAN immer wieder „soft blocked“**: systemd-rfkill stellt den gespeicherten Zustand beim
+  Start wieder her. Falls es weiter passiert:
+  `sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket`, dann `rfkill unblock wifi`.
+- **Uhrzeit nach Windows falsch** (Dual-Boot): in Windows als Admin
+  `reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f`
+  und Schnellstart abschalten.
+- **Datei-Dialoge (Portal) ohne Theme**: Zen/Electron-Downloads zeigen Adwaita-Icons trotz
+  `hyprland-portals.conf` (`FileChooser=gtk`). Akzeptiert.
+- **GTK-Theme-Namen für kanagawa/everforest prüfen**:
+  `ls /usr/share/themes ~/.themes 2>/dev/null | grep -iE "kanagawa|everforest"`, sonst Rückfall WhiteSur-Dark.
+
 ## Kleinkram
 - **Spotify stockt kurz beim Weiterspringen/Play**: passiert auch mit `playerctl` im Terminal,
   also nicht die Tasten. WirePlumber-Suspend abschalten half nicht. Vermutlich Spotify selbst
@@ -54,4 +66,7 @@
 - Split-Lock-Bremse für Steam-Spiele abgeschaltet
 - Zuklappen kurz nach dem Aufwachen tat nichts → `HoldoffTimeoutSec=5s`
 - matugen entfernt, `dark` → `whitesur` mit WhiteSur-GTK, WhiteSur-Icons über qt6ct
-- GRUB-Theme WhiteSur
+- GRUB-Theme WhiteSur ausprobiert und wieder entfernt
+- Neue Themes kanagawa und everforest (Oktober 2026)
+- DNS-Ausfall durch hängendes tailscaled behoben, ProtonVPN/WireGuard wieder entfernt
+- Wallpaper aussortiert, neue aus dharmx/walls

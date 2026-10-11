@@ -64,7 +64,8 @@ waybar, wlogout, rofi, fuzzel, mako, swaync, dunst (ersetzt durch eigene Quicksh
 Benachrichtigungen), swappy, pipes.sh, hyprlock, blueman, network-manager-applet,
 nm-connection-editor, ttf-material-symbols-variable-git (ersetzt durch Lucide),
 orchis-theme-git, Discord-Mods (vesktop, equibop, legcord, BetterDiscord, Vencord, Equicord),
-Dracula- und Rose-Pine-Theme (Löschung geplant, siehe open-issues).
+Dracula- und Rose-Pine-Theme (Löschung geplant, siehe open-issues), matugen,
+WhiteSur-GRUB-Theme, ProtonVPN/WireGuard.
 NetworkManager ist deaktiviert (`systemctl disable NetworkManager`).
 
 Aktive Dienste: `iwd`, `dhcpcd`, `bluetooth`, `sddm`, `upower`.
@@ -80,3 +81,11 @@ Autostart (Hyprland): `awww-daemon`, `quickshell`, `quickshell -p ~/.config/quic
 | qt6ct | Qt-Apps/Quickshell nutzen Icons und Schrift (`QT_QPA_PLATFORMTHEME=qt6ct`) |
 | bibata-cursor-theme (AUR) | Cursor |
 | os-prober | Windows im GRUB-Menü |
+| Kanagawa-/Everforest-GTK-Theme (AUR) | GTK-Themes für `kanagawa` und `everforest` |
+
+## Sonstiges
+
+| Paket | Zweck |
+|---|---|
+| lazygit | Git-TUI |
+| tailscale | VPN ins eigene Netz (`tailscaled`; verwaltet `/etc/resolv.conf`) |

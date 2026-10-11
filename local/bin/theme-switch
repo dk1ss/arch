@@ -13,11 +13,14 @@ declare -A GTK_THEME_NAME=(
   [tokyo-night]="Tokyonight-Dark"
   [gruvbox]="Gruvbox-Orange-Dark"
   [whitesur]="WhiteSur-Dark"
+  [kanagawa]="Kanagawa-Dark"
+  [everforest]="Everforest-Dark"
 )
 
 declare -A BTOP_THEME=(
   [catppuccin-mocha]=catppuccin_mocha [tokyo-night]=tokyo-night
   [nord]=nord [gruvbox]=gruvbox_dark [whitesur]=whitesur
+  [kanagawa]=kanagawa [everforest]=everforest
 )
 
 choice="${1:-}"
@@ -50,6 +53,11 @@ cp "$SRC/cava-colors"       ~/.config/cava/config
 
 # GTK: echtes Theme falls eingetragen, sonst Adwaita + gtk-colors.css als Rückfall
 GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
+# Eingetragenes GTK-Theme nicht installiert? Dann WhiteSur-Dark als neutraler Rückfall
+if [ -n "$GTK_NAME" ] && [ ! -d "/usr/share/themes/$GTK_NAME" ] && [ ! -d "$HOME/.themes/$GTK_NAME" ] \
+   && [ ! -d "$HOME/.local/share/themes/$GTK_NAME" ]; then
+  GTK_NAME="WhiteSur-Dark"
+fi
 if [ -n "$GTK_NAME" ]; then
   rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
 elif [ -f "$SRC/gtk-colors.css" ]; then

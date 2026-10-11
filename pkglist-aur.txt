@@ -3,6 +3,8 @@ btop-theme-catppuccin
 calcure
 catppuccin-gtk-theme-mocha
 claude-desktop
+everforest-gtk-theme-git
+kanagawa-gtk-theme-git
 lunar-client
 maplemono-nf-unhinted
 mpvpaper
