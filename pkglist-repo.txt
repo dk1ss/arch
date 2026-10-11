@@ -71,7 +71,6 @@ quickshell
 ripgrep
 rsync
 rtkit
-rustup
 satty
 sddm
 slurp
