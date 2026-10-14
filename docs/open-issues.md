@@ -21,16 +21,12 @@
 - Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
 
 ## Quickshell
-- **Kurzer Freeze nach dem Aufwachen** (~2 s): mit hyprlock und ohne `after_sleep_cmd` neu beobachten.
 - **Kontrollzentrum** (nächstes Projekt): Klick auf die Status-Pille → WLAN, Bluetooth,
   Regler für Lautstärke/Helligkeit, Medien, Mitteilungs-Verlauf und „Nicht stören“.
 - **README mit Screenshots** (später).
 - **Workspaces über 10** werden in der Bar nicht angezeigt.
 
 ## System
-- **Sleep-Taste weckt sofort wieder auf**: Standby hält nur 1–5 s (Weck-Auslöser ACPI, IRQ 9).
-  Deckel und Power-Knopf funktionieren. Idee: Taste in logind ignorieren und in Hyprland beim
-  Loslassen mit kurzer Verzögerung `systemctl suspend` auslösen.
 - **WLAN immer wieder „soft blocked“**: systemd-rfkill stellt den gespeicherten Zustand beim
   Start wieder her. Falls es weiter passiert:
   `sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket`, dann `rfkill unblock wifi`.
@@ -73,3 +69,4 @@
 - DNS-Ausfall durch hängendes tailscaled behoben, ProtonVPN/WireGuard wieder entfernt
 - Wallpaper aussortiert, neue aus dharmx/walls
 - Qylock entfernt, hyprlock als Lockscreen; Home-Ordner aufgeräumt (alte App-Configs, Caches, Rust/Go, Brave)
+- Standby/Aufwachen mit hyprlock nach Wiki; Freeze nach dem Aufwachen und Sleep-Taste unauffällig
