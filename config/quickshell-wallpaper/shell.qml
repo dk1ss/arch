@@ -83,7 +83,7 @@ ShellRoot {
         Rectangle {
             id: scrim
             anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.40)
+            color: Qt.rgba(0, 0, 0, 0.35)
             opacity: 0
             Component.onCompleted: opacity = 1
             Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }

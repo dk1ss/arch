@@ -47,7 +47,7 @@ wie bei den meisten Hyprland-Rices; Datum + Uhr dauerhaft wirkte zu voll), recht
 Lautstärke, Akku, Power. Schalter `pal.clockRight` = true: Datum + Uhr ganz rechts wie macOS. Höhe 28 px. Vorher einzelne Inseln (Workspaces, Uhr,
 Status, Power-Kreis) – wirkten in den Ecken verloren und unausgewogen.
 Ecken parallel zu den Fenstern: Radius 22 = Fenster-Rundung 14 + `gaps_out` 8, gleiche
-Squircle-Form (`rounding_power` 3) – überall 8 px Abstand. Fläche schwarzes Glas 40 % mit Blur. Theme-Farbe `surface` (grau, 78 %)
+Squircle-Form (`rounding_power` 3) – überall 8 px Abstand. Fläche schwarzes Glas 35 % mit Blur (wie alle Oberflächen; 40 % kurz ausprobiert). Theme-Farbe `surface` (grau, 78 %)
 probiert – hob sich von dunklen Wallpapern ab, gefiel aber nicht; dass die Bar auf sehr dunklen
 Wallpapern kaum auffällt, ist gewollt. Feine Kante
 unten. Das Bar-Fenster ist 50 px hoch (Streifen + Rundung), reserviert aber nur 28 px; Klicks nur auf

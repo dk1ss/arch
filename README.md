@@ -68,9 +68,9 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 
 ## Stil (überall gleich)
 
-- Fläche `Qt.rgba(0, 0, 0, 0.40)`, Rand 1 px `Qt.rgba(1, 1, 1, 0.12)`, Radius 18 (Popups)
+- Fläche `Qt.rgba(0, 0, 0, 0.35)`, Rand 1 px `Qt.rgba(1, 1, 1, 0.12)`, Radius 18 (Popups)
 - Bar: gleiche Fläche, nur feine Kante unten, Ecken Radius 22 Squircle (parallel zu den Fenstern: 14 + 8)
-- hyprlock und SDDM-Theme noch mit 35 % / 18 % (sieht man nie zusammen mit der Bar)
+- hyprlock und SDDM-Theme: gleiche Fläche, Rand noch 18 % (sieht man nie zusammen mit der Bar)
 - Schrift `sans-serif` (= Inter über fontconfig); Uhr fett, Hover-Texte und Auswahl Medium, sonst Normal
 - Zahlen mit `font.features: { "tnum": 1 }`, damit nichts springt
 - Icons: Lucide (`fonts/lucide.ttf`, genau diese Version – die Codepoints ändern sich)

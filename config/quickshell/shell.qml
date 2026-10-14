@@ -81,7 +81,7 @@ ShellRoot {
         readonly property color fgDim: Qt.rgba(fg.r, fg.g, fg.b, 0.55) // belegte Workspaces
         readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
         // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
-        readonly property color glass: Qt.rgba(0, 0, 0, 0.40)
+        readonly property color glass: Qt.rgba(0, 0, 0, 0.35)
         readonly property color line: Qt.rgba(1, 1, 1, 0.10)         // feine Kante unten
         readonly property color hover: Qt.rgba(1, 1, 1, 0.10)        // Hover-Fläche
         readonly property color active: Qt.rgba(1, 1, 1, 0.18)       // aktiver Workspace

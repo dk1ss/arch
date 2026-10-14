@@ -85,7 +85,7 @@ ShellRoot {
                 width: content.implicitWidth + 48
                 height: content.implicitHeight + 40
                 radius: 18
-                color: Qt.rgba(0, 0, 0, 0.40)
+                color: Qt.rgba(0, 0, 0, 0.35)
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.12)
                 // Klicks auf die Box selbst schließen nicht
