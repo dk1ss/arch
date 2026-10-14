@@ -220,8 +220,10 @@ Umwandeln: `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 20 -preset slow
 ## Lockscreen
 
 **SDDM-Theme `glass` selbst gebaut** – gleicher Aufbau wie hyprlock (weichgezeichnetes Wallpaper,
-Datum, große Uhr, Glas-Passwortfeld, Restart/Shut Down unten rechts), damit Login und Sperre wieder
-gleich aussehen. Hintergrund wird beim Installieren aus dem aktuellen Wallpaper erzeugt (SDDM darf
+Datum, große Uhr, Glas-Passwortfeld), damit Login und Sperre wieder gleich aussehen. Dazu, was die
+meisten Themes haben: Profilbild + Name, Sitzungsauswahl und Tastaturlayout unten links,
+Feststelltaste-Warnung, Sleep/Restart/Shut Down unten rechts. Profilbild rund per Canvas (ohne
+Shader). Bild: `/usr/share/sddm/faces/<benutzer>.face.icon` (SDDM darf nicht ins Home). Hintergrund wird beim Installieren aus dem aktuellen Wallpaper erzeugt (SDDM darf
 nicht ins Home); bei Wallpaper-Wechsel `sddm/install.sh` erneut ausführen.
 
 **hyprlock statt Qylock** – Qylock (gleiches Theme für SDDM und Lockscreen) wieder entfernt:

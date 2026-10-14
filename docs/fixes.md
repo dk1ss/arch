@@ -72,3 +72,4 @@
 | `style.fg` in Textfeldern undefiniert | `Text` hat eine eigene Eigenschaft `style` | Farb-Objekt heißt `pal` |
 | Farben in `component StatusItem` undefiniert | Inline-Komponenten sehen die IDs der Datei nicht | Farben als Eigenschaften hineingeben |
 | Bar-Fläche zerfällt in Dreiecke | `PathPolyline` beginnt einen neuen Teilpfad | Umriss als ein `PathSvg`-Pfad |
+| SDDM-Platzhalter „Password“ unsichtbar | Qt-Basic-Stil blendet ihn bei zentriertem Text + Fokus aus | eigener Platzhalter-Text |
