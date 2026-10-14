@@ -67,3 +67,5 @@
 | DNS kaputt nach ProtonVPN-Versuch | WireGuard-Config + resolvconf kollidierte mit Tailscale | WireGuard/Proton komplett entfernt, `tailscaled` neu gestartet |
 | GRUB-Schrift pixelig | WhiteSur-GRUB-Theme mit Bitmap-Schrift | Theme entfernt (`GRUB_THEME` auskommentiert), `grub-mkconfig -o /boot/grub/grub.cfg` |
 | GRUB-Befehl findet Theme-Pfad nicht | Variable `$T` war in einer neuen Shell leer | vollen Pfad verwenden |
+| Nach dem Aufwachen ~1 s hyprlock, dann schwarz, erst nach Berühren wieder da | `after_sleep_cmd = hyprctl dispatch dpms on` schaltete den schon laufenden Bildschirm neu | `after_sleep_cmd` entfernt (PSR abschalten half nicht) |
+| Laptop startet neu statt aufzuwachen | Schlafmodus `deep` (S3) wird nicht unterstützt | bei `s2idle` bleiben |

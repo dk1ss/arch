@@ -122,9 +122,12 @@ beim ersten Fehler ab; das Merken steht deshalb vor allen Kopien.
 ## Leerlauf
 
 **hypridle nach dem Wiki-Beispiel** – 2,5 min auf 1 % dimmen, 5 min sperren (hyprlock), 5,5 min
-Bildschirm aus, 15 min Standby. `inhibit_sleep = 3`: Standby erst, wenn der Lockscreen steht
-(gilt für Sleep-Button, Deckel und Power-Knopf). Vor dem Sperren `dpms off`, damit man vor dem Standby
-keinen Lockscreen sieht. `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland als Absicherung. Standby nur im Akkubetrieb: `grep -qsx 1
+Bildschirm aus, 15 min Standby. `general`-Block wie im Wiki, aber **ohne `after_sleep_cmd`**:
+das empfohlene `dpms on` nach dem Aufwachen schaltete den (schon laufenden) Bildschirm neu, danach
+blieb er schwarz bis zur nächsten Eingabe. Die frühere Sonderlösung (`dpms off` vor dem Standby,
+`inhibit_sleep = 3`) war nur fürs langsame Qylock nötig und versteckte, dass die Sleep-Taste den
+Laptop sofort wieder weckt (siehe open-issues). `s2idle` bleibt – aus `deep` wacht der Laptop nicht
+auf (Neustart). `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland als Absicherung. Standby nur im Akkubetrieb: `grep -qsx 1
 /sys/class/power_supply/*/online || systemctl suspend` prüft alle Stromquellen (`ACAD` und
 USB-C), damit Laden per USB-C auch zählt.
 
