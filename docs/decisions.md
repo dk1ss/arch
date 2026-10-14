@@ -41,8 +41,17 @@ Namespace; jede neue Instanz braucht ihre eigene Regel.
 
 ## Bar
 
-**Layout** – links Workspaces, Mitte Uhr, rechts eine Status-Pille (WLAN, Bluetooth,
-Lautstärke, Akku) plus Power als eigener Kreis (Aktion statt Status).
+**Layout** – durchgehende Bar oben (wie die macOS-Menüleiste), unten mit nach außen gewölbten
+Ecken, die in den Bildschirmrand übergehen. Links Workspaces als Zahlen, Mitte nur die Uhrzeit (Datum klappt beim Drüberfahren aus,
+wie bei den meisten Hyprland-Rices; Datum + Uhr dauerhaft wirkte zu voll), rechts WLAN, Bluetooth,
+Lautstärke, Akku, Power. Schalter `pal.clockRight` = true: Datum + Uhr ganz rechts wie macOS. Höhe 28 px. Vorher einzelne Inseln (Workspaces, Uhr,
+Status, Power-Kreis) – wirkten in den Ecken verloren und unausgewogen.
+Ecken parallel zu den Fenstern: Radius 22 = Fenster-Rundung 14 + `gaps_out` 8, gleiche
+Squircle-Form (`rounding_power` 3) – überall 8 px Abstand. Fläche schwarzes Glas 40 % mit Blur. Theme-Farbe `surface` (grau, 78 %)
+probiert – hob sich von dunklen Wallpapern ab, gefiel aber nicht; dass die Bar auf sehr dunklen
+Wallpapern kaum auffällt, ist gewollt. Feine Kante
+unten. Das Bar-Fenster ist 50 px hoch (Streifen + Rundung), reserviert aber nur 28 px; Klicks nur auf
+dem Streifen (`mask`). Alle Farben im Objekt `pal` – Grundlage für einen späteren hellen Modus.
 
 **Workspaces bis zum höchsten benutzten** – nur benutzte anzeigen verliert die Position
 (1–3 belegt + 9 aktiv sah aus wie 4). Deshalb Punkte von 1 bis zum höchsten benutzten/aktuellen,
@@ -50,7 +59,8 @@ leere dazwischen schwach. 10 feste Slots, die nur auf-/zuklappen (kein Neuaufbau
 Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
 (Drei-Finger-Wischen reicht).
 
-**Uhr mit Datum beim Drüberfahren** – Musikanzeige in der Mitte ausprobiert und verworfen.
+**Datum immer sichtbar** – früher nur beim Drüberfahren; allein stehende Uhr wirkte wie ein Platzhalter.
+Musikanzeige in der Mitte ausprobiert und verworfen.
 
 **Status-Pille: Details nur beim Drüberfahren** – Netzwerkname, Bluetooth-Gerät, Lautstärke,
 Akku-Prozent klappen aus. Normalzustand nur Icons. Lautstärke-Wert steht im OSD-Popup,
@@ -209,6 +219,11 @@ Umwandeln: `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 20 -preset slow
 
 ## Lockscreen
 
+**SDDM-Theme `glass` selbst gebaut** – gleicher Aufbau wie hyprlock (weichgezeichnetes Wallpaper,
+Datum, große Uhr, Glas-Passwortfeld, Restart/Shut Down unten rechts), damit Login und Sperre wieder
+gleich aussehen. Hintergrund wird beim Installieren aus dem aktuellen Wallpaper erzeugt (SDDM darf
+nicht ins Home); bei Wallpaper-Wechsel `sddm/install.sh` erneut ausführen.
+
 **hyprlock statt Qylock** – Qylock (gleiches Theme für SDDM und Lockscreen) wieder entfernt:
 Design gefiel nicht mehr, und es startete langsam. hyprlock ist der Standard unter Hyprland und
 sofort da. Design wie Bar/Popups: weichgezeichnetes Bildschirm-Foto, Datum über großer Uhr
@@ -250,9 +265,6 @@ entfernt. WireGuard-Configs enthalten den privaten Schlüssel und kommen nie ins
 
 ## Bar
 
-**Inseln statt durchgehender Bar** – mehrere einzelne Glas-Blöcke passen besser zu Blur und
-Live-Wallpapern; beide Varianten sind unter Ricern verbreitet. Bei zu vielen Modulen wäre
-eine durchgehende Bar ruhiger.
 
 ## Wallpaper
 

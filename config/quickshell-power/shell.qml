@@ -52,9 +52,9 @@ ShellRoot {
                 width: 300
                 height: list.contentHeight + 32
                 radius: 18
-                color: Qt.rgba(0, 0, 0, 0.35)
+                color: Qt.rgba(0, 0, 0, 0.40)
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.18)
+                border.color: Qt.rgba(1, 1, 1, 0.12)
 
                 ListView {
                     id: list

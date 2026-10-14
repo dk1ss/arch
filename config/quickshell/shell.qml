@@ -4,48 +4,63 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Bluetooth
 import QtQuick
+import QtQuick.Shapes
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
+// Durchgehende Bar oben, Glas, nach außen gewölbte Ecken.
+// Alle Farben der Bar stehen in "pal" – ein heller Modus muss später nur dort ansetzen.
 ShellRoot {
 
-    // Ein Eintrag in der Status-Pille: Icon, beim Drüberfahren klappt ein Text aus.
+    // Ein Eintrag rechts: Icon, beim Drüberfahren klappt ein Text aus.
     component StatusItem: Item {
         id: item
         property string icon: ""
         property string label: ""
         property bool dimmed: false
+        // Inline-Komponenten sehen die IDs der Datei nicht – Farben kommen von außen
         property color fg: "white"
+        property color hoverColor: Qt.rgba(1, 1, 1, 0.10)
         signal clicked()
 
         readonly property bool hovered: mouse.containsMouse
-        height: 32
+        height: 28
         clip: true
-        width: 30 + (hovered && label !== "" ? labelText.width + 8 : 0)
+        width: 28 + (hovered && label !== "" ? labelText.width + 6 : 0)
         Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: 3
+            anchors.bottomMargin: 3
+            radius: 8
+            color: item.hoverColor
+            opacity: item.hovered ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 120 } }
+        }
 
         Text {
             x: 0
-            width: 30
+            width: 28
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
             font.family: "lucide"
-            font.pixelSize: 16
+            font.pixelSize: 15
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
         }
 
         Text {
             id: labelText
-            x: 30
+            x: 28
             width: Math.min(implicitWidth, 130)
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             text: item.label
             font.family: "sans-serif"
             font.pixelSize: 12
-	    font.weight: Font.Medium
+            font.weight: Font.Medium
             color: item.fg
             opacity: item.hovered ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 160 } }
@@ -59,16 +74,53 @@ ShellRoot {
         }
     }
 
+    // --- Farben und Maße an einer Stelle ---
+    QtObject {
+        id: pal
+        readonly property color fg: "#" + adapter.textColor          // Schrift und Icons
+        readonly property color fgDim: Qt.rgba(fg.r, fg.g, fg.b, 0.55) // belegte Workspaces
+        readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
+        // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
+        readonly property color glass: Qt.rgba(0, 0, 0, 0.40)
+        readonly property color line: Qt.rgba(1, 1, 1, 0.10)         // feine Kante unten
+        readonly property color hover: Qt.rgba(1, 1, 1, 0.10)        // Hover-Fläche
+        readonly property color active: Qt.rgba(1, 1, 1, 0.18)       // aktiver Workspace
+        readonly property int height: 28                              // Höhe des Streifens
+        // Gewölbte Ecken parallel zu den Fenstern: Fenster-Rundung (14) + Abstand (gaps_out 8),
+        // gleiche Squircle-Form wie Hyprland (rounding_power 3)
+        readonly property int radius: 22
+        readonly property real roundingPower: 3
+        // Uhr: true = rechts neben den Status-Icons (wie macOS), false = nur Uhrzeit in der Mitte
+        readonly property bool clockRight: false
+    }
+
+    FileView {
+        id: colorFile
+        path: Qt.resolvedUrl(Quickshell.env("HOME") + "/.config/quickshell/colors.json")
+        watchChanges: true
+        onFileChanged: reload()
+        JsonAdapter {
+            id: adapter
+            property string textColor: "e2e2e2"
+            property string primary: "ffffff"
+            property string secondary: "c6c6c6"
+        }
+    }
+
     PanelWindow {
         id: bar
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        implicitHeight: 44
+        // Fenster ist um die Ecken-Rundung höher, reserviert wird nur der Streifen
+        implicitHeight: pal.height + pal.radius
+        exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
+        // Klicks nur auf dem Streifen abfangen, darunter bleiben die Fenster bedienbar
+        mask: Region { item: strip }
 
-	// SUPER+SHIFT+Leertaste blendet die Bar aus und wieder ein (qs ipc call bar toggle).
+        // SUPER+SHIFT+Leertaste blendet die Bar aus und wieder ein (qs ipc call bar toggle).
         // Ausgeblendet geben die Fenster den Platz frei.
         IpcHandler {
             target: "bar"
@@ -96,26 +148,12 @@ ShellRoot {
             }
         }
 
-        FileView {
-            id: colorFile
-            path: Qt.resolvedUrl(Quickshell.env("HOME") + "/.config/quickshell/colors.json")
-            watchChanges: true
-            onFileChanged: reload()
-            JsonAdapter {
-                id: adapter
-                property string textColor: "e2e2e2"
-                property string primary: "ffffff"
-                property string secondary: "c6c6c6"
-            }
-        }
-
         // --- Lautstärke ---
         PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
         property var sink: Pipewire.defaultAudioSink
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
         property bool muted: sink?.audio?.muted ?? false
 
-        
         // --- Akku ---
         property var batteryDevice: UPower.displayDevice
         property real batteryPct: bar.batteryDevice ? Math.round(bar.batteryDevice.percentage * 100) : 0
@@ -123,9 +161,9 @@ ShellRoot {
         property bool batteryPresent: bar.batteryDevice ? bar.batteryDevice.isLaptopBattery : false
         property color batteryColor: bar.batteryCharging ? "#34c759" :
                                       (bar.batteryPct <= 15 ? "#ff3b30" :
-                                       bar.batteryPct <= 30 ? "#ff9500" : ("#" + adapter.textColor))
+                                       bar.batteryPct <= 30 ? "#ff9500" : pal.fg)
 
-	// --- Akku-Warnung: einmal bei 15 %, kritisch bei 5 %, nach dem Laden wieder scharf ---
+        // --- Akku-Warnung: einmal bei 15 %, kritisch bei 5 %, nach dem Laden wieder scharf ---
         property int warnedLevel: 100
         onBatteryPctChanged: checkBattery()
         onBatteryChargingChanged: checkBattery()
@@ -186,66 +224,120 @@ ShellRoot {
         Process { id: audioCmd; command: ["kitty", "-e", "wiremix"]; running: false }
         Process { id: calcureCmd; command: ["kitty", "-e", "calcure"]; running: false }
 
-        SystemClock { id: clock; precision: SystemClock.Seconds }
+        SystemClock { id: clock; precision: SystemClock.Minutes }
 
-        // --- Links: Workspaces ---
-        // Es gibt immer 10 feste Punkte. Sichtbar sind die von 1 bis zum höchsten
-        // benutzten bzw. aktuellen Workspace, leere dazwischen ganz schwach.
-        // Dadurch stimmt die Position immer, und beim Wechseln wird nichts neu aufgebaut.
-        property int maxWorkspace: Math.min(10, Math.max(1,
-            Hyprland.focusedWorkspace?.id ?? 1,
-            ...Hyprland.workspaces.values.filter(w => w.id > 0 && w.id <= 10).map(w => w.id)))
+        // --- Hintergrund: Streifen + nach außen gewölbte Ecken ---
+        Shape {
+            id: background
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            readonly property real w: width
+            readonly property real h: pal.height
+            readonly property real r: pal.radius
 
-        Rectangle {
-            id: leftPill
+            // Punkte einer Squircle-Viertelkurve (|x|^p + |y|^p = r^p) um den Mittelpunkt (cx, cy),
+            // von Winkel a0 nach a1 (in Grad, 0 = rechts, 90 = unten)
+            function corner(cx, cy, a0, a1) {
+                const p = pal.roundingPower, n = 24, pts = []
+                for (let i = 0; i <= n; i++) {
+                    const t = (a0 + (a1 - a0) * i / n) * Math.PI / 180
+                    const c = Math.cos(t), si = Math.sin(t)
+                    pts.push(Qt.point(cx + r * Math.sign(c) * Math.pow(Math.abs(c), 2 / p),
+                                      cy + r * Math.sign(si) * Math.pow(Math.abs(si), 2 / p)))
+                }
+                return pts
+            }
+            // linke Ecke: von unten-links (180°) nach oben (270°), rechte Ecke: von oben (270°) nach rechts (360°)
+            readonly property var leftCurve: corner(r, h + r, 180, 270)
+            readonly property var rightCurve: corner(w - r, h + r, 270, 360)
+            function svg(pts) { return pts.map(q => "L" + q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" ") }
+
+            // Fläche: ein geschlossener Umriss
+            ShapePath {
+                strokeWidth: -1
+                fillColor: pal.glass
+                PathSvg {
+                    path: "M0,0 L" + background.w + ",0 "
+                          + background.svg(background.rightCurve.slice().reverse())
+                          + " " + background.svg(background.leftCurve.slice().reverse()) + " Z"
+                }
+            }
+            // Feine Kante entlang der Unterseite und der Bögen
+            ShapePath {
+                strokeWidth: 1
+                strokeColor: pal.line
+                fillColor: "transparent"
+                PathSvg {
+                    path: "M0," + (background.h + background.r) + " "
+                          + background.svg(background.leftCurve) + " " + background.svg(background.rightCurve)
+                }
+            }
+        }
+
+        // Inhalt sitzt nur im Streifen
+        Item {
+            id: strip
+            anchors.top: parent.top
             anchors.left: parent.left
-            anchors.leftMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            height: 32
-            width: leftRow.implicitWidth + 24
-            radius: 18
-            color: Qt.rgba(0, 0, 0, 0.35)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.18)
+            anchors.right: parent.right
+            height: pal.height
+
+            // --- Links: Workspaces als Zahlen ---
+            // Immer 10 feste Plätze. Sichtbar sind die von 1 bis zum höchsten benutzten bzw.
+            // aktuellen Workspace, leere dazwischen ganz schwach. Beim Wechseln wird nichts neu aufgebaut.
+            property int maxWorkspace: Math.min(10, Math.max(1,
+                Hyprland.focusedWorkspace?.id ?? 1,
+                ...Hyprland.workspaces.values.filter(w => w.id > 0 && w.id <= 10).map(w => w.id)))
 
             Row {
-                id: leftRow
+                id: workspaces
                 anchors.left: parent.left
-                anchors.leftMargin: 12
+                anchors.leftMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 0
+
                 Repeater {
                     model: 10
                     Item {
                         id: slot
                         property int wsId: index + 1
-                        property bool shown: wsId <= bar.maxWorkspace
+                        property bool shown: wsId <= strip.maxWorkspace
                         property var ws: Hyprland.workspaces.values.find(w => w.id === wsId) ?? null
                         property bool isActive: Hyprland.focusedWorkspace?.id === wsId
                         property bool isUrgent: (ws?.urgent ?? false) && !isActive
 
-                        // reveal: 0 = eingeklappt, 1 = sichtbar. Nur das wird beim Auftauchen/
-                        // Verschwinden animiert. Beim Wechseln des aktiven Punkts folgt die Breite
-                        // dem Punkt direkt, sonst frisst er kurz den Abstand zum Nachbarn.
+                        // reveal: 0 = eingeklappt, 1 = sichtbar – nur das wird animiert
                         property real reveal: shown ? 1 : 0
                         Behavior on reveal { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
 
-                        height: 32
-                        width: reveal * (dot.width + (index === 0 ? 0 : 8))
+                        height: pal.height
+                        width: reveal * 24
                         opacity: reveal
                         clip: true
 
+                        // Aktiver Workspace: runde Fläche hinter der Zahl
                         Rectangle {
-                            id: dot
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: slot.isActive ? 22 : 8
-                            height: 8
-                            radius: 4
-                            color: slot.isActive ? ("#" + adapter.primary) :
-                                   slot.isUrgent ? "#ff9500" :
-                                   slot.ws ? ("#" + adapter.secondary) : Qt.rgba(1, 1, 1, 0.15)
-                            Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                            anchors.centerIn: parent
+                            width: 20
+                            height: 20
+                            radius: 10
+                            color: pal.active
+                            opacity: slot.isActive ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 150 } }
+                        }
+
+                        Text {
+                            id: num
+                            anchors.centerIn: parent
+                            text: slot.wsId
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: slot.isActive ? Font.DemiBold : Font.Medium
+                            font.features: { "tnum": 1 }
+                            color: slot.isUrgent ? "#ff9500" :
+                                   slot.isActive ? pal.fg :
+                                   slot.ws ? pal.fgDim : pal.fgFaint
+                            Behavior on color { ColorAnimation { duration: 150 } }
 
                             // Dringender Workspace pulsiert leicht, bis du hinwechselst
                             SequentialAnimation on opacity {
@@ -264,215 +356,238 @@ ShellRoot {
                     }
                 }
             }
-        }
 
-        // --- Mitte: Uhr ---
-        // Beim Drüberfahren klappt das Datum davor aus, Klick öffnet den Kalender.
-        Rectangle {
-            id: centerPill
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            width: clockItem.width + 24
-            height: 32
-            radius: 18
-            color: Qt.rgba(0, 0, 0, 0.35)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.18)
-
+            // --- Mitte (nur wenn pal.clockRight false): Uhrzeit, Datum beim Drüberfahren, Klick = Kalender ---
             Item {
-                id: clockItem
+                id: clockCenter
+                visible: !pal.clockRight
                 anchors.centerIn: parent
-                height: 32
-                clip: true
-                readonly property bool hovered: clockHover.containsMouse
-                readonly property real extra: dateText.implicitWidth + 8
-                width: clockText.implicitWidth + (hovered ? extra : 0)
-                Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+                height: pal.height
+                width: centerRow.implicitWidth + 20
+                readonly property bool hovered: clockCenterHover.containsMouse
 
-                // 0 = zu, 1 = ganz offen. Der Text wird erst sichtbar, wenn Platz da ist.
-                readonly property real openness: Math.max(0, Math.min(1, (width - clockText.implicitWidth) / extra))
-
-                Text {
-                    id: dateText
-                    x: 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: clock.date.toLocaleDateString(Qt.locale("en_US"), "ddd, d MMM")
-                    font.family: "sans-serif"
-                    font.pixelSize: 12
-		    font.weight: Font.Medium
-                    color: "#" + adapter.textColor
-                    opacity: 0.7 * Math.pow(clockItem.openness, 3)
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.topMargin: 3
+                    anchors.bottomMargin: 3
+                    radius: 8
+                    color: pal.hover
+                    opacity: clockCenter.hovered ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 120 } }
                 }
-
-                Text {
-                    id: clockText
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Qt.formatDateTime(clock.date, "hh:mm")
-                    color: "#" + adapter.textColor
-                    font.family: "sans-serif"
-                    font.pixelSize: 14
-                    font.bold: true
-                    font.features: { "tnum": 1 }
-		}
-
+                Row {
+                    id: centerRow
+                    anchors.centerIn: parent
+                    spacing: clockCenter.hovered ? 8 : 0
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: clock.date.toLocaleDateString(Qt.locale("en_US"), "ddd MMM d")
+                        font.family: "sans-serif"
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                        color: pal.fg
+                        width: clockCenter.hovered ? implicitWidth : 0
+                        clip: true
+                        opacity: clockCenter.hovered ? 0.7 : 0
+                        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+                        Behavior on opacity { NumberAnimation { duration: 160 } }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Qt.formatDateTime(clock.date, "hh:mm")
+                        font.family: "sans-serif"
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        font.features: { "tnum": 1 }
+                        color: pal.fg
+                    }
+                }
                 MouseArea {
-                    id: clockHover
+                    id: clockCenterHover
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: calcureCmd.running = true
                 }
             }
-        }
 
-        // --- Rechts: eine Status-Pille + Power ---
-        Row {
-            id: rightIslands
-            anchors.right: parent.right
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            // --- Rechts: WLAN, Bluetooth, Lautstärke, Akku, Power ---
+            Row {
+                id: statusRow
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
 
-            // Status-Pille: WLAN, Bluetooth, Lautstärke, Akku
-            Rectangle {
-                height: 32
-                width: statusRow.implicitWidth + 12
-                radius: 18
-                color: Qt.rgba(0, 0, 0, 0.35)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.18)
+                // WLAN: Balken je nach Signalstärke, Netzwerkname beim Drüberfahren
+                StatusItem {
+                    fg: pal.fg
+                    hoverColor: pal.hover
+                    // Lucide: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
+                    icon: !bar.wifiConnected ? "" :
+                          bar.wifiStrength > 75 ? "" :
+                          bar.wifiStrength > 50 ? "" :
+                          bar.wifiStrength > 25 ? "" : ""
+                    dimmed: !bar.wifiConnected
+                    label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
+                    onClicked: iwctlCmd.running = true
+                }
 
-                Row {
-                    id: statusRow
-                    anchors.centerIn: parent
-                    spacing: 0
+                // Bluetooth: verbundenes Gerät beim Drüberfahren
+                StatusItem {
+                    fg: pal.fg
+                    hoverColor: pal.hover
+                    // Lucide: bluetooth-off / bluetooth-connected / bluetooth
+                    icon: !bar.btEnabled ? "" :
+                          bar.btDevice ? "" : ""
+                    dimmed: !bar.btEnabled
+                    label: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
+                    onClicked: bluetuiCmd.running = true
+                }
 
-                    // WLAN: Balken je nach Signalstärke, Netzwerkname beim Drüberfahren
-                    StatusItem {
-                        fg: "#" + adapter.textColor
-                        // Lucide: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
-                        icon: !bar.wifiConnected ? "\ue1af" :
-                              bar.wifiStrength > 75 ? "\ue1ae" :
-                              bar.wifiStrength > 50 ? "\ue5f7" :
-                              bar.wifiStrength > 25 ? "\ue5f8" : "\ue5f9"
-                        dimmed: !bar.wifiConnected
-                        label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
-                        onClicked: iwctlCmd.running = true
+                // Lautstärke: Prozent beim Drüberfahren
+                StatusItem {
+                    fg: pal.fg
+                    hoverColor: pal.hover
+                    // Lucide: volume-x / volume / volume-1 / volume-2
+                    icon: bar.muted ? "" :
+                          bar.volumePct === 0 ? "" :
+                          bar.volumePct < 50 ? "" : ""
+                    dimmed: bar.muted
+                    label: bar.muted ? "Muted" : bar.volumePct + "%"
+                    onClicked: audioCmd.running = true
+                }
+
+                // Akku: selbst gezeichnet, Prozent beim Drüberfahren
+                Item {
+                    id: batteryItem
+                    visible: bar.batteryPresent
+                    height: pal.height
+                    clip: true
+                    property bool hovered: batteryHover.containsMouse
+                    width: 34 + (hovered ? batteryPctText.implicitWidth + 8 : 0)
+                    Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.topMargin: 3
+                        anchors.bottomMargin: 3
+                        radius: 8
+                        color: pal.hover
+                        opacity: batteryItem.hovered ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
                     }
 
-                    // Bluetooth: verbundenes Gerät beim Drüberfahren
-                    StatusItem {
-                        fg: "#" + adapter.textColor
-                        // Lucide: bluetooth-off / bluetooth-connected / bluetooth
-                        icon: !bar.btEnabled ? "\ue1b9" :
-                              bar.btDevice ? "\ue1b8" : "\ue05c"
-                        dimmed: !bar.btEnabled
-                        label: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
-                        onClicked: bluetuiCmd.running = true
-                    }
-
-                    // Lautstärke: Prozent beim Drüberfahren
-                    StatusItem {
-                        fg: "#" + adapter.textColor
-                        // Lucide: volume-x / volume / volume-1 / volume-2
-                        icon: bar.muted ? "\ue1ac" :
-                              bar.volumePct === 0 ? "\ue1a9" :
-                              bar.volumePct < 50 ? "\ue1aa" : "\ue1ab"
-                        dimmed: bar.muted
-                        label: bar.muted ? "Muted" : bar.volumePct + "%"
-                        onClicked: audioCmd.running = true
-                    }
-
-                    // Akku: selbst gezeichnet, Prozent beim Drüberfahren
                     Item {
-                        id: batteryItem
-                        visible: bar.batteryPresent
-                        height: 32
-                        clip: true
-                        property bool hovered: batteryHover.containsMouse
-                        width: 34 + (hovered ? batteryPctText.implicitWidth + 8 : 0)
-                        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+                        x: 6
+                        width: 24
+                        height: 11
+                        anchors.verticalCenter: parent.verticalCenter
 
-                        Item {
-                            x: 5
-                            width: 24
+                        Rectangle {
+                            width: 21
                             height: 11
-                            anchors.verticalCenter: parent.verticalCenter
+                            radius: 3
+                            color: "transparent"
+                            border.width: 1.5
+                            border.color: Qt.rgba(pal.fg.r, pal.fg.g, pal.fg.b, 0.55)
 
                             Rectangle {
-                                width: 21
-                                height: 11
-                                radius: 3
-                                color: "transparent"
-                                border.width: 1.5
-                                border.color: Qt.rgba(1, 1, 1, 0.55)
+                                x: 2.5
+                                y: 2.5
+                                height: parent.height - 5
+                                width: Math.max(1.5, (parent.width - 5) * Math.min(100, bar.batteryPct) / 100)
+                                radius: 1.5
+                                color: bar.batteryColor
+                                Behavior on width { NumberAnimation { duration: 200 } }
 
-                                Rectangle {
-                                    x: 2.5
-                                    y: 2.5
-                                    height: parent.height - 5
-                                    width: Math.max(1.5, (parent.width - 5) * Math.min(100, bar.batteryPct) / 100)
-                                    radius: 1.5
-                                    color: bar.batteryColor
-                                    Behavior on width { NumberAnimation { duration: 200 } }
-
-                                    // Beim Laden atmet die Füllung langsam
-                                    SequentialAnimation on opacity {
-                                        running: bar.batteryCharging
-                                        loops: Animation.Infinite
-                                        alwaysRunToEnd: true
-                                        NumberAnimation { to: 0.4; duration: 1000; easing.type: Easing.InOutSine }
-                                        NumberAnimation { to: 1.0; duration: 1000; easing.type: Easing.InOutSine }
-                                    }
+                                // Beim Laden atmet die Füllung langsam
+                                SequentialAnimation on opacity {
+                                    running: bar.batteryCharging
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+                                    NumberAnimation { to: 0.4; duration: 1000; easing.type: Easing.InOutSine }
+                                    NumberAnimation { to: 1.0; duration: 1000; easing.type: Easing.InOutSine }
                                 }
-
-                        }    
-			Rectangle {
-                                x: 22
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 2
-                                height: 5
-                                radius: 1
-                                color: Qt.rgba(1, 1, 1, 0.55)
                             }
                         }
-
-                        Text {
-                            id: batteryPctText
-                            x: 34
+                        Rectangle {
+                            x: 22
                             anchors.verticalCenter: parent.verticalCenter
-                            text: bar.batteryPct + "%"
-                            font.family: "sans-serif"
-                            font.pixelSize: 12
-			    font.weight: Font.Medium
-                            color: bar.batteryColor
-                            opacity: batteryItem.hovered ? 1.0 : 0.0
-                            Behavior on opacity { NumberAnimation { duration: 160 } }
+                            width: 2
+                            height: 5
+                            radius: 1
+                            color: Qt.rgba(pal.fg.r, pal.fg.g, pal.fg.b, 0.55)
                         }
-
-                        MouseArea { id: batteryHover; anchors.fill: parent; hoverEnabled: true }
                     }
-                }
-            }
 
-            // Power bleibt ein eigener Kreis
-            Rectangle {
-                width: 32
-                height: 32
-                radius: 18
-                color: Qt.rgba(0, 0, 0, 0.35)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.18)
-                Text {
-                    anchors.centerIn: parent
-                    text: "\ue140"   // Lucide: power
-                    font.family: "lucide"
-                    font.pixelSize: 16
-                    color: "#" + adapter.textColor
+                    Text {
+                        id: batteryPctText
+                        x: 34
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: bar.batteryPct + "%"
+                        font.family: "sans-serif"
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                        color: bar.batteryColor
+                        opacity: batteryItem.hovered ? 1.0 : 0.0
+                        Behavior on opacity { NumberAnimation { duration: 160 } }
+                    }
+
+                    MouseArea { id: batteryHover; anchors.fill: parent; hoverEnabled: true }
                 }
-                MouseArea {
-                    anchors.fill: parent
+
+                // Power: gehört jetzt mit in die Reihe
+                StatusItem {
+                    fg: pal.fg
+                    hoverColor: pal.hover
+                    icon: ""   // Lucide: power
                     onClicked: Quickshell.execDetached(["bash", "-c", Quickshell.env("HOME") + "/.local/bin/toggle-power"])
+                }
+
+                // Datum und Uhr ganz rechts wie bei macOS (wenn pal.clockRight), Klick öffnet den Kalender
+                Item {
+                    id: clockRightItem
+                    visible: pal.clockRight
+                    height: pal.height
+                    width: rightClockRow.implicitWidth + 16
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.topMargin: 3
+                        anchors.bottomMargin: 3
+                        radius: 8
+                        color: pal.hover
+                        opacity: clockRightHover.containsMouse ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
+                    Row {
+                        id: rightClockRow
+                        anchors.centerIn: parent
+                        spacing: 7
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: clock.date.toLocaleDateString(Qt.locale("en_US"), "ddd MMM d")
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                            color: pal.fg
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Qt.formatDateTime(clock.date, "hh:mm")
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            font.features: { "tnum": 1 }
+                            color: pal.fg
+                        }
+                    }
+                    MouseArea {
+                        id: clockRightHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: calcureCmd.running = true
+                    }
                 }
             }
         }

@@ -83,7 +83,7 @@ ShellRoot {
         Rectangle {
             id: scrim
             anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.35)
+            color: Qt.rgba(0, 0, 0, 0.40)
             opacity: 0
             Component.onCompleted: opacity = 1
             Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -181,7 +181,7 @@ ShellRoot {
                         radius: 11
                         color: Qt.rgba(0, 0, 0, 0.45)
                         border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.18)
+                        border.color: Qt.rgba(1, 1, 1, 0.12)
                         Text {
                             id: liveLabel
                             anchors.centerIn: parent

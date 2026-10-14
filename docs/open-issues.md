@@ -43,7 +43,6 @@
   also nicht die Tasten. WirePlumber-Suspend abschalten half nicht. Vermutlich Spotify selbst
   bzw. langsames Netz (Schul-WLAN) – zuhause testen, sonst Überblenden in Spotify aktivieren.
 - `~/go` (Go-Modulcache, schreibgeschützt): löschbar mit `go clean -modcache`.
-- **SDDM-Theme** aussuchen (vorerst eingebautes Standard-Design).
 - Arduino IDE (`arduino-ide-bin`) Installation abgebrochen (AUR-Git-Fehler), nicht installiert.
 - Sicherheit: dein WLAN-Passwort war in einem Chat-Screenshot sichtbar – nie ins Repo,
   ggf. am Router ändern.
@@ -70,3 +69,4 @@
 - Wallpaper aussortiert, neue aus dharmx/walls
 - Qylock entfernt, hyprlock als Lockscreen; Home-Ordner aufgeräumt (alte App-Configs, Caches, Rust/Go, Brave)
 - Standby/Aufwachen mit hyprlock nach Wiki; Freeze nach dem Aufwachen und Sleep-Taste unauffällig
+- Neue Bar (durchgehend, gewölbte Ecken), eigenes SDDM-Theme `glass`, Quickshell-Stil vereinheitlicht (40 % / 12 %)

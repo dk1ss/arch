@@ -11,6 +11,7 @@ Glas-Look im Apple-Stil: dunkle, halbdurchsichtige Flächen mit Blur, Inter als 
 | `local/bin/*` | `~/.local/bin/*` |
 | `fonts/lucide.ttf` | `~/.local/share/fonts/` |
 | `system/*` | `/` – nur von Hand und einzeln übernehmen (UUIDs/Interfaces sind maschinenspezifisch) |
+| `sddm/glass/` + `sddm/install.sh` | SDDM-Theme, einmalig installieren (Hintergrund = aktuelles Wallpaper, weichgezeichnet) |
 | `docs/` | Pakete, Entscheidungen, gelöste Probleme, offene Punkte |
 
 ## Aktualisieren
@@ -31,17 +32,17 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | Zweck | Tool | Aufruf |
 |---|---|---|
 | Compositor | Hyprland (Config in Lua) | – |
-| Bar | Quickshell (`quickshell`) | Autostart, SUPER+Shift+Leertaste blendet sie aus/ein |
+| Bar | Quickshell (`quickshell`), durchgehend mit gewölbten Ecken | Autostart, SUPER+Shift+Leertaste blendet sie aus/ein |
 | Lautstärke-/Helligkeits-Popup | Quickshell (`quickshell-osd`) | Autostart; Helligkeit per `qs ipc` von den Tasten |
 | Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
 | App-Launcher | Quickshell (`quickshell-launcher`) | SUPER+R |
 | Theme-Picker | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
 | Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww für Bilder, mpvpaper für Videos) | SUPER+W |
-| Power-Menü | Quickshell (`quickshell-power`) | Power-Kreis in der Bar |
+| Power-Menü | Quickshell (`quickshell-power`) | Power-Icon in der Bar |
 | Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
 | Lockscreen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatisch über hypridle |
 | Leerlauf | hypridle: 2,5 min dimmen, 5 min sperren, 5,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
-| Login | SDDM (vorerst ohne Theme) | – |
+| Login | SDDM, eigenes Theme `glass` im Stil von hyprlock (`sddm/`) | `sddm/install.sh` |
 | Terminal | kitty + starship, Schrift Maple Mono NF | – |
 | Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
 | WLAN / Bluetooth / Audio | impala / bluetui / wiremix | Klick auf das Icon in der Bar |
@@ -67,7 +68,9 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 
 ## Stil (überall gleich)
 
-- Fläche `Qt.rgba(0, 0, 0, 0.35)`, Rand 1 px `Qt.rgba(1, 1, 1, 0.18)`, Radius 18
+- Fläche `Qt.rgba(0, 0, 0, 0.40)`, Rand 1 px `Qt.rgba(1, 1, 1, 0.12)`, Radius 18 (Popups)
+- Bar: gleiche Fläche, nur feine Kante unten, Ecken Radius 22 Squircle (parallel zu den Fenstern: 14 + 8)
+- hyprlock und SDDM-Theme noch mit 35 % / 18 % (sieht man nie zusammen mit der Bar)
 - Schrift `sans-serif` (= Inter über fontconfig); Uhr fett, Hover-Texte und Auswahl Medium, sonst Normal
 - Zahlen mit `font.features: { "tnum": 1 }`, damit nichts springt
 - Icons: Lucide (`fonts/lucide.ttf`, genau diese Version – die Codepoints ändern sich)

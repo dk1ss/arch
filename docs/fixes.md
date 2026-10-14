@@ -69,3 +69,6 @@
 | GRUB-Befehl findet Theme-Pfad nicht | Variable `$T` war in einer neuen Shell leer | vollen Pfad verwenden |
 | Nach dem Aufwachen ~1 s hyprlock, dann schwarz, erst nach Berühren wieder da | `after_sleep_cmd = hyprctl dispatch dpms on` schaltete den schon laufenden Bildschirm neu | `after_sleep_cmd` entfernt (PSR abschalten half nicht) |
 | Laptop startet neu statt aufzuwachen | Schlafmodus `deep` (S3) wird nicht unterstützt | bei `s2idle` bleiben |
+| `style.fg` in Textfeldern undefiniert | `Text` hat eine eigene Eigenschaft `style` | Farb-Objekt heißt `pal` |
+| Farben in `component StatusItem` undefiniert | Inline-Komponenten sehen die IDs der Datei nicht | Farben als Eigenschaften hineingeben |
+| Bar-Fläche zerfällt in Dreiecke | `PathPolyline` beginnt einen neuen Teilpfad | Umriss als ein `PathSvg`-Pfad |
