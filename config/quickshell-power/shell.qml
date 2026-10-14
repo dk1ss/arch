@@ -30,7 +30,7 @@ ShellRoot {
         }
 
         readonly property var actions: [
-            { label: "Lock", cmd: Quickshell.env("HOME") + "/.local/share/quickshell-lockscreen/lock.sh" },
+            { label: "Lock", cmd: "loginctl lock-session" },
             { label: "Sleep", cmd: "systemctl suspend" },
             { label: "Reboot", cmd: "systemctl reboot" },
             { label: "Shutdown", cmd: "systemctl poweroff" }

@@ -121,10 +121,10 @@ beim ersten Fehler ab; das Merken steht deshalb vor allen Kopien.
 
 ## Leerlauf
 
-**hypridle nach dem Wiki-Beispiel** – 2,5 min auf 1 % dimmen, 5 min sperren (Qylock), 5,5 min
+**hypridle nach dem Wiki-Beispiel** – 2,5 min auf 1 % dimmen, 5 min sperren (hyprlock), 5,5 min
 Bildschirm aus, 15 min Standby. `inhibit_sleep = 3`: Standby erst, wenn der Lockscreen steht
-(gilt für Sleep-Button, Deckel und Power-Knopf). Vor dem Sperren `dpms off`, damit Qylock nicht
-kurz aufblitzt. `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland als Absicherung. Standby nur im Akkubetrieb: `grep -qsx 1
+(gilt für Sleep-Button, Deckel und Power-Knopf). Vor dem Sperren `dpms off`, damit man vor dem Standby
+keinen Lockscreen sieht. `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland als Absicherung. Standby nur im Akkubetrieb: `grep -qsx 1
 /sys/class/power_supply/*/online || systemctl suspend` prüft alle Stromquellen (`ACAD` und
 USB-C), damit Laden per USB-C auch zählt.
 
@@ -206,9 +206,11 @@ Umwandeln: `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 20 -preset slow
 
 ## Lockscreen
 
-**Qylock statt hyprlock** – Login (SDDM) und Lockscreen nutzen dasselbe Qylock-Theme und sehen
-dadurch identisch aus. hyprlock wäre schneller, hätte aber entweder ein nur ähnliches
-SDDM-Theme oder Autologin (unsicher ohne Festplattenverschlüsselung) bedeutet.
+**hyprlock statt Qylock** – Qylock (gleiches Theme für SDDM und Lockscreen) wieder entfernt:
+Design gefiel nicht mehr, und es startete langsam. hyprlock ist der Standard unter Hyprland und
+sofort da. Design wie Bar/Popups: weichgezeichnetes Bildschirm-Foto, Datum über großer Uhr
+(Inter), Passwortfeld als Glasfläche – bewusst theme-unabhängig. SDDM vorerst ohne Theme
+(eingebautes Standard-Design); TTY-Login oder Autologin verworfen (keine Verschlüsselung).
 
 ## Spiele
 

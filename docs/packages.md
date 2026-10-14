@@ -18,6 +18,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | bluetui | Bluetooth-TUI |
 | upower | Akkustand für die Bar |
 | hypridle | Leerlauf: dimmen, sperren, Bildschirm aus, Standby |
+| hyprlock | Lockscreen |
 | brightnessctl | Helligkeitstasten (Hyprland-Binds, `-e4 -n150`) |
 | playerctl | Medientasten (Play/Pause, Weiter, Zurück, Stop) |
 | libnotify | `notify-send` (Theme-Wechsel, Tests) |
@@ -26,7 +27,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | inter-font | Systemschrift (sans-serif) für alle Quickshell-Oberflächen |
 | yazi, ffmpeg, 7zip, jq, poppler, fd, ripgrep, fzf, zoxide, resvg, imagemagick | Dateimanager + Vorschau-Deps |
 | ttf-nerd-fonts-symbols-mono | Icon-Fallback-Font |
-| sddm, qt6-declarative, qt6-5compat, qt6-svg, qt6-multimedia, qt6-multimedia-ffmpeg, gst-plugins-{base,good,bad,ugly} | Login + Qylock-Deps |
+| sddm | Login |
 | thunar | GUI-Dateimanager (Fallback) |
 | reflector | Mirrorliste bei Download-Fehlern |
 | dosfstools, rsync, arch-install-scripts | Laptop-Klon (mkfs.fat, Kopie, genfstab/arch-chroot) |
@@ -50,18 +51,10 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | Maple Mono NF | Terminal (kitty) | `/usr/share/fonts/MapleMono-NF-unhinted/` |
 | Lucide (v1.48.0) | Icons in Bar, OSD | `fonts/lucide.ttf` aus dem Repo nach `~/.local/share/fonts/`, dann `fc-cache -f` |
 
-## Qylock (nicht über Paketmanager)
-
-```bash
-git clone https://github.com/Darkkal44/qylock.git ~/.qylock-src
-cd ~/.qylock-src && ./sddm.sh && ./quickshell.sh
-```
-Genutzt: SDDM-Theme `orbital`, Lockscreen `clockwork/orbital`.
-
 ## Bewusst entfernt
 
 waybar, wlogout, rofi, fuzzel, mako, swaync, dunst (ersetzt durch eigene Quickshell-
-Benachrichtigungen), swappy, pipes.sh, hyprlock, blueman, network-manager-applet,
+Benachrichtigungen), swappy, pipes.sh, Qylock (Lockscreen + SDDM-Theme), blueman, network-manager-applet,
 nm-connection-editor, ttf-material-symbols-variable-git (ersetzt durch Lucide),
 orchis-theme-git, Discord-Mods (vesktop, equibop, legcord, BetterDiscord, Vencord, Equicord),
 Dracula- und Rose-Pine-Theme (Löschung geplant, siehe open-issues), matugen,

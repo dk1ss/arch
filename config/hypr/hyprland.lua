@@ -338,7 +338,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot --full"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/share/quickshell-lockscreen/lock.sh"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.local/bin/toggle-theme"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.local/bin/toggle-wallpaper"))
 hl.bind(mainMod .. " + SHIFT + space", hl.dsp.exec_cmd("qs ipc call bar toggle"))

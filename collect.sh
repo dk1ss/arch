@@ -25,6 +25,7 @@ for d in figlet calcure yazi fastfetch; do
 done
 copy "$HOME/.config/hypr/hyprland.lua"      "config/hypr/hyprland.lua"
 copy "$HOME/.config/hypr/hypridle.conf"     "config/hypr/hypridle.conf"
+copy "$HOME/.config/hypr/hyprlock.conf"     "config/hypr/hyprlock.conf"
 copy "$HOME/.config/hypr/themes"            "config/hypr/"
 copy "$HOME/.config/kitty/kitty.conf"       "config/kitty/kitty.conf"
 copy "$HOME/.config/btop/btop.conf"         "config/btop/btop.conf"

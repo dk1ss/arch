@@ -29,6 +29,7 @@ gst-plugins-ugly
 gtk4
 hypridle
 hyprland
+hyprlock
 hyprpaper
 imagemagick
 impala
@@ -78,7 +79,6 @@ sof-firmware
 starship
 steam
 sudo
-tailscale
 thunar
 tumbler
 unzip

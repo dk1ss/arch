@@ -39,9 +39,9 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww für Bilder, mpvpaper für Videos) | SUPER+W |
 | Power-Menü | Quickshell (`quickshell-power`) | Power-Kreis in der Bar |
 | Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
-| Lockscreen | Qylock | SUPER+L, automatisch über hypridle |
+| Lockscreen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatisch über hypridle |
 | Leerlauf | hypridle: 2,5 min dimmen, 5 min sperren, 5,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
-| Login | SDDM, Qylock-Theme `orbital` | – |
+| Login | SDDM (vorerst ohne Theme) | – |
 | Terminal | kitty + starship, Schrift Maple Mono NF | – |
 | Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
 | WLAN / Bluetooth / Audio | impala / bluetui / wiremix | Klick auf das Icon in der Bar |
@@ -77,8 +77,7 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 
 1. Pakete aus `docs/packages.md` bzw. `pkglist-repo.txt` / `pkglist-aur.txt` installieren
 2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`), `fonts/lucide.ttf` → `~/.local/share/fonts/`, dann `fc-cache -f`
-3. Qylock (Lockscreen + SDDM) separat installieren, siehe `docs/packages.md`
-4. `system/`-Dateien einzeln prüfen und übernehmen
-5. `theme-switch whitesur`, in `qt6ct` Icon-Theme WhiteSur-dark und Schrift Inter setzen
+3. `system/`-Dateien einzeln prüfen und übernehmen
+4. `theme-switch whitesur`, in `qt6ct` Icon-Theme WhiteSur-dark und Schrift Inter setzen
 
 Keine Passwörter, Schlüssel oder `.psk`-Dateien ins Repo – `.gitignore` schließt sie aus.

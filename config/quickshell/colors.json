@@ -1,6 +1,9 @@
 {
-  "surface": "1f1f28",
-  "textColor": "dcd7ba",
-  "primary": "dcd7ba",
-  "secondary": "727169"
+  "surface": "1c1c1e",
+  "textColor": "f5f5f7",
+  "primary": "0a84ff",
+  "secondary": "8e8e93",
+  "success": "34c759",
+  "warning": "ff9500",
+  "critical": "ff3b30"
 }

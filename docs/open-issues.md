@@ -22,7 +22,7 @@
 
 ## Quickshell
 - **Kurzer Freeze nach dem Aufwachen** (~2 s): s2idle aktiv. Test offen, ob die Tastatur sofort
-  reagiert (dann Touchpad/I²C) oder alles hängt (dann Qylock).
+  reagiert (dann Touchpad/I²C) oder alles hängt. Mit hyprlock neu testen.
 - **Kontrollzentrum** (nächstes Projekt): Klick auf die Status-Pille → WLAN, Bluetooth,
   Regler für Lautstärke/Helligkeit, Medien, Mitteilungs-Verlauf und „Nicht stören“.
 - **README mit Screenshots** (später).
@@ -45,7 +45,7 @@
   also nicht die Tasten. WirePlumber-Suspend abschalten half nicht. Vermutlich Spotify selbst
   bzw. langsames Netz (Schul-WLAN) – zuhause testen, sonst Überblenden in Spotify aktivieren.
 - `~/go` (Go-Modulcache, schreibgeschützt): löschbar mit `go clean -modcache`.
-- `~/.qylock-src` bewusst versteckt behalten.
+- **SDDM-Theme** aussuchen (vorerst eingebautes Standard-Design).
 - Arduino IDE (`arduino-ide-bin`) Installation abgebrochen (AUR-Git-Fehler), nicht installiert.
 - Sicherheit: dein WLAN-Passwort war in einem Chat-Screenshot sichtbar – nie ins Repo,
   ggf. am Router ändern.
@@ -70,3 +70,4 @@
 - Neue Themes kanagawa und everforest (Oktober 2026)
 - DNS-Ausfall durch hängendes tailscaled behoben, ProtonVPN/WireGuard wieder entfernt
 - Wallpaper aussortiert, neue aus dharmx/walls
+- Qylock entfernt, hyprlock als Lockscreen; Home-Ordner aufgeräumt (alte App-Configs, Caches, Rust/Go, Brave)
