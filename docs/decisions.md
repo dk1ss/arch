@@ -37,7 +37,15 @@ Benachrichtigungen, weil alle Instanzen `quickshell` heißen.
 Radius 18, Theme-Farbe nur für Text/Akzente. Blur kommt aus Hyprland-Layer-Regeln pro
 Namespace; jede neue Instanz braucht ihre eigene Regel.
 
-**Keine Control-Center-Box (bisher)** – jedes Bar-Icon öffnet direkt sein TUI (impala/bluetui/wiremix).
+**Kontrollzentrum als Schublade** – Klick auf WLAN, Bluetooth, Lautstärke oder Akku in der Bar lässt
+rechts eine Schublade aus der Bar fahren (gleiche Form wie der Kalender, nur eine ist offen). Aufbau
+wie bei macOS/GNOME/caelestia: Kopfzeile mit Akku, Sperren, Ausschalten; Kacheln WLAN (iwd
+`Powered`), Bluetooth (Quickshell), Nicht stören (Datei `~/.local/state/dnd`, beobachtet von
+quickshell-notify), Nachtlicht (`hyprsunset -t 4500`); Regler Lautstärke (Pipewire) und Helligkeit
+(gleiche Kurve wie Tasten/OSD); Medien-Karte über MPRIS, nur wenn ein Player da ist. Pfeil in den
+Kacheln öffnet impala bzw. bluetui. wiremix wird nicht mehr aus der Bar geöffnet. Bündig am rechten
+Bildschirmrand (wie caelestia; `pal.ccFlush`), unten-rechts mit derselben gewölbten Ecke wie die Bar.
+Power-Icon aus der Bar entfernt – Ausschalten steckt im Kontrollzentrum (wie macOS/GNOME).
 
 ## Bar
 
@@ -59,11 +67,15 @@ leere dazwischen schwach. 10 feste Slots, die nur auf-/zuklappen (kein Neuaufbau
 Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
 (Drei-Finger-Wischen reicht).
 
-**Monatskalender als Popup** – Klick auf die Uhr öffnet einen Kalender im Glas-Stil mittig unter
-der Bar (wie bei den meisten Rices statt eines extra Programms). Blättern per Pfeil, Mausrad oder
-Pfeiltasten, Klick auf den Monatsnamen springt zu heute, Esc oder Klick daneben schließt
-(`HyprlandFocusGrab`). Heute in der Theme-Akzentfarbe, Zahl je nach Helligkeit dunkel oder weiß.
-Rechtsklick auf die Uhr öffnet weiter calcure. Teil der Bar-Datei, Namespace `quickshell-calendar`.
+**Monatskalender fährt aus der Bar** – Klick auf die Uhr: unter der Uhr wächst eine „Schublade“
+aus der Bar (wie bei caelestia), gleiche Glas-Fläche, am Übergang nach außen gewölbte Ecken (16),
+unten runde Ecken (18); der Inhalt gleitet mit der Kante heraus (260 ms). Teil der Bar-Datei und
+-Form (ein Umriss), kein eigenes Fenster. Das Bar-Fenster hat immer die volle Höhe (durchsichtig,
+Klicks gehen durch) – beim Vergrößern während des Öffnens wackelte die ganze Bar. Reserviert bleibt
+der Streifen, Fenster rücken nicht. Blättern per Pfeil, Mausrad oder Pfeiltasten,
+Klick auf den Monatsnamen = heute, Esc oder Klick außerhalb der Bar schließt (`HyprlandFocusGrab`).
+Heute in der Theme-Akzentfarbe, Zahl je nach Helligkeit dunkel oder weiß. Rechtsklick auf die Uhr
+öffnet calcure. Vorher kurz als schwebendes Popup (eigenes Fenster) gebaut.
 
 **Datum immer sichtbar** – früher nur beim Drüberfahren; allein stehende Uhr wirkte wie ein Platzhalter.
 Musikanzeige in der Mitte ausprobiert und verworfen.
@@ -98,8 +110,9 @@ normale Listeneinträge Normal.
 
 ## Popups
 
-**OSD: Lautstärke passiv, Helligkeit per Taste** – Lautstärke reagiert auf Pipewire-Änderungen.
-Helligkeit: die Hyprland-Binds rufen nach `brightnessctl` `qs ipc -p ~/.config/quickshell-osd
+**OSD nur per Taste** (wie macOS und swayosd) – Lautstärke- und Helligkeitstasten rufen nach
+`wpctl` bzw. `brightnessctl` `qs ipc -p ~/.config/quickshell-osd call osd volume|brightness`.
+Änderungen durch Apps, wiremix oder hypridle zeigen kein Popup. Helligkeit: die Hyprland-Binds rufen nach `brightnessctl` `qs ipc -p ~/.config/quickshell-osd
 call osd brightness` auf (wie bei den meisten Setups). Vorher wurde `/sys/class/backlight` alle
 50 ms abgefragt – dann erschien das Popup auch beim Dimmen durch hypridle.
 
@@ -148,7 +161,7 @@ auf (Neustart). `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland a
 USB-C), damit Laden per USB-C auch zählt.
 
 **Akku-Warnung in der Bar** – Benachrichtigung bei 15 % und kritisch bei 5 %, jeweils nur
-einmal pro Entladung.
+einmal; wieder scharf erst, wenn der Akku über 20 % ist.
 
 **Power-Knopf = Standby** – wie bei Windows. `/etc/systemd/logind.conf.d/power-key.conf`:
 `HandlePowerKey=suspend`, `HandlePowerKeyLongPress=poweroff` (Kopie unter `system/`).

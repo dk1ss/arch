@@ -33,19 +33,14 @@ ShellRoot {
         property bool ready: false
         Timer { interval: 2000; running: true; onTriggered: osd.ready = true }
 
-        // --- Lautstärke: reagiert auf jede Änderung (Tasten, Apps, wiremix) ---
+        // --- Lautstärke: Werte live aus Pipewire, Popup nur auf Zuruf der Lautstärketasten ---
+        // hyprland.lua: wpctl … && qs ipc -p ~/.config/quickshell-osd call osd volume
         PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
         property var sink: Pipewire.defaultAudioSink
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
         property bool muted: sink?.audio?.muted ?? false
 
-        Connections {
-            target: osd.sink?.audio ?? null
-            function onVolumeChanged() { osd.show("volume") }
-            function onMutedChanged() { osd.show("volume") }
-        }
-
-        // --- Helligkeit: nur auf Zuruf der Helligkeitstasten ---
+        // --- Helligkeit: ebenfalls nur auf Zuruf der Helligkeitstasten ---
         // hyprland.lua: brightnessctl … && qs ipc -p ~/.config/quickshell-osd call osd brightness
         // Dadurch erscheint beim Dimmen durch hypridle kein Popup.
         property int brightnessPct: 100
@@ -73,6 +68,7 @@ ShellRoot {
         IpcHandler {
             target: "osd"
             function brightness(): void { readBrightness.running = true }
+            function volume(): void { osd.show("volume") }
         }
 
         // --- Anzeigen / Ausblenden ---

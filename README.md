@@ -38,14 +38,15 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | App-Launcher | Quickshell (`quickshell-launcher`) | SUPER+R |
 | Theme-Picker | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
 | Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww für Bilder, mpvpaper für Videos) | SUPER+W |
-| Power-Menü | Quickshell (`quickshell-power`) | Power-Icon in der Bar |
+| Power-Menü | Quickshell (`quickshell-power`) | Power-Knopf im Kontrollzentrum |
 | Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
 | Lockscreen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatisch über hypridle |
 | Leerlauf | hypridle: 5 min dimmen, 6 min sperren, 6,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
 | Login | SDDM, eigenes Theme `glass` im Stil von hyprlock (`sddm/`) | `sddm/install.sh` |
 | Terminal | kitty + starship, Schrift Maple Mono NF | – |
 | Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
-| WLAN / Bluetooth / Audio | impala / bluetui / wiremix | Klick auf das Icon in der Bar |
+| Kontrollzentrum | Quickshell (in der Bar): WLAN, Bluetooth, Nicht stören, Nachtlicht, Lautstärke, Helligkeit, Medien | Klick auf die Status-Icons |
+| WLAN / Bluetooth Details | impala / bluetui | Pfeil in der Kachel |
 | Kalender | Monatskalender in der Bar (Quickshell), calcure als TUI | Klick auf die Uhr / Rechtsklick |
 | Screenshots | grim + slurp + wl-copy, Bearbeiten mit satty (`local/bin/screenshot`) | Print (Bereich) / Shift+Print (ganz) |
 | Netzwerk | iwd (WLAN) + dhcpcd (nur Ethernet) | – |

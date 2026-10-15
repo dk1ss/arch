@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
+import Quickshell.Services.Mpris
 
 // Durchgehende Bar oben, Glas, nach außen gewölbte Ecken.
 // Alle Farben der Bar stehen in "pal" – ein heller Modus muss später nur dort ansetzen.
@@ -74,6 +75,150 @@ ShellRoot {
         }
     }
 
+
+    // --- Bausteine fürs Kontrollzentrum (Farben kommen von außen, Inline-Komponenten sehen keine IDs) ---
+
+    // Schnellschalter-Kachel: Klick schaltet, Pfeil rechts öffnet Details (optional)
+    component CcTile: Rectangle {
+        id: tile
+        property string icon: ""
+        property string title: ""
+        property string subtitle: ""
+        property bool active: false
+        property bool hasMore: false
+        property color fg: "white"
+        property color accent: "#0a84ff"
+        signal clicked()
+        signal more()
+        height: 56
+        radius: 14
+        color: tileArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07)
+        Behavior on color { ColorAnimation { duration: 120 } }
+
+        MouseArea { id: tileArea; anchors.fill: parent; hoverEnabled: true; onClicked: tile.clicked() }
+
+        Rectangle {
+            id: iconCircle
+            x: 9
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30; height: 30; radius: 15
+            color: tile.active ? tile.accent : Qt.rgba(1, 1, 1, 0.12)
+            Behavior on color { ColorAnimation { duration: 150 } }
+            Text {
+                anchors.centerIn: parent
+                text: tile.icon
+                font.family: "lucide"
+                font.pixelSize: 16
+                color: tile.active && tile.accent.hslLightness > 0.65 ? "#1c1c1e" : "white"
+            }
+        }
+        Column {
+            anchors.left: iconCircle.right
+            anchors.leftMargin: 9
+            anchors.right: moreBtn.visible ? moreBtn.left : parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 1
+            Text {
+                width: parent.width
+                text: tile.title
+                elide: Text.ElideRight
+                color: tile.fg
+                font.family: "sans-serif"
+                font.pixelSize: 13
+                font.weight: Font.Medium
+            }
+            Text {
+                width: parent.width
+                visible: text !== ""
+                text: tile.subtitle
+                elide: Text.ElideRight
+                color: Qt.rgba(tile.fg.r, tile.fg.g, tile.fg.b, 0.55)
+                font.family: "sans-serif"
+                font.pixelSize: 11
+            }
+        }
+        // Pfeil: Details (impala / bluetui)
+        Rectangle {
+            id: moreBtn
+            visible: tile.hasMore
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 20; height: 36; radius: 8
+            color: moreArea.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+            Text {
+                anchors.centerIn: parent
+                text: ""   // Lucide: chevron-right
+                font.family: "lucide"
+                font.pixelSize: 14
+                color: Qt.rgba(tile.fg.r, tile.fg.g, tile.fg.b, 0.6)
+            }
+            MouseArea { id: moreArea; anchors.fill: parent; hoverEnabled: true; onClicked: tile.more() }
+        }
+    }
+
+    // Regler: Icon links, Leiste mit Knopf; Ziehen oder Klicken setzt den Wert, Mausrad in 5-%-Schritten
+    component CcSlider: Rectangle {
+        id: sl
+        property string icon: ""
+        property real value: 0          // 0..1
+        property color fg: "white"
+        property color accent: "#0a84ff"
+        signal moved(real v)
+        signal iconClicked()
+        height: 40
+        radius: 14
+        color: Qt.rgba(1, 1, 1, 0.07)
+
+        Text {
+            id: slIcon
+            x: 12
+            width: 20
+            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            text: sl.icon
+            font.family: "lucide"
+            font.pixelSize: 16
+            color: sl.fg
+            MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: sl.iconClicked() }
+        }
+        Item {
+            id: track
+            anchors.left: slIcon.right
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            height: 20
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width; height: 6; radius: 3
+                color: Qt.rgba(1, 1, 1, 0.15)
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(6, parent.width * Math.max(0, Math.min(1, sl.value))); height: 6; radius: 3
+                color: sl.accent
+            }
+            Rectangle {
+                x: parent.width * Math.max(0, Math.min(1, sl.value)) - width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: 14; height: 14; radius: 7
+                color: "white"
+            }
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -8
+                function set(mx) { sl.moved(Math.max(0, Math.min(1, (mx - 8) / track.width))) }
+                onPressed: (m) => set(m.x)
+                onPositionChanged: (m) => { if (pressed) set(m.x) }
+                onWheel: (w) => sl.moved(Math.max(0, Math.min(1, sl.value + (w.angleDelta.y > 0 ? 0.05 : -0.05))))
+            }
+        }
+    }
+
     // --- Farben und Maße an einer Stelle ---
     QtObject {
         id: pal
@@ -93,6 +238,8 @@ ShellRoot {
         readonly property real roundingPower: 3
         // Uhr: true = rechts neben den Status-Icons (wie macOS), false = nur Uhrzeit in der Mitte
         readonly property bool clockRight: false
+        // Kontrollzentrum bündig am rechten Bildschirmrand (true) oder mit Abstand (false)
+        readonly property bool ccFlush: true
     }
 
     FileView {
@@ -114,12 +261,119 @@ ShellRoot {
         anchors.left: true
         anchors.right: true
         // Fenster ist um die Ecken-Rundung höher, reserviert wird nur der Streifen
-        implicitHeight: pal.height + pal.radius
+        // Fenster ist immer so hoch wie Streifen + ausgefahrener Kalender. Würde es sich beim Öffnen
+        // vergrößern, zieht Hyprland es kurz auf die neue Größe und die ganze Bar wackelt.
+        // Der leere Teil ist durchsichtig, Klicks gehen durch (mask), Blur nur unter der Form (ignore_alpha).
+        // Reserviert wird nur der Streifen.
+        implicitHeight: pal.height + Math.max(pal.radius, calendar.fullH + 2, control.fullH + pal.radius + 2)
         exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
         // Klicks nur auf dem Streifen abfangen, darunter bleiben die Fenster bedienbar
-        mask: Region { item: strip }
+        mask: Region { item: strip; Region { item: drawer } Region { item: ccDrawer } }
+        WlrLayershell.keyboardFocus: (calendar.open || control.open) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+        // --- Kalender, der aus der Bar herausfährt (Klick auf die Uhr) ---
+        QtObject {
+            id: calendar
+            property bool open: false
+            property date shown: new Date()
+            readonly property date today: clock.date
+            readonly property real width: 256
+            readonly property real fullH: calContent.implicitHeight + 30
+            // ausgefahrene Höhe, animiert
+            property real drawerH: open ? fullH : 0
+            Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+
+            function toggle() {
+                if (!open) {
+                    const d = new Date()
+                    shown = new Date(d.getFullYear(), d.getMonth(), 1)
+                    control.open = false
+                }
+                open = !open
+            }
+            function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1) }
+        }
+
+        // --- Kontrollzentrum, fährt rechts unter den Status-Icons heraus ---
+        QtObject {
+            id: control
+            property bool open: false
+            readonly property real width: 340
+            readonly property real fullH: ccContent.implicitHeight + 28
+            property real drawerH: open ? fullH : 0
+            Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            function toggle() {
+                if (!open) {
+                    calendar.open = false
+                    nightCheck.running = true
+                    brightnessRead.running = true
+                    wifiCheck.running = true
+                }
+                open = !open
+            }
+        }
+
+        // Klick außerhalb der Bar schließt Kalender und Kontrollzentrum
+        HyprlandFocusGrab {
+            windows: [bar]
+            active: calendar.open || control.open
+            onCleared: { calendar.open = false; control.open = false }
+        }
+
+        // --- Nicht stören: Datei, die auch quickshell-notify beobachtet ---
+        FileView {
+            id: dndFile
+            path: Quickshell.env("HOME") + "/.local/state/dnd"
+            watchChanges: true
+            onFileChanged: reload()
+        }
+        readonly property bool dnd: dndFile.text().trim() === "1"
+        function setDnd(on) {
+            Quickshell.execDetached(["bash", "-c", "mkdir -p ~/.local/state && echo " + (on ? 1 : 0) + " > ~/.local/state/dnd"])
+        }
+
+        // --- Nachtlicht: hyprsunset an/aus ---
+        property bool nightLight: false
+        Process {
+            id: nightCheck
+            command: ["pgrep", "-x", "hyprsunset"]
+            onExited: (code) => bar.nightLight = code === 0
+        }
+        function setNightLight(on) {
+            bar.nightLight = on
+            Quickshell.execDetached(["bash", "-c", on ? "setsid -f hyprsunset -t 4500 >/dev/null 2>&1" : "pkill -x hyprsunset"])
+        }
+
+        // --- Helligkeit für den Regler: gleiche Kurve wie Tasten und OSD (Exponent 4, Untergrenze 150) ---
+        property real brightness: 0.5     // 0..1, wahrnehmungsgerecht
+        property int brightnessMax: 0
+        Process {
+            id: brightnessRead
+            command: ["brightnessctl", "-m"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const m = text.trim().split(",")     // gerät,klasse,aktuell,prozent%,maximum
+                    if (m.length < 5) return
+                    const cur = parseInt(m[2]), max = parseInt(m[4])
+                    if (!max) return
+                    bar.brightnessMax = max
+                    const p = Math.pow(cur / max, 1 / 4), pMin = Math.pow(150 / max, 1 / 4)
+                    bar.brightness = Math.max(0, Math.min(1, (p - pMin) / (1 - pMin)))
+                }
+            }
+        }
+        function setBrightness(v) {
+            if (!bar.brightnessMax) return
+            bar.brightness = v
+            const pMin = Math.pow(150 / bar.brightnessMax, 1 / 4)
+            const raw = Math.round(bar.brightnessMax * Math.pow(pMin + v * (1 - pMin), 4))
+            Quickshell.execDetached(["brightnessctl", "-q", "set", String(Math.max(150, raw))])
+        }
+
+        // --- Medien: bevorzugt der Player, der gerade spielt ---
+        readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
 
         // SUPER+SHIFT+Leertaste blendet die Bar aus und wieder ein (qs ipc call bar toggle).
         // Ausgeblendet geben die Fenster den Platz frei.
@@ -164,13 +418,14 @@ ShellRoot {
                                       (bar.batteryPct <= 15 ? "#ff3b30" :
                                        bar.batteryPct <= 30 ? "#ff9500" : pal.fg)
 
-        // --- Akku-Warnung: einmal bei 15 %, kritisch bei 5 %, nach dem Laden wieder scharf ---
+        // --- Akku-Warnung: einmal bei 15 %, kritisch bei 5 %. Wieder scharf erst ab 20 % –
+        // nicht beim Laden-Status, der springt bei manchen Akkus kurz hin und her (sonst Warnung pro Prozent).
         property int warnedLevel: 100
         onBatteryPctChanged: checkBattery()
-        onBatteryChargingChanged: checkBattery()
         function checkBattery() {
-            if (!bar.batteryPresent) return
-            if (bar.batteryCharging) { bar.warnedLevel = 100; return }
+            if (!bar.batteryPresent || bar.batteryPct <= 0) return
+            if (bar.batteryPct >= 20) { bar.warnedLevel = 100; return }
+            if (bar.batteryCharging) return
             if (bar.batteryPct <= 5 && bar.warnedLevel > 5) {
                 bar.warnedLevel = 5
                 Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Battery",
@@ -188,16 +443,18 @@ ShellRoot {
 
         // --- WLAN ---
         property bool wifiConnected: false
+        property bool wifiPowered: true
         property string wifiSsid: ""
         property int wifiStrength: 0   // 0-100, aus RSSI umgerechnet
 
         // HINWEIS: Interface "wlan0" ist hart kodiert (auf dem Laptop pruefen: ip link)
         Process {
             id: wifiCheck
-            command: ["iwctl", "station", "wlan0", "show"]
+            command: ["bash", "-c", "iwctl device wlan0 show; iwctl station wlan0 show"]
             running: false
             stdout: StdioCollector {
                 onStreamFinished: {
+                    bar.wifiPowered = /Powered\s+on/.test(text)
                     if (text.includes("Connected network")) {
                         bar.wifiConnected = true
                         bar.wifiSsid = text.split("Connected network")[1].split("\n")[0].trim()
@@ -253,27 +510,459 @@ ShellRoot {
             readonly property var rightCurve: corner(w - r, h + r, 270, 360)
             function svg(pts) { return pts.map(q => "L" + q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" ") }
 
+            // Schubladen: Kalender mittig unter der Uhr, Kontrollzentrum rechts unter den Status-Icons
+            readonly property real calH: calendar.drawerH
+            readonly property real ccH: control.drawerH
+            readonly property real calX: (w - calendar.width) / 2
+            readonly property real ccX: pal.ccFlush ? w - control.width : w - 40 - control.width
+            function f(v) { return v.toFixed(2) }
+            // Eine Schublade: am Übergang nach außen gewölbt (16), unten runde Ecken (18)
+            function drawerPath(xl, dw, dh) {
+                if (dh <= 0.5) return ""
+                const xr = xl + dw
+                const jr = Math.min(16, dh)
+                const pr = Math.min(18, Math.max(0, dh - jr))
+                return "L" + f(xl - jr) + "," + f(h) + " "
+                     + "A" + f(jr) + "," + f(jr) + " 0 0 1 " + f(xl) + "," + f(h + jr) + " "
+                     + "L" + f(xl) + "," + f(h + dh - pr) + " "
+                     + "A" + f(pr) + "," + f(pr) + " 0 0 0 " + f(xl + pr) + "," + f(h + dh) + " "
+                     + "L" + f(xr - pr) + "," + f(h + dh) + " "
+                     + "A" + f(pr) + "," + f(pr) + " 0 0 0 " + f(xr) + "," + f(h + dh - pr) + " "
+                     + "L" + f(xr) + "," + f(h + jr) + " "
+                     + "A" + f(jr) + "," + f(jr) + " 0 0 1 " + f(xr + jr) + "," + f(h) + " "
+            }
+            // Bündige Schublade am rechten Rand: links wie sonst, unten-rechts geht sie wie die Bar
+            // mit nach außen gewölbter Squircle-Ecke in den Bildschirmrand über
+            function flushRightPath(xl, dh) {
+                const jr = Math.min(16, dh)
+                const pr = Math.min(18, Math.max(0, dh - jr))
+                return "L" + f(xl - jr) + "," + f(h) + " "
+                     + "A" + f(jr) + "," + f(jr) + " 0 0 1 " + f(xl) + "," + f(h + jr) + " "
+                     + "L" + f(xl) + "," + f(h + dh - pr) + " "
+                     + "A" + f(pr) + "," + f(pr) + " 0 0 0 " + f(xl + pr) + "," + f(h + dh) + " "
+                     + svg(corner(w - r, h + dh + r, 270, 360))
+            }
+            // Unterkante von links nach rechts, Schubladen in Reihenfolge von links
+            function bottomEdge() {
+                const ccOut = ccH > 0.5
+                return svg(leftCurve) + " "
+                     + drawerPath(calX, calendar.width, calH)
+                     + (pal.ccFlush && ccOut ? flushRightPath(ccX, ccH)
+                                             : drawerPath(ccX, control.width, ccH) + svg(rightCurve))
+            }
+
             // Fläche: ein geschlossener Umriss
             ShapePath {
                 strokeWidth: -1
                 fillColor: pal.glass
                 PathSvg {
-                    path: "M0,0 L" + background.w + ",0 "
-                          + background.svg(background.rightCurve.slice().reverse())
-                          + " " + background.svg(background.leftCurve.slice().reverse()) + " Z"
+                    path: "M0," + (background.h + background.r) + " " + background.bottomEdge()
+                          + " L" + background.w + ",0 L0,0 Z"
                 }
             }
-            // Feine Kante entlang der Unterseite und der Bögen
+            // Feine Kante entlang der Unterseite, der Bögen und der Schublade
             ShapePath {
                 strokeWidth: 1
                 strokeColor: pal.line
                 fillColor: "transparent"
                 PathSvg {
-                    path: "M0," + (background.h + background.r) + " "
-                          + background.svg(background.leftCurve) + " " + background.svg(background.rightCurve)
+                    path: "M0," + (background.h + background.r) + " " + background.bottomEdge()
                 }
             }
         }
+
+        // --- Schublade: Inhalt fährt mit der Kante heraus ---
+        Item {
+            id: drawer
+            x: (parent.width - calendar.width) / 2
+            y: pal.height
+            width: calendar.width
+            height: calendar.drawerH
+            clip: true
+            visible: height > 0.5
+            focus: calendar.open
+            Keys.onEscapePressed: calendar.open = false
+            Keys.onLeftPressed: calendar.move(-1)
+            Keys.onRightPressed: calendar.move(1)
+
+            // Mausrad blättert durch die Monate
+            WheelHandler {
+                property real acc: 0
+                onWheel: (e) => {
+                    acc += e.angleDelta.y
+                    while (acc >= 120) { calendar.move(-1); acc -= 120 }
+                    while (acc <= -120) { calendar.move(1); acc += 120 }
+                }
+            }
+
+            Item {
+                id: calContent
+                width: parent.width
+                implicitHeight: calColumn.implicitHeight
+                height: implicitHeight
+                // klebt an der Unterkante der Schublade -> gleitet beim Ausfahren mit heraus
+                y: parent.height - height - 12
+                opacity: Math.min(1, calendar.drawerH / calendar.fullH * 1.5)
+
+                Column {
+                    id: calColumn
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width - 24
+                    spacing: 6
+
+                    // Kopf: Monat + Jahr, Pfeile zum Blättern
+                    Item {
+                        width: parent.width
+                        height: 26
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: calendar.shown.toLocaleDateString(Qt.locale("en_US"), "MMMM yyyy")
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            // Klick auf den Titel springt zurück zu heute
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: { const d = new Date(); calendar.shown = new Date(d.getFullYear(), d.getMonth(), 1) }
+                            }
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+                            Repeater {
+                                model: [{ icon: "", dir: -1 }, { icon: "", dir: 1 }]   // Lucide: chevron-left / chevron-right
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: 24; height: 24; radius: 7
+                                    color: navArea.containsMouse ? pal.hover : "transparent"
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: parent.modelData.icon
+                                        font.family: "lucide"
+                                        font.pixelSize: 16
+                                        color: pal.fg
+                                    }
+                                    MouseArea {
+                                        id: navArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: calendar.move(parent.modelData.dir)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Wochentage, Montag zuerst
+                    Row {
+                        Repeater {
+                            model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+                            delegate: Text {
+                                required property string modelData
+                                width: calColumn.width / 7
+                                horizontalAlignment: Text.AlignHCenter
+                                text: modelData
+                                color: pal.fgDim
+                                font.family: "sans-serif"
+                                font.pixelSize: 10
+                                font.weight: Font.Medium
+                            }
+                        }
+                    }
+
+                    // 6 Wochen x 7 Tage
+                    Grid {
+                        columns: 7
+                        Repeater {
+                            model: 42
+                            delegate: Item {
+                                required property int index
+                                readonly property int offset: (new Date(calendar.shown.getFullYear(), calendar.shown.getMonth(), 1).getDay() + 6) % 7
+                                readonly property date day: new Date(calendar.shown.getFullYear(), calendar.shown.getMonth(), 1 + index - offset)
+                                readonly property bool inMonth: day.getMonth() === calendar.shown.getMonth()
+                                readonly property bool isToday: day.getFullYear() === calendar.today.getFullYear()
+                                                             && day.getMonth() === calendar.today.getMonth()
+                                                             && day.getDate() === calendar.today.getDate()
+                                width: calColumn.width / 7
+                                height: 28
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 24; height: 24; radius: 12
+                                    color: parent.isToday ? pal.accent : "transparent"
+                                }
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: parent.day.getDate()
+                                    // auf hellen Akzentfarben dunkle Zahl, sonst weiße
+                                    color: parent.isToday ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white")
+                                                          : (parent.inMonth ? pal.fg : pal.fgFaint)
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 13
+                                    font.weight: parent.isToday ? Font.DemiBold : Font.Normal
+                                    font.features: { "tnum": 1 }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+
+        // --- Kontrollzentrum-Schublade ---
+        Item {
+            id: ccDrawer
+            x: pal.ccFlush ? parent.width - control.width : parent.width - 40 - control.width
+            y: pal.height
+            width: control.width
+            height: control.drawerH
+            clip: true
+            visible: height > 0.5
+            focus: control.open
+            Keys.onEscapePressed: control.open = false
+
+            Column {
+                id: ccContent
+                width: parent.width - 28
+                x: 14
+                // klebt an der Unterkante -> gleitet beim Ausfahren mit heraus
+                y: parent.height - implicitHeight - 14
+                opacity: Math.min(1, control.drawerH / control.fullH * 1.5)
+                spacing: 8
+
+                // Kopfzeile: Akku links, Sperren + Ausschalten rechts
+                Item {
+                    width: parent.width
+                    height: 32
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: bar.batteryPresent ? bar.batteryPct + "%" : "AC"
+                            color: bar.batteryColor
+                            font.family: "sans-serif"
+                            font.pixelSize: 15
+                            font.weight: Font.DemiBold
+                            font.features: { "tnum": 1 }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: bar.batteryCharging ? "Charging" : "Battery"
+                            color: pal.fgDim
+                            font.family: "sans-serif"
+                            font.pixelSize: 12
+                        }
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        Repeater {
+                            // Lucide: lock / power
+                            model: [{ icon: "", cmd: "loginctl lock-session" },
+                                    { icon: "", cmd: Quickshell.env("HOME") + "/.local/bin/toggle-power" }]
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: 30; height: 30; radius: 15
+                                color: hdrArea.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: parent.modelData.icon
+                                    font.family: "lucide"
+                                    font.pixelSize: 14
+                                    color: pal.fg
+                                }
+                                MouseArea {
+                                    id: hdrArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: { control.open = false; Quickshell.execDetached(["bash", "-c", parent.modelData.cmd]) }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Schnellschalter 2 x 2
+                Grid {
+                    columns: 2
+                    spacing: 8
+                    width: parent.width
+                    readonly property real tileW: (width - spacing) / 2
+
+                    CcTile {
+                        width: parent.tileW
+                        fg: pal.fg; accent: pal.accent
+                        icon: bar.wifiPowered ? "" : ""
+                        title: "Wi-Fi"
+                        subtitle: !bar.wifiPowered ? "Off" : (bar.wifiConnected ? bar.wifiSsid : "Not connected")
+                        active: bar.wifiPowered
+                        hasMore: true
+                        onClicked: {
+                            bar.wifiPowered = !bar.wifiPowered
+                            Quickshell.execDetached(["bash", "-c", "iwctl device wlan0 set-property Powered " + (bar.wifiPowered ? "on" : "off") + "; sleep 1"])
+                            wifiCheckLater.restart()
+                        }
+                        onMore: { control.open = false; iwctlCmd.running = true }
+                    }
+                    CcTile {
+                        width: parent.tileW
+                        fg: pal.fg; accent: pal.accent
+                        icon: bar.btEnabled ? (bar.btDevice ? "" : "") : ""
+                        title: "Bluetooth"
+                        subtitle: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
+                        active: bar.btEnabled
+                        hasMore: true
+                        onClicked: if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
+                        onMore: { control.open = false; bluetuiCmd.running = true }
+                    }
+                    CcTile {
+                        width: parent.tileW
+                        fg: pal.fg; accent: pal.accent
+                        icon: bar.dnd ? "" : ""   // Lucide: bell-off / bell
+                        title: "Do Not Disturb"
+                        subtitle: bar.dnd ? "On" : "Off"
+                        active: bar.dnd
+                        onClicked: bar.setDnd(!bar.dnd)
+                    }
+                    CcTile {
+                        width: parent.tileW
+                        fg: pal.fg; accent: pal.accent
+                        icon: ""   // Lucide: moon
+                        title: "Night Light"
+                        subtitle: bar.nightLight ? "On" : "Off"
+                        active: bar.nightLight
+                        onClicked: bar.setNightLight(!bar.nightLight)
+                    }
+                }
+
+                // Regler
+                CcSlider {
+                    width: parent.width
+                    fg: pal.fg; accent: pal.accent
+                    // Lucide: volume-x / volume-2
+                    icon: bar.muted ? "" : ""
+                    value: bar.muted ? 0 : bar.volumePct / 100
+                    onMoved: (v) => { if (bar.sink?.audio) { bar.sink.audio.muted = false; bar.sink.audio.volume = v } }
+                    onIconClicked: if (bar.sink?.audio) bar.sink.audio.muted = !bar.sink.audio.muted
+                }
+                CcSlider {
+                    width: parent.width
+                    fg: pal.fg; accent: pal.accent
+                    // Lucide: sun-dim / sun
+                    icon: bar.brightness < 0.5 ? "" : ""
+                    value: bar.brightness
+                    onMoved: (v) => bar.setBrightness(v)
+                }
+
+                // Medien – nur wenn ein Player da ist
+                Rectangle {
+                    visible: bar.player !== null
+                    width: parent.width
+                    height: visible ? 64 : 0
+                    radius: 14
+                    color: Qt.rgba(1, 1, 1, 0.07)
+
+                    Rectangle {
+                        id: art
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 44; height: 44; radius: 8
+                        color: Qt.rgba(1, 1, 1, 0.10)
+                        clip: true
+                        Text {
+                            anchors.centerIn: parent
+                            visible: artImg.status !== Image.Ready
+                            text: ""   // Lucide: music
+                            font.family: "lucide"
+                            font.pixelSize: 18
+                            color: pal.fgDim
+                        }
+                        Image {
+                            id: artImg
+                            anchors.fill: parent
+                            source: bar.player?.trackArtUrl ?? ""
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                    }
+                    Column {
+                        anchors.left: art.right
+                        anchors.leftMargin: 10
+                        anchors.right: mediaButtons.left
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            text: bar.player?.trackTitle || "Nothing playing"
+                            elide: Text.ElideRight
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                        }
+                        Text {
+                            width: parent.width
+                            text: bar.player?.trackArtist || bar.player?.identity || ""
+                            elide: Text.ElideRight
+                            color: pal.fgDim
+                            font.family: "sans-serif"
+                            font.pixelSize: 11
+                        }
+                    }
+                    Row {
+                        id: mediaButtons
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 0
+                        Repeater {
+                            // Lucide: skip-back / play / pause / skip-forward
+                            model: ["prev", "toggle", "next"]
+                            delegate: Rectangle {
+                                required property string modelData
+                                width: 30; height: 30; radius: 15
+                                color: mArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: parent.modelData === "prev" ? ""
+                                        : parent.modelData === "next" ? ""
+                                        : (bar.player?.isPlaying ? "" : "")
+                                    font.family: "lucide"
+                                    font.pixelSize: parent.modelData === "toggle" ? 17 : 15
+                                    color: pal.fg
+                                }
+                                MouseArea {
+                                    id: mArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: {
+                                        const p = bar.player
+                                        if (!p) return
+                                        if (parent.modelData === "prev") p.previous()
+                                        else if (parent.modelData === "next") p.next()
+                                        else p.togglePlaying()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // WLAN-Status kurz nach dem Umschalten neu lesen
+        Timer { id: wifiCheckLater; interval: 1500; onTriggered: wifiCheck.running = true }
 
         // Inhalt sitzt nur im Streifen
         Item {
@@ -432,7 +1121,7 @@ ShellRoot {
                           bar.wifiStrength > 25 ? "" : ""
                     dimmed: !bar.wifiConnected
                     label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
-                    onClicked: iwctlCmd.running = true
+                    onClicked: control.toggle()
                 }
 
                 // Bluetooth: verbundenes Gerät beim Drüberfahren
@@ -444,7 +1133,7 @@ ShellRoot {
                           bar.btDevice ? "" : ""
                     dimmed: !bar.btEnabled
                     label: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
-                    onClicked: bluetuiCmd.running = true
+                    onClicked: control.toggle()
                 }
 
                 // Lautstärke: Prozent beim Drüberfahren
@@ -457,7 +1146,7 @@ ShellRoot {
                           bar.volumePct < 50 ? "" : ""
                     dimmed: bar.muted
                     label: bar.muted ? "Muted" : bar.volumePct + "%"
-                    onClicked: audioCmd.running = true
+                    onClicked: control.toggle()
                 }
 
                 // Akku: selbst gezeichnet, Prozent beim Drüberfahren
@@ -536,16 +1225,10 @@ ShellRoot {
                         Behavior on opacity { NumberAnimation { duration: 160 } }
                     }
 
-                    MouseArea { id: batteryHover; anchors.fill: parent; hoverEnabled: true }
+                    MouseArea { id: batteryHover; anchors.fill: parent; hoverEnabled: true; onClicked: control.toggle() }
                 }
 
-                // Power: gehört jetzt mit in die Reihe
-                StatusItem {
-                    fg: pal.fg
-                    hoverColor: pal.hover
-                    icon: ""   // Lucide: power
-                    onClicked: Quickshell.execDetached(["bash", "-c", Quickshell.env("HOME") + "/.local/bin/toggle-power"])
-                }
+                // Power steckt im Kontrollzentrum (wie bei macOS / GNOME / caelestia)
 
                 // Datum und Uhr ganz rechts wie bei macOS (wenn pal.clockRight), Klick öffnet den Kalender
                 Item {
@@ -592,174 +1275,6 @@ ShellRoot {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         // Links: Monatskalender, rechts: calcure
                         onClicked: (mouse) => { if (mouse.button === Qt.RightButton) calcureCmd.running = true; else calendar.toggle() }
-                    }
-                }
-            }
-        }
-    }
-
-    // --- Monatskalender: Klick auf die Uhr, schwebt mittig unter der Bar ---
-    PanelWindow {
-        id: calendar
-        anchors.top: true
-        margins.top: pal.height + 8
-        exclusionMode: ExclusionMode.Ignore
-        implicitWidth: 300
-        implicitHeight: calBox.implicitHeight
-        color: "transparent"
-        visible: false
-        WlrLayershell.namespace: "quickshell-calendar"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-
-        // angezeigter Monat (immer der 1.)
-        property date shown: new Date()
-        readonly property date today: clock.date
-
-        function toggle() {
-            if (!visible) {
-                const d = new Date()
-                shown = new Date(d.getFullYear(), d.getMonth(), 1)
-            }
-            visible = !visible
-        }
-        function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1) }
-
-        // Klick außerhalb schließt den Kalender
-        HyprlandFocusGrab {
-            windows: [calendar]
-            active: calendar.visible
-            onCleared: calendar.visible = false
-        }
-
-        Rectangle {
-            id: calBox
-            width: parent.width
-            implicitHeight: calColumn.implicitHeight + 32
-            radius: 18
-            color: Qt.rgba(0, 0, 0, 0.35)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.12)
-            focus: true
-            Keys.onEscapePressed: calendar.visible = false
-            Keys.onLeftPressed: calendar.move(-1)
-            Keys.onRightPressed: calendar.move(1)
-
-            // Mausrad blättert durch die Monate
-            WheelHandler {
-                property real acc: 0
-                onWheel: (e) => {
-                    acc += e.angleDelta.y
-                    while (acc >= 120) { calendar.move(-1); acc -= 120 }
-                    while (acc <= -120) { calendar.move(1); acc += 120 }
-                }
-            }
-
-            Column {
-                id: calColumn
-                anchors.top: parent.top
-                anchors.topMargin: 16
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - 32
-                spacing: 10
-
-                // Kopf: Monat + Jahr, Pfeile zum Blättern
-                Item {
-                    width: parent.width
-                    height: 28
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: calendar.shown.toLocaleDateString(Qt.locale("en_US"), "MMMM yyyy")
-                        color: pal.fg
-                        font.family: "sans-serif"
-                        font.pixelSize: 15
-                        font.weight: Font.DemiBold
-                        // Klick auf den Titel springt zurück zu heute
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: { const d = new Date(); calendar.shown = new Date(d.getFullYear(), d.getMonth(), 1) }
-                        }
-                    }
-                    Row {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-                        Repeater {
-                            model: [{ icon: "", dir: -1 }, { icon: "", dir: 1 }]   // Lucide: chevron-left / chevron-right
-                            delegate: Rectangle {
-                                required property var modelData
-                                width: 28; height: 28; radius: 8
-                                color: navArea.containsMouse ? pal.hover : "transparent"
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: parent.modelData.icon
-                                    font.family: "lucide"
-                                    font.pixelSize: 16
-                                    color: pal.fg
-                                }
-                                MouseArea {
-                                    id: navArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: calendar.move(parent.modelData.dir)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Wochentage, Montag zuerst
-                Row {
-                    Repeater {
-                        model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-                        delegate: Text {
-                            required property string modelData
-                            width: calColumn.width / 7
-                            horizontalAlignment: Text.AlignHCenter
-                            text: modelData
-                            color: pal.fgDim
-                            font.family: "sans-serif"
-                            font.pixelSize: 11
-                            font.weight: Font.Medium
-                        }
-                    }
-                }
-
-                // 6 Wochen x 7 Tage
-                Grid {
-                    columns: 7
-                    Repeater {
-                        model: 42
-                        delegate: Item {
-                            required property int index
-                            readonly property int offset: (new Date(calendar.shown.getFullYear(), calendar.shown.getMonth(), 1).getDay() + 6) % 7
-                            readonly property date day: new Date(calendar.shown.getFullYear(), calendar.shown.getMonth(), 1 + index - offset)
-                            readonly property bool inMonth: day.getMonth() === calendar.shown.getMonth()
-                            readonly property bool isToday: day.getFullYear() === calendar.today.getFullYear()
-                                                         && day.getMonth() === calendar.today.getMonth()
-                                                         && day.getDate() === calendar.today.getDate()
-                            width: calColumn.width / 7
-                            height: 34
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 30; height: 30; radius: 15
-                                color: parent.isToday ? pal.accent : "transparent"
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                text: parent.day.getDate()
-                                // auf hellen Akzentfarben dunkle Zahl, sonst weiße
-                                color: parent.isToday ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white")
-                                                      : (parent.inMonth ? pal.fg : pal.fgFaint)
-                                font.family: "sans-serif"
-                                font.pixelSize: 13
-                                font.weight: parent.isToday ? Font.DemiBold : Font.Normal
-                                font.features: { "tnum": 1 }
-                            }
-                        }
                     }
                 }
             }
