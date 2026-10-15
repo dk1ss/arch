@@ -59,6 +59,12 @@ leere dazwischen schwach. 10 feste Slots, die nur auf-/zuklappen (kein Neuaufbau
 Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
 (Drei-Finger-Wischen reicht).
 
+**Monatskalender als Popup** – Klick auf die Uhr öffnet einen Kalender im Glas-Stil mittig unter
+der Bar (wie bei den meisten Rices statt eines extra Programms). Blättern per Pfeil, Mausrad oder
+Pfeiltasten, Klick auf den Monatsnamen springt zu heute, Esc oder Klick daneben schließt
+(`HyprlandFocusGrab`). Heute in der Theme-Akzentfarbe, Zahl je nach Helligkeit dunkel oder weiß.
+Rechtsklick auf die Uhr öffnet weiter calcure. Teil der Bar-Datei, Namespace `quickshell-calendar`.
+
 **Datum immer sichtbar** – früher nur beim Drüberfahren; allein stehende Uhr wirkte wie ein Platzhalter.
 Musikanzeige in der Mitte ausprobiert und verworfen.
 
@@ -131,8 +137,8 @@ beim ersten Fehler ab; das Merken steht deshalb vor allen Kopien.
 
 ## Leerlauf
 
-**hypridle nach dem Wiki-Beispiel** – 2,5 min auf 1 % dimmen, 5 min sperren (hyprlock), 5,5 min
-Bildschirm aus, 15 min Standby. `general`-Block wie im Wiki, aber **ohne `after_sleep_cmd`**:
+**hypridle nach dem Wiki-Beispiel** – 5 min auf 1 % dimmen, 6 min sperren (hyprlock), 6,5 min
+Bildschirm aus, 15 min Standby (Wiki: 2,5 / 5 / 5,5 – auf dem Laptop zu früh). `general`-Block wie im Wiki, aber **ohne `after_sleep_cmd`**:
 das empfohlene `dpms on` nach dem Aufwachen schaltete den (schon laufenden) Bildschirm neu, danach
 blieb er schwarz bis zur nächsten Eingabe. Die frühere Sonderlösung (`dpms off` vor dem Standby,
 `inhibit_sleep = 3`) war nur fürs langsame Qylock nötig. Dass man hyprlock vor dem Standby kurz sieht, ist bewusst so gelassen (normal

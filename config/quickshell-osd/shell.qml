@@ -33,7 +33,7 @@ ShellRoot {
         property bool ready: false
         Timer { interval: 2000; running: true; onTriggered: osd.ready = true }
 
-        // --- Lautstärke ---
+        // --- Lautstärke: reagiert auf jede Änderung (Tasten, Apps, wiremix) ---
         PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
         property var sink: Pipewire.defaultAudioSink
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
@@ -45,34 +45,35 @@ ShellRoot {
             function onMutedChanged() { osd.show("volume") }
         }
 
-        // --- Helligkeit (alle 0,05 s prüfen, ohne pro Durchlauf cat zu starten) ---
+        // --- Helligkeit: nur auf Zuruf der Helligkeitstasten ---
+        // hyprland.lua: brightnessctl … && qs ipc -p ~/.config/quickshell-osd call osd brightness
+        // Dadurch erscheint beim Dimmen durch hypridle kein Popup.
         property int brightnessPct: 100
-        property bool brightnessSeen: false
 
-	Process {
-            running: true
+        Process {
+            id: readBrightness
             command: ["bash", "-c",
                 "d=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1); " +
                 "[ -z \"$d\" ] && exit 0; " +
-                "read -r max < \"$d/max_brightness\"; prev=''; " +
-                "while :; do read -r cur < \"$d/brightness\"; " +
-                "if [ \"$cur\" != \"$prev\" ]; then [ -e $XDG_RUNTIME_DIR/osd-quiet ] || echo \"$cur $max\"; prev=$cur; fi; " +
-                "sleep 0.05; done"]
-
-	    stdout: SplitParser {
-                onRead: data => {
-                    const parts = data.trim().split(" ").map(Number)
+                "echo \"$(cat \"$d/brightness\") $(cat \"$d/max_brightness\")\""]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const parts = text.trim().split(" ").map(Number)
+                    if (parts.length < 2 || !parts[1]) return
                     // Untergrenze muss zu "-n150" in hyprland.lua passen
                     const minRaw = 150
                     const p = Math.pow(parts[0] / parts[1], 1 / 4)
                     const pMin = Math.pow(minRaw / parts[1], 1 / 4)
                     osd.brightnessPct = Math.round(100 * Math.max(0, (p - pMin) / (1 - pMin)))
-                    if (osd.brightnessSeen) osd.show("brightness")
-                    osd.brightnessSeen = true
+                    osd.show("brightness")
                 }
             }
-	
-        }        
+        }
+
+        IpcHandler {
+            target: "osd"
+            function brightness(): void { readBrightness.running = true }
+        }
 
         // --- Anzeigen / Ausblenden ---
         property string mode: "volume"
@@ -102,20 +103,20 @@ ShellRoot {
                 anchors.margins: 14
                 spacing: 12
 
-		Text {
+                Text {
                     // Lucide: sun-dim / sun-medium / sun  bzw.  volume-x / volume / volume-1 / volume-2
                     text: osd.mode === "brightness"
-                          ? (osd.brightnessPct < 34 ? "\ue299" : osd.brightnessPct < 67 ? "\ue2b1" : "\ue178")
-                          : (osd.muted ? "\ue1ac" :
-                             osd.volumePct === 0 ? "\ue1a9" :
-                             osd.volumePct < 50 ? "\ue1aa" : "\ue1ab")
+                          ? (osd.brightnessPct < 34 ? "" : osd.brightnessPct < 67 ? "" : "")
+                          : (osd.muted ? "" :
+                             osd.volumePct === 0 ? "" :
+                             osd.volumePct < 50 ? "" : "")
                     font.family: "lucide"
                     font.pixelSize: 18
                     color: "#" + adapter.textColor
                     opacity: (osd.mode === "volume" && osd.muted) ? 0.35 : 1.0
                     horizontalAlignment: Text.AlignHCenter
                     Layout.preferredWidth: 20
-                }                
+                }
 
                 Rectangle {
                     Layout.fillWidth: true
@@ -136,7 +137,7 @@ ShellRoot {
 
                 Text {
                     visible: osd.mode === "volume"
-		    text: String(osd.volumePct).padStart(3, "\u2007")
+                    text: String(osd.volumePct).padStart(3, " ")
                     font.features: { "tnum": 1 }
                     font.family: "sans-serif"
                     font.pixelSize: 14

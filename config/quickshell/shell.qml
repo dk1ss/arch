@@ -79,6 +79,7 @@ ShellRoot {
         id: pal
         readonly property color fg: "#" + adapter.textColor          // Schrift und Icons
         readonly property color fgDim: Qt.rgba(fg.r, fg.g, fg.b, 0.55) // belegte Workspaces
+        readonly property color accent: "#" + adapter.primary            // Theme-Akzent (heute im Kalender)
         readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
         // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
         readonly property color glass: Qt.rgba(0, 0, 0, 0.35)
@@ -406,7 +407,9 @@ ShellRoot {
                     id: clockCenterHover
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: calcureCmd.running = true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    // Links: Monatskalender, rechts: calcure
+                    onClicked: (mouse) => { if (mouse.button === Qt.RightButton) calcureCmd.running = true; else calendar.toggle() }
                 }
             }
 
@@ -586,7 +589,177 @@ ShellRoot {
                         id: clockRightHover
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: calcureCmd.running = true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        // Links: Monatskalender, rechts: calcure
+                        onClicked: (mouse) => { if (mouse.button === Qt.RightButton) calcureCmd.running = true; else calendar.toggle() }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Monatskalender: Klick auf die Uhr, schwebt mittig unter der Bar ---
+    PanelWindow {
+        id: calendar
+        anchors.top: true
+        margins.top: pal.height + 8
+        exclusionMode: ExclusionMode.Ignore
+        implicitWidth: 300
+        implicitHeight: calBox.implicitHeight
+        color: "transparent"
+        visible: false
+        WlrLayershell.namespace: "quickshell-calendar"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+
+        // angezeigter Monat (immer der 1.)
+        property date shown: new Date()
+        readonly property date today: clock.date
+
+        function toggle() {
+            if (!visible) {
+                const d = new Date()
+                shown = new Date(d.getFullYear(), d.getMonth(), 1)
+            }
+            visible = !visible
+        }
+        function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1) }
+
+        // Klick außerhalb schließt den Kalender
+        HyprlandFocusGrab {
+            windows: [calendar]
+            active: calendar.visible
+            onCleared: calendar.visible = false
+        }
+
+        Rectangle {
+            id: calBox
+            width: parent.width
+            implicitHeight: calColumn.implicitHeight + 32
+            radius: 18
+            color: Qt.rgba(0, 0, 0, 0.35)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.12)
+            focus: true
+            Keys.onEscapePressed: calendar.visible = false
+            Keys.onLeftPressed: calendar.move(-1)
+            Keys.onRightPressed: calendar.move(1)
+
+            // Mausrad blättert durch die Monate
+            WheelHandler {
+                property real acc: 0
+                onWheel: (e) => {
+                    acc += e.angleDelta.y
+                    while (acc >= 120) { calendar.move(-1); acc -= 120 }
+                    while (acc <= -120) { calendar.move(1); acc += 120 }
+                }
+            }
+
+            Column {
+                id: calColumn
+                anchors.top: parent.top
+                anchors.topMargin: 16
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width - 32
+                spacing: 10
+
+                // Kopf: Monat + Jahr, Pfeile zum Blättern
+                Item {
+                    width: parent.width
+                    height: 28
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: calendar.shown.toLocaleDateString(Qt.locale("en_US"), "MMMM yyyy")
+                        color: pal.fg
+                        font.family: "sans-serif"
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                        // Klick auf den Titel springt zurück zu heute
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { const d = new Date(); calendar.shown = new Date(d.getFullYear(), d.getMonth(), 1) }
+                        }
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Repeater {
+                            model: [{ icon: "", dir: -1 }, { icon: "", dir: 1 }]   // Lucide: chevron-left / chevron-right
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: 28; height: 28; radius: 8
+                                color: navArea.containsMouse ? pal.hover : "transparent"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: parent.modelData.icon
+                                    font.family: "lucide"
+                                    font.pixelSize: 16
+                                    color: pal.fg
+                                }
+                                MouseArea {
+                                    id: navArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: calendar.move(parent.modelData.dir)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Wochentage, Montag zuerst
+                Row {
+                    Repeater {
+                        model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+                        delegate: Text {
+                            required property string modelData
+                            width: calColumn.width / 7
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData
+                            color: pal.fgDim
+                            font.family: "sans-serif"
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
+                        }
+                    }
+                }
+
+                // 6 Wochen x 7 Tage
+                Grid {
+                    columns: 7
+                    Repeater {
+                        model: 42
+                        delegate: Item {
+                            required property int index
+                            readonly property int offset: (new Date(calendar.shown.getFullYear(), calendar.shown.getMonth(), 1).getDay() + 6) % 7
+                            readonly property date day: new Date(calendar.shown.getFullYear(), calendar.shown.getMonth(), 1 + index - offset)
+                            readonly property bool inMonth: day.getMonth() === calendar.shown.getMonth()
+                            readonly property bool isToday: day.getFullYear() === calendar.today.getFullYear()
+                                                         && day.getMonth() === calendar.today.getMonth()
+                                                         && day.getDate() === calendar.today.getDate()
+                            width: calColumn.width / 7
+                            height: 34
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 30; height: 30; radius: 15
+                                color: parent.isToday ? pal.accent : "transparent"
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.day.getDate()
+                                // auf hellen Akzentfarben dunkle Zahl, sonst weiße
+                                color: parent.isToday ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white")
+                                                      : (parent.inMonth ? pal.fg : pal.fgFaint)
+                                font.family: "sans-serif"
+                                font.pixelSize: 13
+                                font.weight: parent.isToday ? Font.DemiBold : Font.Normal
+                                font.features: { "tnum": 1 }
+                            }
+                        }
                     }
                 }
             }

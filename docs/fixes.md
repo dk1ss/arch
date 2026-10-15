@@ -73,3 +73,4 @@
 | Farben in `component StatusItem` undefiniert | Inline-Komponenten sehen die IDs der Datei nicht | Farben als Eigenschaften hineingeben |
 | Bar-Fläche zerfällt in Dreiecke | `PathPolyline` beginnt einen neuen Teilpfad | Umriss als ein `PathSvg`-Pfad |
 | SDDM-Platzhalter „Password“ unsichtbar | Qt-Basic-Stil blendet ihn bei zentriertem Text + Fokus aus | eigener Platzhalter-Text |
+| Helligkeits-Popup beim Dimmen (wieder) | OSD fragte `/sys/class/backlight` alle 0,05 s ab; IPC-Umstellung war nicht angekommen | `IpcHandler` + einmaliges Auslesen auf Zuruf der Tasten |

@@ -403,3 +403,4 @@ hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, bl
 hl.layer_rule({ name = "glass-keybinds", match = { namespace = "keybinds" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-wallpaper", match = { namespace = "wallpaper-picker" }, blur = true, ignore_alpha = 0.05 })
+hl.layer_rule({ name = "glass-calendar", match = { namespace = "quickshell-calendar" }, blur = true, ignore_alpha = 0.05 })
