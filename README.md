@@ -45,9 +45,9 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | Login | SDDM, eigenes Theme `glass` im Stil von hyprlock (`sddm/`) | `sddm/install.sh` |
 | Terminal | kitty + starship, Schrift Maple Mono NF | – |
 | Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
-| Kontrollzentrum | Quickshell (in der Bar): WLAN, Bluetooth, Nicht stören, Nachtlicht, Lautstärke, Helligkeit, Medien | Klick auf die Status-Icons |
+| Kontrollzentrum | Quickshell (in der Bar): WLAN, Bluetooth, Nicht stören, Nachtlicht, Lautstärke, Helligkeit | Klick auf die Status-Icons |
 | WLAN / Bluetooth Details | impala / bluetui | Pfeil in der Kachel |
-| Kalender | Monatskalender in der Bar (Quickshell), calcure als TUI | Klick auf die Uhr / Rechtsklick |
+| Dashboard | Kalender, Wetter, System, Musik (Quickshell, in der Bar) | Klick auf die Uhr (Rechtsklick: calcure) |
 | Screenshots | grim + slurp + wl-copy, Bearbeiten mit satty (`local/bin/screenshot`) | Print (Bereich) / Shift+Print (ganz) |
 | Netzwerk | iwd (WLAN) + dhcpcd (nur Ethernet) | – |
 | Bootloader | GRUB (Dual-Boot mit Windows) | – |

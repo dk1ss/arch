@@ -19,6 +19,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | upower | Akkustand für die Bar |
 | hypridle | Leerlauf: dimmen, sperren, Bildschirm aus, Standby |
 | hyprlock | Lockscreen |
+| curl | Wetter im Dashboard (Open-Meteo) |
 | hyprsunset | Nachtlicht (Kachel im Kontrollzentrum) |
 | brightnessctl | Helligkeitstasten (Hyprland-Binds, `-e4 -n150`) |
 | playerctl | Medientasten (Play/Pause, Weiter, Zurück, Stop) |

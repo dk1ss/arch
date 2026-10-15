@@ -42,7 +42,7 @@ rechts eine Schublade aus der Bar fahren (gleiche Form wie der Kalender, nur ein
 wie bei macOS/GNOME/caelestia: Kopfzeile mit Akku, Sperren, Ausschalten; Kacheln WLAN (iwd
 `Powered`), Bluetooth (Quickshell), Nicht stören (Datei `~/.local/state/dnd`, beobachtet von
 quickshell-notify), Nachtlicht (`hyprsunset -t 4500`); Regler Lautstärke (Pipewire) und Helligkeit
-(gleiche Kurve wie Tasten/OSD); Medien-Karte über MPRIS, nur wenn ein Player da ist. Pfeil in den
+(gleiche Kurve wie Tasten/OSD); Musik liegt im Dashboard. Pfeil in den
 Kacheln öffnet impala bzw. bluetui. wiremix wird nicht mehr aus der Bar geöffnet. Bündig am rechten
 Bildschirmrand (wie caelestia; `pal.ccFlush`), unten-rechts mit derselben gewölbten Ecke wie die Bar.
 Power-Icon aus der Bar entfernt – Ausschalten steckt im Kontrollzentrum (wie macOS/GNOME).
@@ -67,15 +67,14 @@ leere dazwischen schwach. 10 feste Slots, die nur auf-/zuklappen (kein Neuaufbau
 Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
 (Drei-Finger-Wischen reicht).
 
-**Monatskalender fährt aus der Bar** – Klick auf die Uhr: unter der Uhr wächst eine „Schublade“
-aus der Bar (wie bei caelestia), gleiche Glas-Fläche, am Übergang nach außen gewölbte Ecken (16),
-unten runde Ecken (18); der Inhalt gleitet mit der Kante heraus (260 ms). Teil der Bar-Datei und
--Form (ein Umriss), kein eigenes Fenster. Das Bar-Fenster hat immer die volle Höhe (durchsichtig,
-Klicks gehen durch) – beim Vergrößern während des Öffnens wackelte die ganze Bar. Reserviert bleibt
-der Streifen, Fenster rücken nicht. Blättern per Pfeil, Mausrad oder Pfeiltasten,
-Klick auf den Monatsnamen = heute, Esc oder Klick außerhalb der Bar schließt (`HyprlandFocusGrab`).
-Heute in der Theme-Akzentfarbe, Zahl je nach Helligkeit dunkel oder weiß. Rechtsklick auf die Uhr
-öffnet calcure. Vorher kurz als schwebendes Popup (eigenes Fenster) gebaut.
+**Dashboard fährt aus der Bar** (Klick auf die Uhr, wie caelestia) – 640 px breite Schublade unter
+der Uhr: links Monatskalender (blättern per Pfeil, Mausrad, Pfeiltasten; Klick auf den Monat = heute;
+heute in der Akzentfarbe), rechts Begrüßung mit Laufzeit, Wetter für Wien (Open-Meteo, ohne Konto,
+alle 15 min per curl), CPU/RAM/Speicher (alle 2 s, nur solange offen) und Musik groß mit Cover,
+Fortschritt und Steuerung (MPRIS). Teil der Bar-Form, gleiche Glas-Fläche, nach außen gewölbte
+Übergänge; Bar-Fenster immer in voller Höhe (sonst wackelt die Bar). Esc oder Klick außerhalb schließt.
+Rechtsklick auf die Uhr öffnet calcure. Aufteilung: Mitte = Infos zum Anschauen, rechts
+(Kontrollzentrum) = Schalter und Regler; Musik deshalb vom Kontrollzentrum ins Dashboard verschoben.
 
 **Datum immer sichtbar** – früher nur beim Drüberfahren; allein stehende Uhr wirkte wie ein Platzhalter.
 Musikanzeige in der Mitte ausprobiert und verworfen.
@@ -119,6 +118,12 @@ call osd brightness` auf (wie bei den meisten Setups). Vorher wurde `/sys/class/
 **Helligkeit wahrnehmungsgerecht** – `brightnessctl -e4 -n150`: gleichmäßig wirkende Schritte,
 Untergrenze 150 (darunter zeigt das Panel keinen Unterschied). Das Popup rechnet mit derselben
 Kurve und Untergrenze (`minRaw` muss zu `-n` passen).
+
+**OSD bleibt unten mittig** – wie GNOME und swayosd (am häufigsten); als Schublade aus der Bar
+überlegt, kein echter Gewinn, und so kommt es Kontrollzentrum und Benachrichtigungen nie in die Quere.
+
+**Nicht stören** – Kachel im Kontrollzentrum schreibt `~/.local/state/dnd` (1/0); quickshell-notify
+beobachtet die Datei und verwirft normale Meldungen, kritische (Akku) kommen trotzdem. Kein Verlauf.
 
 **Eigene Benachrichtigungen statt dunst** – Aufbau wie macOS (Icon, Titel + Zeit, Text),
 dazu eine ablaufende Leiste in der Theme-Farbe (rot und voll bei kritischen). Kein X,

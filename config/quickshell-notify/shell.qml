@@ -12,6 +12,8 @@ import Quickshell.Services.Notifications
 //  - Rechtsklick: schließen
 //  - Maus drauf: Timer pausiert, Aktions-Knöpfe und ganzer Text erscheinen
 //  - Kritische Meldungen bleiben, bis du sie schließt (rote Leiste)
+//  - Nicht stören (Kachel im Kontrollzentrum, Datei ~/.local/state/dnd): normale Meldungen werden
+//    nicht angezeigt, kritische (z. B. Akku fast leer) kommen trotzdem
 
 ShellRoot {
     id: root
@@ -28,13 +30,26 @@ ShellRoot {
         }
     }
 
+    // Nicht stören: "1" = an. Schreibt das Kontrollzentrum in der Bar.
+    FileView {
+        id: dndFile
+        path: Quickshell.env("HOME") + "/.local/state/dnd"
+        watchChanges: true
+        onFileChanged: reload()
+    }
+    readonly property bool dnd: dndFile.text().trim() === "1"
+
     NotificationServer {
         id: server
         keepOnReload: false
         bodySupported: true
         actionsSupported: true
         imageSupported: true
-        onNotification: n => n.tracked = true
+        // Bei "Nicht stören" nur kritische Meldungen anzeigen, die anderen gleich verwerfen
+        onNotification: n => {
+            if (root.dnd && n.urgency !== NotificationUrgency.Critical) n.expire()
+            else n.tracked = true
+        }
     }
 
     // Für die Zeitangabe ("now", "2m ago") – tickt alle 30 Sekunden
@@ -45,7 +60,7 @@ ShellRoot {
         id: popupWindow
         anchors.top: true
         anchors.right: true
-        margins.top: 52        // unter der Bar (44) + Abstand
+        margins.top: 36        // unter der Bar (28) + Abstand wie bei den Fenstern (8)
         margins.right: 8
         // Feste Größe: das Fenster springt nie in der Höhe, dadurch keine Blur-Reste.
         // Durchsichtige Bereiche werden nicht weichgezeichnet (ignore_alpha in Hyprland)

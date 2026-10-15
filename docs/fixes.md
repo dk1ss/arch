@@ -76,3 +76,4 @@
 | Helligkeits-Popup beim Dimmen (wieder) | OSD fragte `/sys/class/backlight` alle 0,05 s ab; IPC-Umstellung war nicht angekommen | `IpcHandler` + einmaliges Auslesen auf Zuruf der Tasten |
 | Ganze Bar wackelt beim Ausfahren des Kalenders | Bar-Fenster wurde beim Öffnen größer, Hyprland streckt den alten Inhalt kurz | Fenster immer in voller Höhe, nur die Form wird animiert |
 | Akku-Warnung bei jedem Prozent unter 15 % | Warnung wurde beim Status „lädt“ zurückgesetzt, der Status springt kurz hin und her | erst ab 20 % wieder scharf |
+| Benachrichtigungen hängen zu tief | `margins.top: 52` noch für die alte 44-px-Bar | 36 (28 + 8) |

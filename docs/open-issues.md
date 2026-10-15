@@ -21,8 +21,7 @@
 - Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
 
 ## Quickshell
-- **Nicht stören**: quickshell-notify muss `~/.local/state/dnd` beachten (Kachel schaltet nur die Datei).
-- **Benachrichtigungen und Lautstärke-/Helligkeitsanzeige** als Schublade aus der Bar (nächste Schritte).
+- **Benachrichtigungen** als Schublade aus der Bar (optional).
 - **README mit Screenshots** (später).
 - **Workspaces über 10** werden in der Bar nicht angezeigt.
 

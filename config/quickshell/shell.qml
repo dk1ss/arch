@@ -279,8 +279,8 @@ ShellRoot {
             property bool open: false
             property date shown: new Date()
             readonly property date today: clock.date
-            readonly property real width: 256
-            readonly property real fullH: calContent.implicitHeight + 30
+            readonly property real width: 640   // Dashboard: Kalender links, Widgets rechts
+            readonly property real fullH: calContent.implicitHeight + 26
             // ausgefahrene Höhe, animiert
             property real drawerH: open ? fullH : 0
             Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
@@ -294,6 +294,88 @@ ShellRoot {
                 open = !open
             }
             function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1) }
+        }
+
+        // --- Dashboard-Daten: Wetter (Open-Meteo, Wien), System, Laufzeit ---
+        QtObject {
+            id: dash
+            readonly property string userName: {
+                const u = Quickshell.env("USER") || ""
+                return u.charAt(0).toUpperCase() + u.slice(1)
+            }
+            property string temp: "–"
+            property string tempMax: "–"
+            property string tempMin: "–"
+            property string weatherIcon: ""   // Lucide: cloud
+            property string weatherText: "Loading…"
+            property real cpu: 0
+            property real ram: 0
+            property real disk: 0
+            property string uptime: ""
+            property real prevIdle: 0
+            property real prevTotal: 0
+
+            // WMO-Wettercode -> Lucide-Icon + Text
+            function setWeather(c, isDay) {
+                if (c === 0) { weatherIcon = isDay ? "" : ""; weatherText = "Clear" }
+                else if (c <= 2) { weatherIcon = isDay ? "" : ""; weatherText = "Partly cloudy" }
+                else if (c === 3) { weatherIcon = ""; weatherText = "Cloudy" }
+                else if (c === 45 || c === 48) { weatherIcon = ""; weatherText = "Fog" }
+                else if (c >= 51 && c <= 57) { weatherIcon = ""; weatherText = "Drizzle" }
+                else if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) { weatherIcon = ""; weatherText = "Rain" }
+                else if ((c >= 71 && c <= 77) || c === 85 || c === 86) { weatherIcon = ""; weatherText = "Snow" }
+                else if (c >= 95) { weatherIcon = ""; weatherText = "Thunderstorm" }
+                else { weatherIcon = ""; weatherText = "Cloudy" }
+            }
+        }
+
+        Process {
+            id: weatherFetch
+            command: ["curl", "-sf", "--max-time", "10",
+                "https://api.open-meteo.com/v1/forecast?latitude=48.21&longitude=16.37&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FVienna&forecast_days=1"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    try {
+                        const j = JSON.parse(text)
+                        dash.temp = Math.round(j.current.temperature_2m) + "°"
+                        dash.tempMax = Math.round(j.daily.temperature_2m_max[0]) + "°"
+                        dash.tempMin = Math.round(j.daily.temperature_2m_min[0]) + "°"
+                        dash.setWeather(j.current.weather_code, j.current.is_day === 1)
+                    } catch (e) { dash.weatherText = "No connection" }
+                }
+            }
+        }
+        // alle 15 Minuten
+        Timer { interval: 900000; running: true; repeat: true; triggeredOnStart: true; onTriggered: weatherFetch.running = true }
+
+        Process {
+            id: sysRead
+            command: ["bash", "-c", "head -1 /proc/stat; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; df -P / | tail -1; cat /proc/uptime"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const L = text.trim().split("\n")
+                    if (L.length < 5) return
+                    const c = L[0].trim().split(/\s+/).slice(1).map(Number)
+                    const idle = c[3] + (c[4] || 0), total = c.reduce((a, b) => a + b, 0)
+                    if (dash.prevTotal > 0 && total > dash.prevTotal)
+                        dash.cpu = 1 - (idle - dash.prevIdle) / (total - dash.prevTotal)
+                    dash.prevIdle = idle; dash.prevTotal = total
+                    const memT = parseInt(L[1].split(/\s+/)[1]), memA = parseInt(L[2].split(/\s+/)[1])
+                    dash.ram = memT > 0 ? 1 - memA / memT : 0
+                    dash.disk = parseInt(L[3].trim().split(/\s+/)[4]) / 100
+                    const up = Math.floor(parseFloat(L[4]) / 60)
+                    dash.uptime = "up " + (up >= 60 ? Math.floor(up / 60) + "h " : "") + (up % 60) + "m"
+                }
+            }
+        }
+        // nur solange das Dashboard offen ist
+        Timer { interval: 2000; running: calendar.open; repeat: true; triggeredOnStart: true; onTriggered: sysRead.running = true }
+
+        // Fortschritt der Musik aktualisieren (MPRIS meldet die Position nicht von selbst)
+        Timer {
+            interval: 1000; repeat: true
+            running: calendar.open && (bar.player?.isPlaying ?? false)
+            onTriggered: bar.player.positionChanged()
         }
 
         // --- Kontrollzentrum, fährt rechts unter den Status-Icons heraus ---
@@ -585,20 +667,10 @@ ShellRoot {
             Keys.onLeftPressed: calendar.move(-1)
             Keys.onRightPressed: calendar.move(1)
 
-            // Mausrad blättert durch die Monate
-            WheelHandler {
-                property real acc: 0
-                onWheel: (e) => {
-                    acc += e.angleDelta.y
-                    while (acc >= 120) { calendar.move(-1); acc -= 120 }
-                    while (acc <= -120) { calendar.move(1); acc += 120 }
-                }
-            }
-
             Item {
                 id: calContent
                 width: parent.width
-                implicitHeight: calColumn.implicitHeight
+                implicitHeight: Math.max(calColumn.implicitHeight, dashRight.implicitHeight)
                 height: implicitHeight
                 // klebt an der Unterkante der Schublade -> gleitet beim Ausfahren mit heraus
                 y: parent.height - height - 12
@@ -606,9 +678,19 @@ ShellRoot {
 
                 Column {
                     id: calColumn
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width - 24
+                    x: 12
+                    width: 232
                     spacing: 6
+
+                    // Mausrad blättert durch die Monate (nur über dem Kalender)
+                    WheelHandler {
+                        property real acc: 0
+                        onWheel: (e) => {
+                            acc += e.angleDelta.y
+                            while (acc >= 120) { calendar.move(-1); acc -= 120 }
+                            while (acc <= -120) { calendar.move(1); acc += 120 }
+                        }
+                    }
 
                     // Kopf: Monat + Jahr, Pfeile zum Blättern
                     Item {
@@ -706,6 +788,265 @@ ShellRoot {
                                     font.pixelSize: 13
                                     font.weight: parent.isToday ? Font.DemiBold : Font.Normal
                                     font.features: { "tnum": 1 }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // --- Dashboard rechts: Begrüßung, Wetter, System, Musik ---
+                Column {
+                    id: dashRight
+                    x: calColumn.x + calColumn.width + 16
+                    width: parent.width - x - 14
+                    spacing: 8
+
+                    // Begrüßung + Laufzeit
+                    Item {
+                        width: parent.width
+                        height: 26
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: {
+                                const h = clock.date.getHours()
+                                return (h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening")
+                                       + ", " + dash.userName
+                            }
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: dash.uptime
+                            color: pal.fgDim
+                            font.family: "sans-serif"
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        readonly property real cardW: (width - spacing) / 2
+
+                        // Wetter
+                        Rectangle {
+                            width: parent.cardW
+                            height: 92
+                            radius: 14
+                            color: Qt.rgba(1, 1, 1, 0.07)
+                            Text {
+                                x: 14; y: 12
+                                text: dash.weatherIcon
+                                font.family: "lucide"
+                                font.pixelSize: 26
+                                color: pal.fg
+                            }
+                            Text {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 14
+                                y: 10
+                                text: dash.temp
+                                color: pal.fg
+                                font.family: "sans-serif"
+                                font.pixelSize: 26
+                                font.weight: Font.DemiBold
+                                font.features: { "tnum": 1 }
+                            }
+                            Column {
+                                x: 14
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 10
+                                spacing: 1
+                                Text {
+                                    text: dash.weatherText
+                                    color: pal.fg
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 12
+                                    font.weight: Font.Medium
+                                }
+                                Text {
+                                    text: "Vienna  ·  H " + dash.tempMax + "  L " + dash.tempMin
+                                    color: pal.fgDim
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 11
+                                    font.features: { "tnum": 1 }
+                                }
+                            }
+                        }
+
+                        // System: CPU, RAM, Speicher als schmale Balken
+                        Rectangle {
+                            width: parent.cardW
+                            height: 92
+                            radius: 14
+                            color: Qt.rgba(1, 1, 1, 0.07)
+                            Column {
+                                anchors.fill: parent
+                                anchors.margins: 13
+                                spacing: 9
+                                Repeater {
+                                    // Lucide: cpu / memory-stick / hard-drive
+                                    model: [{ icon: "", key: "cpu" },
+                                            { icon: "", key: "ram" },
+                                            { icon: "", key: "disk" }]
+                                    delegate: Item {
+                                        id: sysRow
+                                        required property var modelData
+                                        readonly property real v: dash[modelData.key]
+                                        width: parent.width
+                                        height: 16
+                                        Text {
+                                            id: sysIcon
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: sysRow.modelData.icon
+                                            font.family: "lucide"
+                                            font.pixelSize: 13
+                                            color: pal.fgDim
+                                        }
+                                        Rectangle {
+                                            anchors.left: sysIcon.right
+                                            anchors.leftMargin: 8
+                                            anchors.right: sysPct.left
+                                            anchors.rightMargin: 8
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            height: 5; radius: 2.5
+                                            color: Qt.rgba(1, 1, 1, 0.15)
+                                            Rectangle {
+                                                height: parent.height; radius: 2.5
+                                                width: Math.max(5, parent.width * Math.min(1, sysRow.v))
+                                                color: sysRow.v > 0.85 ? "#ff9500" : pal.accent
+                                                Behavior on width { NumberAnimation { duration: 300 } }
+                                            }
+                                        }
+                                        Text {
+                                            id: sysPct
+                                            anchors.right: parent.right
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 32
+                                            horizontalAlignment: Text.AlignRight
+                                            text: Math.round(sysRow.v * 100) + "%"
+                                            color: pal.fg
+                                            font.family: "sans-serif"
+                                            font.pixelSize: 11
+                                            font.features: { "tnum": 1 }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Musik
+                    Rectangle {
+                        width: parent.width
+                        height: 104
+                        radius: 14
+                        color: Qt.rgba(1, 1, 1, 0.07)
+
+                        Rectangle {
+                            id: dashArt
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 80; height: 80; radius: 10
+                            color: Qt.rgba(1, 1, 1, 0.10)
+                            clip: true
+                            Text {
+                                anchors.centerIn: parent
+                                visible: dashArtImg.status !== Image.Ready
+                                text: ""   // Lucide: music
+                                font.family: "lucide"
+                                font.pixelSize: 26
+                                color: pal.fgDim
+                            }
+                            Image {
+                                id: dashArtImg
+                                anchors.fill: parent
+                                source: bar.player?.trackArtUrl ?? ""
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+                        }
+                        Column {
+                            anchors.left: dashArt.right
+                            anchors.leftMargin: 12
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Text {
+                                width: parent.width
+                                text: bar.player?.trackTitle || "Nothing playing"
+                                elide: Text.ElideRight
+                                color: pal.fg
+                                font.family: "sans-serif"
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                            }
+                            Text {
+                                width: parent.width
+                                text: bar.player ? (bar.player.trackArtist || bar.player.identity || "") : "Play something in Spotify or the browser"
+                                elide: Text.ElideRight
+                                color: pal.fgDim
+                                font.family: "sans-serif"
+                                font.pixelSize: 11
+                            }
+                            // Fortschritt
+                            Item {
+                                width: parent.width
+                                height: 14
+                                visible: (bar.player?.length ?? 0) > 0
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width; height: 4; radius: 2
+                                    color: Qt.rgba(1, 1, 1, 0.15)
+                                    Rectangle {
+                                        height: parent.height; radius: 2
+                                        width: parent.width * Math.min(1, (bar.player?.position ?? 0) / Math.max(1, bar.player?.length ?? 1))
+                                        color: pal.fg
+                                    }
+                                }
+                            }
+                            // Steuerung
+                            Row {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                spacing: 6
+                                visible: bar.player !== null
+                                Repeater {
+                                    model: ["prev", "toggle", "next"]
+                                    delegate: Rectangle {
+                                        id: dmBtn
+                                        required property string modelData
+                                        width: 30; height: 30; radius: 15
+                                        color: dmArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                                        Text {
+                                            anchors.centerIn: parent
+                                            // Lucide: skip-back / play / pause / skip-forward
+                                            text: dmBtn.modelData === "prev" ? ""
+                                                : dmBtn.modelData === "next" ? ""
+                                                : (bar.player?.isPlaying ? "" : "")
+                                            font.family: "lucide"
+                                            font.pixelSize: dmBtn.modelData === "toggle" ? 18 : 15
+                                            color: pal.fg
+                                        }
+                                        MouseArea {
+                                            id: dmArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            onClicked: {
+                                                const p = bar.player
+                                                if (!p) return
+                                                if (dmBtn.modelData === "prev") p.previous()
+                                                else if (dmBtn.modelData === "next") p.next()
+                                                else p.togglePlaying()
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -864,100 +1205,7 @@ ShellRoot {
                     onMoved: (v) => bar.setBrightness(v)
                 }
 
-                // Medien – nur wenn ein Player da ist
-                Rectangle {
-                    visible: bar.player !== null
-                    width: parent.width
-                    height: visible ? 64 : 0
-                    radius: 14
-                    color: Qt.rgba(1, 1, 1, 0.07)
-
-                    Rectangle {
-                        id: art
-                        x: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 44; height: 44; radius: 8
-                        color: Qt.rgba(1, 1, 1, 0.10)
-                        clip: true
-                        Text {
-                            anchors.centerIn: parent
-                            visible: artImg.status !== Image.Ready
-                            text: ""   // Lucide: music
-                            font.family: "lucide"
-                            font.pixelSize: 18
-                            color: pal.fgDim
-                        }
-                        Image {
-                            id: artImg
-                            anchors.fill: parent
-                            source: bar.player?.trackArtUrl ?? ""
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                        }
-                    }
-                    Column {
-                        anchors.left: art.right
-                        anchors.leftMargin: 10
-                        anchors.right: mediaButtons.left
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-                        Text {
-                            width: parent.width
-                            text: bar.player?.trackTitle || "Nothing playing"
-                            elide: Text.ElideRight
-                            color: pal.fg
-                            font.family: "sans-serif"
-                            font.pixelSize: 13
-                            font.weight: Font.Medium
-                        }
-                        Text {
-                            width: parent.width
-                            text: bar.player?.trackArtist || bar.player?.identity || ""
-                            elide: Text.ElideRight
-                            color: pal.fgDim
-                            font.family: "sans-serif"
-                            font.pixelSize: 11
-                        }
-                    }
-                    Row {
-                        id: mediaButtons
-                        anchors.right: parent.right
-                        anchors.rightMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 0
-                        Repeater {
-                            // Lucide: skip-back / play / pause / skip-forward
-                            model: ["prev", "toggle", "next"]
-                            delegate: Rectangle {
-                                required property string modelData
-                                width: 30; height: 30; radius: 15
-                                color: mArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: parent.modelData === "prev" ? ""
-                                        : parent.modelData === "next" ? ""
-                                        : (bar.player?.isPlaying ? "" : "")
-                                    font.family: "lucide"
-                                    font.pixelSize: parent.modelData === "toggle" ? 17 : 15
-                                    color: pal.fg
-                                }
-                                MouseArea {
-                                    id: mArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: {
-                                        const p = bar.player
-                                        if (!p) return
-                                        if (parent.modelData === "prev") p.previous()
-                                        else if (parent.modelData === "next") p.next()
-                                        else p.togglePlaying()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                // Musik steckt im Dashboard (Klick auf die Uhr)
             }
         }
 
