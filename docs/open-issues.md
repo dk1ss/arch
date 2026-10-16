@@ -21,7 +21,6 @@
 - Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
 
 ## Quickshell
-- **Benachrichtigungen** als Schublade aus der Bar (optional).
 - **README mit Screenshots** (später).
 - **Workspaces über 10** werden in der Bar nicht angezeigt.
 

@@ -23,7 +23,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | hyprsunset | Nachtlicht (Kachel im Kontrollzentrum) |
 | brightnessctl | Helligkeitstasten (Hyprland-Binds, `-e4 -n150`) |
 | playerctl | Medientasten (Play/Pause, Weiter, Zurück, Stop) |
-| libnotify | `notify-send` (Theme-Wechsel, Tests) |
+| libnotify | `notify-send` (Tests, Akku-Warnung) |
 | sof-firmware, alsa-ucm-conf | Intel-Audio (sonst nur „Dummy Output“) |
 | less | Pager für `git diff` |
 | inter-font | Systemschrift (sans-serif) für alle Quickshell-Oberflächen |

@@ -135,6 +135,14 @@ Kurve und Untergrenze (`minRaw` muss zu `-n` passen).
 **OSD bleibt unten mittig** – wie GNOME und swayosd (am häufigsten); als Schublade aus der Bar
 überlegt, kein echter Gewinn, und so kommt es Kontrollzentrum und Benachrichtigungen nie in die Quere.
 
+**Verlauf der Benachrichtigungen im Kontrollzentrum** – wie bei swaync und end-4 (rechts, wo sie
+auch erscheinen). quickshell-notify schreibt jede Meldung nach `~/.local/state/notifications.json`
+(neueste zuerst, höchstens 50) – auch die von „Nicht stören“ unterdrückten. Die Bar zeigt sie unter
+den Reglern (4 sichtbar, Rest per Mausrad), × entfernt einen Eintrag, „Clear all“ alle. Punkt in der
+Akzentfarbe vor den Status-Icons = ungelesen, verschwindet beim Öffnen. Kein „Klick öffnet App“: nach
+dem Verschwinden gibt es keine Verbindung zur App mehr (wie bei swaync). Bar-Fenster fest 680 px hoch
+(Platz für das größte Kontrollzentrum), damit es beim Öffnen nicht wackelt.
+
 **Benachrichtigungen weichen dem Kontrollzentrum aus** – solange es offen ist, gleiten die Karten
 356 px nach links daneben (Bar schreibt `$XDG_RUNTIME_DIR/cc-open`, quickshell-notify beobachtet es).
 Das Fenster ist dafür fest breiter (ändert sich nie, sonst ruckelt es), Klicks nur auf den Karten.
@@ -163,6 +171,11 @@ ausprobiert, gefiel in der Vorschau nicht. Bleibt beim schwarzen Bibata-Modern-C
 **Kein matugen mehr** – Farben aus dem Wallpaper ausprobiert und entfernt: oft kaum
 unterscheidbare Farben, kein btop-/GTK-Theme dazu. Die meisten Ricer nutzen feste Schemata mit
 fertigen Themes für jedes Programm.
+
+**yazi ohne Theme-Flavors** – Flavors pro Theme (catppuccin, tokyo-night, gruvbox, nord, kanagawa,
+everforest) ausprobiert, die Standardfarben gefielen besser.
+
+**TUIs vor GTK-Programmen** – wo es geht, TUI im kitty (impala, bluetui, wiremix, calcure, yazi, btop).
 
 **Theme-Picker ohne Suche** – bei 5–6 Themes unnötig. Gleicher Stil wie der Launcher,
 schöne Namen („Tokyo Night“), startet auf dem aktiven Theme.
@@ -314,3 +327,20 @@ entfernt. WireGuard-Configs enthalten den privaten Schlüssel und kommen nie ins
 **Quellen** – Bilder aus dharmx/walls (dunkel, ruhig: Wasser, Nebel, Stadt bei Nacht),
 Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 
+
+## Verlauf im Kontrollzentrum: Klick entfernt, kein ×
+- Ein Klick (links oder rechts) auf einen Eintrag entfernt ihn – wie bei den Benachrichtigungs-Popups. Kein eigener ×-Knopf.
+- Leerer Verlauf: kein eigenes Feld, nur „None“ rechts in der Kopfzeile.
+- Offen bleibt der Inhalt oben fest; wird der Verlauf kürzer, gleitet nur die Unterkante nach oben (Listenhöhe animiert). Beim Ausfahren gleitet der Inhalt weiter mit heraus.
+
+## Keine Benachrichtigung beim Theme-Wechsel
+- Den Wechsel sieht man sofort; die meisten Ricer (auch Omarchy) wechseln still. `notify-send "Theme changed"` aus theme-switch entfernt.
+
+## Kein TUI-Workspace, kein Systemmonitor-Kürzel
+- Showcase-Layouts (btop/cava/fastfetch gekachelt) ordnen die meisten nur für Screenshots von Hand an – kein eigenes Layout.
+- btop ohne Kürzel, wird über den Launcher geöffnet (SUPER+SHIFT+T wieder entfernt).
+- SUPER+S / SUPER+SHIFT+S bleiben der Scratchpad „magic“ aus der Standardconfig: SUPER+SHIFT+S schiebt das Fenster in den versteckten Workspace, SUPER+S blendet ihn ein/aus, SUPER+SHIFT+Zahl holt es wieder heraus.
+
+## fastfetch
+- Häufigster unixporn-Stil: Arch-Logo links, rechts Kästen „System“ und „Hardware“ mit Nerd-Icons, Farbpunkte.
+- Alles in ANSI-Blau → wechselt mit dem Theme (kitty-Farben). CPU-Name per /proc/cpuinfo gekürzt, damit nichts umbricht.

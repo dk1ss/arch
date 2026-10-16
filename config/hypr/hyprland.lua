@@ -405,5 +405,3 @@ hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify"
 hl.layer_rule({ name = "glass-wallpaper", match = { namespace = "wallpaper-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-calendar", match = { namespace = "quickshell-calendar" }, blur = true, ignore_alpha = 0.05 })
 
--- btop (Systemmonitor)
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("kitty -e btop"))
