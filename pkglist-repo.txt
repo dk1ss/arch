@@ -58,12 +58,14 @@ nvidia-utils
 obsidian
 openssh
 os-prober
+pacman-contrib
 pamixer
 pipewire-alsa
 pipewire-jack
 pipewire-pulse
 playerctl
 poppler
+power-profiles-daemon
 qt6-5compat
 qt6-imageformats
 qt6-multimedia-ffmpeg

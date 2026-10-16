@@ -10,6 +10,8 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | hyprland, quickshell | Compositor, Bar/Picker/OSD/Benachrichtigungen (Quickshell nach Qt-Updates ggf. neu installieren) |
 | kitty, starship | Terminal, Prompt |
 | btop, cava, fastfetch, cmatrix, figlet | CLI-Tools / Banner |
+| power-profiles-daemon | Energieprofile (Kontrollzentrum) |
+| pacman-contrib | `checkupdates` für die Update-Anzeige |
 | awww | Wallpaper-Daemon (Nachfolger von swww, `awww-daemon`/`awww img`) |
 | grim, slurp, wl-clipboard, jq | Screenshots |
 | satty | Screenshot bearbeiten (Klick auf die Benachrichtigung) |

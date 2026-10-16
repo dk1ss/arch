@@ -356,3 +356,24 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - gruvbox mit Standard-Kontrast: Bei „hard“ ist der Hintergrund exakt die kitty-Glasfarbe (#1d2021) –
   kitty behandelt diese Farbe wie den Standard-Hintergrund und macht sie durchsichtig.
 - Keine abgerundeten Ecken für die Neovim-Fläche: Terminals zeichnen nur eckige Zellen (Padding-Trick per kitty-Fernsteuerung verworfen).
+
+## Kontrollzentrum: Energieprofil + Updates
+- Energieprofil als Dreier-Schalter (Saver / Balanced / Performance) über power-profiles-daemon
+  (Quickshell `PowerProfiles`). Kein tlp – beide vertragen sich nicht.
+- Updates nicht in der Bar (dort ist schon der Nachrichten-Punkt), sondern als Pille in der Kopfzeile des
+  Kontrollzentrums, nur wenn welche da sind. Zählt `checkupdates` (pacman-contrib) + `yay -Qua`, 90 s nach
+  dem Start und dann stündlich; Klick öffnet yay im kitty, danach wird neu gezählt.
+
+## Animationen
+- Eigener Block am Ende von hyprland.lua: Fenster ploppen mit leichtem Überschwingen auf, Workspaces
+  gleiten seitlich (passt zur 3-Finger-Geste), Scratchpad gleitet von oben. Zurück: Block löschen.
+
+## Screenshots
+- Ablauf wie bei den meisten: Auswahl → Datei + Zwischenablage → Benachrichtigung (6 s) mit „Edit“ → satty.
+  Bleibt so; die Meldung landet danach im Verlauf.
+
+## Launcher-Befehle (SUPER+R)
+- Wie Walker/Vicinae/Caelestia: Kürzel bleiben, der Launcher kann zusätzlich Befehle.
+  `/` listet Befehle (theme, wallpaper, keybinds, clipboard, lock, suspend, logout, reboot, shutdown),
+  `/theme ` zeigt die Themes (aktuelles mit Haken), `=` rechnet (Enter kopiert per wl-copy), Tab vervollständigt.
+- Rechner nimmt nur Ziffern und Rechenzeichen an (kein beliebiger Code); `,` = Komma, `^` = Potenz.

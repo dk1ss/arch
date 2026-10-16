@@ -405,3 +405,17 @@ hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify"
 hl.layer_rule({ name = "glass-wallpaper", match = { namespace = "wallpaper-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-calendar", match = { namespace = "quickshell-calendar" }, blur = true, ignore_alpha = 0.05 })
 
+
+-- ---- Eigene Animationen (überschreiben die Standardwerte oben) ----
+-- Fenster ploppen weich auf, Workspaces gleiten seitlich (passt zur 3-Finger-Geste),
+-- der Scratchpad gleitet von oben herein.
+hl.curve("emphasized", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
+hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
+hl.curve("overshot", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.5, bezier = "overshot", style = "popin 80%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.5, bezier = "emphasizedAccel", style = "popin 90%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "emphasized" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4.5, bezier = "emphasized", style = "slide" })
+hl.animation({ leaf = "workspacesIn", enabled = true, speed = 4.5, bezier = "emphasized", style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 4.5, bezier = "emphasized", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "emphasized", style = "slidevert" })

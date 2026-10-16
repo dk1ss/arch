@@ -269,7 +269,7 @@ ShellRoot {
         // vergrößern, zieht Hyprland es kurz auf die neue Größe und die ganze Bar wackelt.
         // Der leere Teil ist durchsichtig, Klicks gehen durch (mask), Blur nur unter der Form (ignore_alpha).
         // Reserviert wird nur der Streifen.
-        implicitHeight: pal.height + 680   // fest: größtes Kontrollzentrum (4 Einträge im Verlauf) passt hinein
+        implicitHeight: pal.height + 724   // fest: größtes Kontrollzentrum (4 Einträge im Verlauf) passt hinein
         exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
@@ -600,6 +600,23 @@ ShellRoot {
         Process { id: bluetuiCmd; command: ["kitty", "-e", "bluetui"]; running: false }
         Process { id: audioCmd; command: ["kitty", "-e", "wiremix"]; running: false }
         Process { id: calcureCmd; command: ["kitty", "-e", "calcure"]; running: false }
+
+        // --- Updates (offizielle Pakete per checkupdates, AUR per yay) ---
+        property int updates: 0
+        Process {
+            id: updCheck
+            command: ["bash", "-c", "{ checkupdates 2>/dev/null; yay -Qua 2>/dev/null; } | grep -c ."]
+            stdout: StdioCollector { onStreamFinished: bar.updates = parseInt(text) || 0 }
+        }
+        // erste Prüfung kurz nach dem Start (Netz), dann stündlich
+        Timer { interval: 90000; running: true; onTriggered: updCheck.running = true }
+        Timer { interval: 3600000; running: true; repeat: true; onTriggered: updCheck.running = true }
+        // Terminal mit yay; danach neu zählen
+        Process {
+            id: updRun
+            command: ["kitty", "--title", "Updates", "-e", "bash", "-c", "yay; echo; read -n1 -rsp 'Fertig – Taste drücken zum Schließen'"]
+            onExited: updCheck.running = true
+        }
 
         SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -1150,6 +1167,41 @@ ShellRoot {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
+                        // Updates verfügbar: kleine Pille, Klick öffnet yay im Terminal
+                        Rectangle {
+                            visible: bar.updates > 0
+                            height: 30
+                            width: updRow.implicitWidth + 22
+                            radius: 15
+                            color: updArea.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+                            Row {
+                                id: updRow
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "\ue0b2"   // Lucide: download
+                                    font.family: "lucide"
+                                    font.pixelSize: 13
+                                    color: pal.accent
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: bar.updates
+                                    color: pal.fg
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    font.features: { "tnum": 1 }
+                                }
+                            }
+                            MouseArea {
+                                id: updArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: { control.open = false; updRun.running = true }
+                            }
+                        }
                         Repeater {
                             // Lucide: lock / power
                             model: [{ icon: "", cmd: "loginctl lock-session" },
@@ -1226,6 +1278,55 @@ ShellRoot {
                         subtitle: bar.nightLight ? "On" : "Off"
                         active: bar.nightLight
                         onClicked: bar.setNightLight(!bar.nightLight)
+                    }
+                }
+
+                // Energieprofil (power-profiles-daemon)
+                Row {
+                    id: profileRow
+                    width: parent.width
+                    spacing: 6
+                    Repeater {
+                        // Lucide: leaf / scale / zap
+                        model: [{ p: PowerProfile.PowerSaver, icon: "\ue2de", name: "Saver" },
+                                { p: PowerProfile.Balanced, icon: "\ue212", name: "Balanced" },
+                                { p: PowerProfile.Performance, icon: "\ue1b4", name: "Performance" }]
+                        delegate: Rectangle {
+                            id: seg
+                            required property var modelData
+                            readonly property bool sel: PowerProfiles.profile === modelData.p
+                            readonly property color ink: sel && pal.accent.hslLightness > 0.65 ? "#1c1c1e" : (sel ? "white" : pal.fg)
+                            width: (profileRow.width - 2 * profileRow.spacing) / 3
+                            height: 34
+                            radius: 17
+                            color: sel ? pal.accent : (segArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07))
+                            Behavior on color { ColorAnimation { duration: 150 } }
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: seg.modelData.icon
+                                    font.family: "lucide"
+                                    font.pixelSize: 13
+                                    color: seg.ink
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: seg.modelData.name
+                                    color: seg.ink
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 11
+                                    font.weight: seg.sel ? Font.DemiBold : Font.Medium
+                                }
+                            }
+                            MouseArea {
+                                id: segArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: PowerProfiles.profile = seg.modelData.p
+                            }
+                        }
                     }
                 }
 
