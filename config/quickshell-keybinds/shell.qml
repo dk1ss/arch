@@ -40,7 +40,8 @@ ShellRoot {
                     { keys: ["Super", "Q"], label: "Terminal" },
                     { keys: ["Super", "B"], label: "Browser" },
                     { keys: ["Super", "E"], label: "Files" },
-                    { keys: ["Super", "R"], label: "App launcher" }
+                    { keys: ["Super", "R"], label: "App launcher" },
+                    { keys: ["Super", "Shift", "T"], label: "System monitor" }
                 ]},
                 { title: "Windows", items: [
                     { keys: ["Super", "C"], label: "Close" },
