@@ -273,6 +273,11 @@ ShellRoot {
         exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
+        // Von Hand aus-/eingeblendet (SUPER+SHIFT+Leertaste). Zusätzlich weg, solange auf dem aktiven
+        // Workspace ein Fenster im Vollbild ist: Eine neu eingeblendete Bar läge sonst über dem Vollbild.
+        property bool userHidden: false
+        readonly property bool fullscreenHere: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+        visible: !userHidden && !fullscreenHere
         // Klicks nur auf dem Streifen abfangen, darunter bleiben die Fenster bedienbar
         mask: Region { item: strip; Region { item: drawer } Region { item: ccDrawer } }
         WlrLayershell.keyboardFocus: (calendar.open || control.open) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -493,7 +498,7 @@ ShellRoot {
         // Ausgeblendet geben die Fenster den Platz frei.
         IpcHandler {
             target: "bar"
-            function toggle(): void { bar.visible = !bar.visible }
+            function toggle(): void { bar.userHidden = !bar.userHidden }
         }
 
         // Live-Wallpaper anhalten, solange auf dem aktiven Workspace Fenster offen sind (spart Akku).

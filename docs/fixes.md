@@ -79,3 +79,7 @@
 | Benachrichtigungen hängen zu tief | `margins.top: 52` noch für die alte 44-px-Bar | 36 (28 + 8) |
 | Kontrollzentrum über weißen Fenstern unlesbar | 35 % Schwarz über Weiß = Hellgrau | offene Schubladen 65 % |
 | Helligkeitsregler folgt den Tasten nicht | Wert nur beim Öffnen gelesen | alle 0,5 s nachlesen, solange offen |
+
+## Bar erscheint über Vollbild nach SUPER+SHIFT+Leertaste
+- Ursache: Der Toggle hat das Bar-Fenster aus- und wieder eingeblendet. Ein neu eingeblendetes Panel legt Hyprland über ein Vollbildfenster.
+- Fix: Die Bar blendet sich selbst aus, solange auf dem aktiven Workspace ein Fenster im Vollbild ist (`Hyprland.focusedWorkspace.hasFullscreen`). Der Toggle setzt nur noch `userHidden`.
