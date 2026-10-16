@@ -135,6 +135,10 @@ Kurve und Untergrenze (`minRaw` muss zu `-n` passen).
 **OSD bleibt unten mittig** – wie GNOME und swayosd (am häufigsten); als Schublade aus der Bar
 überlegt, kein echter Gewinn, und so kommt es Kontrollzentrum und Benachrichtigungen nie in die Quere.
 
+**Benachrichtigungen weichen dem Kontrollzentrum aus** – solange es offen ist, gleiten die Karten
+356 px nach links daneben (Bar schreibt `$XDG_RUNTIME_DIR/cc-open`, quickshell-notify beobachtet es).
+Das Fenster ist dafür fest breiter (ändert sich nie, sonst ruckelt es), Klicks nur auf den Karten.
+
 **Nicht stören** – Kachel im Kontrollzentrum schreibt `~/.local/state/dnd` (1/0); quickshell-notify
 beobachtet die Datei und verwirft normale Meldungen, kritische (Akku) kommen trotzdem. Kein Verlauf.
 

@@ -390,6 +390,9 @@ ShellRoot {
             readonly property real fullH: ccContent.implicitHeight + 28
             property real drawerH: open ? fullH : 0
             Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            // quickshell-notify liest das und lässt die Benachrichtigungen nach links ausweichen
+            onOpenChanged: Quickshell.execDetached(["bash", "-c", "echo " + (open ? 1 : 0) + " > \"$XDG_RUNTIME_DIR/cc-open\""])
+            Component.onCompleted: Quickshell.execDetached(["bash", "-c", "echo 0 > \"$XDG_RUNTIME_DIR/cc-open\""])
             function toggle() {
                 if (!open) {
                     calendar.open = false

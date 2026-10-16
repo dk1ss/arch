@@ -25,7 +25,7 @@ ShellRoot {
         onFileChanged: reload()
         JsonAdapter {
             id: adapter
-                property string glass: "000000"
+            property string glass: "000000"
             property string textColor: "e2e2e2"
             property string primary: "ffffff"
         }
@@ -39,6 +39,17 @@ ShellRoot {
         onFileChanged: reload()
     }
     readonly property bool dnd: dndFile.text().trim() === "1"
+
+    // Kontrollzentrum offen? (schreibt die Bar) -> Karten rücken nach links daneben
+    FileView {
+        id: ccFile
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/cc-open"
+        watchChanges: true
+        onFileChanged: reload()
+    }
+    readonly property bool ccOpen: ccFile.text().trim() === "1"
+    // so weit rücken die Karten: Breite Kontrollzentrum (340) + Übergang (16)
+    readonly property int ccShift: 356
 
     NotificationServer {
         id: server
@@ -66,7 +77,9 @@ ShellRoot {
         // Feste Größe: das Fenster springt nie in der Höhe, dadurch keine Blur-Reste.
         // Durchsichtige Bereiche werden nicht weichgezeichnet (ignore_alpha in Hyprland)
         // und sind dank der Maske auch durchklickbar.
-        implicitWidth: 350
+        // Breiter als eine Karte, damit die Karten bei offenem Kontrollzentrum nach links
+        // gleiten können, ohne dass sich das Fenster bewegt (sonst ruckelt es)
+        implicitWidth: 350 + root.ccShift
         implicitHeight: 720
         color: "transparent"
         exclusiveZone: 0
@@ -77,7 +90,9 @@ ShellRoot {
 
         Column {
             id: stack
-            width: parent.width
+            width: 350
+            x: root.ccOpen ? 0 : root.ccShift
+            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             spacing: 0   // Abstand steckt in jedem Eintrag, damit er beim Verschwinden mit zusammenklappt
 
             Repeater {
