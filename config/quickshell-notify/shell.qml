@@ -25,6 +25,7 @@ ShellRoot {
         onFileChanged: reload()
         JsonAdapter {
             id: adapter
+                property string glass: "000000"
             property string textColor: "e2e2e2"
             property string primary: "ffffff"
         }
@@ -162,7 +163,7 @@ ShellRoot {
                         width: parent.width
                         height: body.implicitHeight + 30
                         radius: 18
-                        color: Qt.rgba(0, 0, 0, 0.35)
+                        color: Qt.rgba(parseInt(adapter.glass.substr(0, 2), 16) / 255, parseInt(adapter.glass.substr(2, 2), 16) / 255, parseInt(adapter.glass.substr(4, 2), 16) / 255, 0.65)
                         border.width: 1
                         border.color: Qt.rgba(1, 1, 1, 0.12)
                         transform: Translate { id: slide; x: 40 }

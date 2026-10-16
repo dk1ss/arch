@@ -77,3 +77,5 @@
 | Ganze Bar wackelt beim Ausfahren des Kalenders | Bar-Fenster wurde beim Öffnen größer, Hyprland streckt den alten Inhalt kurz | Fenster immer in voller Höhe, nur die Form wird animiert |
 | Akku-Warnung bei jedem Prozent unter 15 % | Warnung wurde beim Status „lädt“ zurückgesetzt, der Status springt kurz hin und her | erst ab 20 % wieder scharf |
 | Benachrichtigungen hängen zu tief | `margins.top: 52` noch für die alte 44-px-Bar | 36 (28 + 8) |
+| Kontrollzentrum über weißen Fenstern unlesbar | 35 % Schwarz über Weiß = Hellgrau | offene Schubladen 65 % |
+| Helligkeitsregler folgt den Tasten nicht | Wert nur beim Öffnen gelesen | alle 0,5 s nachlesen, solange offen |

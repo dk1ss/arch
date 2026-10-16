@@ -67,6 +67,19 @@ leere dazwischen schwach. 10 feste Slots, die nur auf-/zuklappen (kein Neuaufbau
 Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
 (Drei-Finger-Wischen reicht).
 
+**Glasfarbe pro Theme, überall 65 %** – Bar, Schubladen, schwebende Fenster (Launcher, Picker, Power,
+Keybinds, Benachrichtigungen, OSD) und kitty nutzen dieselbe Fläche: die dunkelste Farbe des Themes
+(`colors.json` → `glass`; whitesur 000000, catppuccin 11111b, tokyo-night 16161e, gruvbox 1d2021,
+nord 242933, kanagawa 16161d, everforest 1e2326) mit 65 %. Vorher 35 % Schwarz – über weißen Fenstern
+unlesbar; Theme-Farbe `surface` (grau) gefiel nicht, die dunkelsten Töne bleiben fast schwarz.
+kitty: `background_opacity 0.65` + `include glass.conf`, die `theme-switch` schreibt (SIGUSR1 lädt
+offene Fenster neu). Ausnahmen mit 35 % Schwarz: Abdunklung im Wallpaper-Picker, hyprlock, SDDM.
+
+**Offene Schubladen dunkler** – solange Dashboard oder Kontrollzentrum offen ist, wird die ganze
+Fläche weich von 35 auf 65 % abgedunkelt (`pal.glassOpen`): über hellen Fenstern war weiße Schrift auf
+35 % kaum lesbar. Die Bar allein bleibt luftig. Helligkeitsregler liest bei offenem Kontrollzentrum
+alle 0,5 s nach, damit er Tasten und hypridle folgt.
+
 **Dashboard fährt aus der Bar** (Klick auf die Uhr, wie caelestia) – 640 px breite Schublade unter
 der Uhr: links Monatskalender (blättern per Pfeil, Mausrad, Pfeiltasten; Klick auf den Monat = heute;
 heute in der Akzentfarbe), rechts Begrüßung mit Laufzeit, Wetter für Wien (Open-Meteo, ohne Konto,

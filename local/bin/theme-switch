@@ -49,6 +49,9 @@ mkdir -p ~/.config/kitty ~/.config/cava
 cp "$SRC/colors.json"       ~/.config/quickshell/colors.json
 cp "$SRC/colors.lua"        ~/.config/hypr/colors.lua
 cp "$SRC/kitty-colors.conf" ~/.config/kitty/colors.conf
+# kitty: Glasfarbe des Themes als Hintergrund, offene Fenster laden neu
+echo "background #$(jq -r '.glass // "000000"' "$SRC/colors.json")" > ~/.config/kitty/glass.conf
+pkill -USR1 -x kitty 2>/dev/null || true
 cp "$SRC/cava-colors"       ~/.config/cava/config
 
 # GTK: echtes Theme falls eingetragen, sonst Adwaita + gtk-colors.css als Rückfall

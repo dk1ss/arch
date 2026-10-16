@@ -227,7 +227,10 @@ ShellRoot {
         readonly property color accent: "#" + adapter.primary            // Theme-Akzent (heute im Kalender)
         readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
         // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
-        readonly property color glass: Qt.rgba(0, 0, 0, 0.35)
+        // Glasfarbe kommt vom Theme (colors.json "glass": dunkelste Farbe der Palette, whitesur = Schwarz)
+        readonly property color glassBase: "#" + adapter.glass
+        readonly property color glass: Qt.rgba(glassBase.r, glassBase.g, glassBase.b, 0.65)
+        readonly property real glassOpen: 0.65                     // Deckkraft bei offener Schublade
         readonly property color line: Qt.rgba(1, 1, 1, 0.10)         // feine Kante unten
         readonly property color hover: Qt.rgba(1, 1, 1, 0.10)        // Hover-Fläche
         readonly property color active: Qt.rgba(1, 1, 1, 0.18)       // aktiver Workspace
@@ -249,6 +252,7 @@ ShellRoot {
         onFileChanged: reload()
         JsonAdapter {
             id: adapter
+            property string glass: "000000"
             property string textColor: "e2e2e2"
             property string primary: "ffffff"
             property string secondary: "c6c6c6"
@@ -594,6 +598,9 @@ ShellRoot {
 
             // Schubladen: Kalender mittig unter der Uhr, Kontrollzentrum rechts unter den Status-Icons
             readonly property real calH: calendar.drawerH
+            // 0 = alles zu, 1 = eine Schublade ganz offen
+            readonly property real openness: Math.max(calendar.drawerH / Math.max(1, calendar.fullH),
+                                                      control.drawerH / Math.max(1, control.fullH))
             readonly property real ccH: control.drawerH
             readonly property real calX: (w - calendar.width) / 2
             readonly property real ccX: pal.ccFlush ? w - control.width : w - 40 - control.width
@@ -636,7 +643,9 @@ ShellRoot {
             // Fläche: ein geschlossener Umriss
             ShapePath {
                 strokeWidth: -1
-                fillColor: pal.glass
+                // offen dunkler (35 % -> 65 %), damit Text auch über hellen Fenstern lesbar bleibt
+                fillColor: Qt.rgba(pal.glass.r, pal.glass.g, pal.glass.b,
+                                   pal.glass.a + (pal.glassOpen - pal.glass.a) * background.openness)
                 PathSvg {
                     path: "M0," + (background.h + background.r) + " " + background.bottomEdge()
                           + " L" + background.w + ",0 L0,0 Z"
@@ -1208,6 +1217,9 @@ ShellRoot {
                 // Musik steckt im Dashboard (Klick auf die Uhr)
             }
         }
+
+        // Helligkeit nachlesen, solange das Kontrollzentrum offen ist (Tasten, hypridle)
+        Timer { interval: 500; repeat: true; running: control.open; onTriggered: brightnessRead.running = true }
 
         // WLAN-Status kurz nach dem Umschalten neu lesen
         Timer { id: wifiCheckLater; interval: 1500; onTriggered: wifiCheck.running = true }
