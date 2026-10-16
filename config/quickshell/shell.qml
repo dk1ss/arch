@@ -269,7 +269,7 @@ ShellRoot {
         // vergrößern, zieht Hyprland es kurz auf die neue Größe und die ganze Bar wackelt.
         // Der leere Teil ist durchsichtig, Klicks gehen durch (mask), Blur nur unter der Form (ignore_alpha).
         // Reserviert wird nur der Streifen.
-        implicitHeight: pal.height + Math.max(pal.radius, calendar.fullH + 2, control.fullH + pal.radius + 2)
+        implicitHeight: pal.height + 680   // fest: größtes Kontrollzentrum (4 Einträge im Verlauf) passt hinein
         exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
@@ -396,6 +396,7 @@ ShellRoot {
             function toggle() {
                 if (!open) {
                     calendar.open = false
+                    if (bar.histUnread) bar.writeHistory(bar.history, false)
                     nightCheck.running = true
                     brightnessRead.running = true
                     wifiCheck.running = true
@@ -409,6 +410,30 @@ ShellRoot {
             windows: [bar]
             active: calendar.open || control.open
             onCleared: { calendar.open = false; control.open = false }
+        }
+
+        // --- Verlauf der Benachrichtigungen (schreibt quickshell-notify) ---
+        FileView {
+            id: histFile
+            path: Quickshell.env("HOME") + "/.local/state/notifications.json"
+            watchChanges: true
+            onFileChanged: reload()
+        }
+        readonly property var histData: {
+            try { const t = histFile.text(); return t.trim() !== "" ? JSON.parse(t) : { unread: false, items: [] } }
+            catch (e) { return { unread: false, items: [] } }
+        }
+        readonly property var history: Array.isArray(histData.items) ? histData.items : []
+        readonly property bool histUnread: histData.unread === true && history.length > 0
+        function writeHistory(items, unread) {
+            histFile.setText(JSON.stringify({ unread: unread, items: items }))
+        }
+        function removeHistory(id) { writeHistory(history.filter(i => i.id !== id), false) }
+        function clearHistory() { writeHistory([], false) }
+        // "5m ago" usw.; tickt über die Uhr der Bar
+        function ago(t) {
+            const mins = Math.floor((clock.date.getTime() - t) / 60000)
+            return mins < 1 ? "now" : mins < 60 ? mins + "m" : mins < 1440 ? Math.floor(mins / 60) + "h" : Math.floor(mins / 1440) + "d"
         }
 
         // --- Nicht stören: Datei, die auch quickshell-notify beobachtet ---
@@ -1084,8 +1109,9 @@ ShellRoot {
                 id: ccContent
                 width: parent.width - 28
                 x: 14
-                // klebt an der Unterkante -> gleitet beim Ausfahren mit heraus
-                y: parent.height - implicitHeight - 14
+                // Beim Ausfahren klebt der Inhalt an der Unterkante (gleitet mit heraus), offen bleibt er
+                // oben fest – sonst springt alles, wenn der Verlauf kürzer wird
+                y: Math.min(14, parent.height - implicitHeight - 14)
                 opacity: Math.min(1, control.drawerH / control.fullH * 1.5)
                 spacing: 8
 
@@ -1217,7 +1243,147 @@ ShellRoot {
                     onMoved: (v) => bar.setBrightness(v)
                 }
 
-                // Musik steckt im Dashboard (Klick auf die Uhr)
+                // --- Verlauf der Benachrichtigungen ---
+                Item {
+                    width: parent.width
+                    height: 24
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Notifications"
+                        color: pal.fg
+                        font.family: "sans-serif"
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        visible: bar.history.length === 0
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "None"
+                        color: pal.fgDim
+                        font.family: "sans-serif"
+                        font.pixelSize: 12
+                    }
+                    Rectangle {
+                        visible: bar.history.length > 0
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: clearText.implicitWidth + 18
+                        height: 22
+                        radius: 11
+                        color: clearArea.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+                        Text {
+                            id: clearText
+                            anchors.centerIn: parent
+                            text: "Clear all"
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
+                        }
+                        MouseArea { id: clearArea; anchors.fill: parent; hoverEnabled: true; onClicked: bar.clearHistory() }
+                    }
+                }
+
+                ListView {
+                    id: histList
+                    visible: bar.history.length > 0
+                    width: parent.width
+                    // höchstens 4 sichtbar, der Rest per Mausrad
+                    height: Math.min(bar.history.length, 4) * 60 - (bar.history.length > 0 ? 6 : 0)
+                    clip: true
+                    // Höhe gleitet, wenn ein Eintrag verschwindet – kein Sprung
+                    Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                    spacing: 6
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: bar.history
+                    delegate: Rectangle {
+                        id: hItem
+                        required property var modelData
+                        width: histList.width
+                        height: 54
+                        radius: 12
+                        color: hHover.hovered ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(1, 1, 1, 0.07)
+                        HoverHandler { id: hHover }
+
+                        Rectangle {
+                            id: hIcon
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 30; height: 30; radius: 8
+                            color: Qt.rgba(1, 1, 1, 0.10)
+                            clip: true
+                            Text {
+                                anchors.centerIn: parent
+                                visible: hImg.status !== Image.Ready
+                                text: ""   // Lucide: bell
+                                font.family: "lucide"
+                                font.pixelSize: 14
+                                color: pal.fgDim
+                            }
+                            Image {
+                                id: hImg
+                                anchors.fill: parent
+                                source: hItem.modelData.icon || ""
+                                sourceSize: Qt.size(60, 60)
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+                        }
+                        Column {
+                            anchors.left: hIcon.right
+                            anchors.leftMargin: 10
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 1
+                            Item {
+                                width: parent.width
+                                height: hTitle.implicitHeight
+                                Text {
+                                    id: hTitle
+                                    width: parent.width - hTime.implicitWidth - 6
+                                    text: hItem.modelData.summary || hItem.modelData.app || ""
+                                    elide: Text.ElideRight
+                                    color: hItem.modelData.critical ? "#ff6b61" : pal.fg
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    id: hTime
+                                    anchors.right: parent.right
+                                    anchors.baseline: hTitle.baseline
+                                    text: bar.ago(hItem.modelData.time)
+                                    color: pal.fgDim
+                                    font.family: "sans-serif"
+                                    font.pixelSize: 10
+                                }
+                            }
+                            Text {
+                                width: parent.width
+                                visible: text !== ""
+                                text: hItem.modelData.body || ""
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                                color: pal.fgDim
+                                font.family: "sans-serif"
+                                font.pixelSize: 11
+                            }
+                        }
+                        // Klick (links oder rechts) entfernt den Eintrag – wie bei den Benachrichtigungen
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: bar.removeHistory(hItem.modelData.id)
+                        }
+                    }
+                }
             }
         }
 
@@ -1372,6 +1538,18 @@ ShellRoot {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
+
+                // Punkt: ungelesene Benachrichtigungen im Verlauf
+                Item {
+                    width: bar.histUnread ? 12 : 0
+                    height: pal.height
+                    visible: width > 0
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 6; height: 6; radius: 3
+                        color: pal.accent
+                    }
+                }
 
                 // WLAN: Balken je nach Signalstärke, Netzwerkname beim Drüberfahren
                 StatusItem {

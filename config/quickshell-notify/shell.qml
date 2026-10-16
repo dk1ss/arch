@@ -40,6 +40,40 @@ ShellRoot {
     }
     readonly property bool dnd: dndFile.text().trim() === "1"
 
+    // --- Verlauf: ~/.local/state/notifications.json, neueste zuerst, höchstens 50.
+    // Die Bar zeigt ihn im Kontrollzentrum an, löscht Einträge und setzt "unread" zurück.
+    FileView {
+        id: histFile
+        path: Quickshell.env("HOME") + "/.local/state/notifications.json"
+        watchChanges: true
+        onFileChanged: reload()
+    }
+    function iconFor(n) {
+        const img = n.image, app = n.appIcon
+        if (img !== "") return img.startsWith("/") ? "file://" + img : img
+        if (app === "") return ""
+        if (app.startsWith("/")) return "file://" + app
+        if (app.startsWith("file:") || app.startsWith("image:")) return app
+        return Quickshell.iconPath(app, true)
+    }
+    function addHistory(n) {
+        let h = { unread: false, items: [] }
+        try { const t = histFile.text(); if (t.trim() !== "") h = JSON.parse(t) } catch (e) {}
+        if (!Array.isArray(h.items)) h.items = []
+        h.items.unshift({
+            id: Date.now() + "-" + n.id,
+            app: n.appName,
+            summary: n.summary !== "" ? n.summary : n.appName,
+            body: n.body,
+            icon: root.iconFor(n),
+            time: Date.now(),
+            critical: n.urgency === NotificationUrgency.Critical
+        })
+        h.items = h.items.slice(0, 50)
+        h.unread = true
+        histFile.setText(JSON.stringify(h))
+    }
+
     // Kontrollzentrum offen? (schreibt die Bar) -> Karten rücken nach links daneben
     FileView {
         id: ccFile
@@ -57,8 +91,10 @@ ShellRoot {
         bodySupported: true
         actionsSupported: true
         imageSupported: true
-        // Bei "Nicht stören" nur kritische Meldungen anzeigen, die anderen gleich verwerfen
+        // Jede Meldung kommt in den Verlauf (auch bei "Nicht stören").
+        // Bei "Nicht stören" nur kritische Meldungen anzeigen, die anderen gleich verwerfen.
         onNotification: n => {
+            root.addHistory(n)
             if (root.dnd && n.urgency !== NotificationUrgency.Critical) n.expire()
             else n.tracked = true
         }

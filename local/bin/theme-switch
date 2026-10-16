@@ -80,4 +80,3 @@ hyprctl reload >/dev/null 2>&1 || true
 
 # "tokyo-night" -> "Tokyo Night" für die Benachrichtigung
 pretty=$(echo "$choice" | sed -E 's/[-_]/ /g; s/(^| )(.)/\1\u\2/g')
-notify-send "Theme changed" "$pretty" || true
