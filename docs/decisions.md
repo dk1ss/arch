@@ -344,3 +344,4 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 ## fastfetch
 - Häufigster unixporn-Stil: Arch-Logo links, rechts Kästen „System“ und „Hardware“ mit Nerd-Icons, Farbpunkte.
 - Alles in ANSI-Blau → wechselt mit dem Theme (kitty-Farben). CPU-Name per /proc/cpuinfo gekürzt, damit nichts umbricht.
+

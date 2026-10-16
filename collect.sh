@@ -36,6 +36,7 @@ copy "$HOME/.config/gtk-3.0/settings.ini"   "config/gtk-3.0/settings.ini"
 copy "$HOME/.config/gtk-4.0/settings.ini"   "config/gtk-4.0/settings.ini"
 copy "$HOME/.config/fontconfig/fonts.conf"  "config/fontconfig/fonts.conf"
 copy "$HOME/.config/qt6ct/qt6ct.conf"       "config/qt6ct/qt6ct.conf"
+copy "$HOME/.config/Code/User/settings.json" "config/Code/User/settings.json"
 copy "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" "config/xdg-desktop-portal/hyprland-portals.conf"
 copy "$HOME/.config/wireplumber"            "config/"
 
