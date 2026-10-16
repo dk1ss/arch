@@ -37,6 +37,8 @@ copy "$HOME/.config/gtk-4.0/settings.ini"   "config/gtk-4.0/settings.ini"
 copy "$HOME/.config/fontconfig/fonts.conf"  "config/fontconfig/fonts.conf"
 copy "$HOME/.config/qt6ct/qt6ct.conf"       "config/qt6ct/qt6ct.conf"
 copy "$HOME/.config/Code/User/settings.json" "config/Code/User/settings.json"
+for n in init.lua lazy-lock.json lazyvim.json; do copy "$HOME/.config/nvim/$n" "config/nvim/$n"; done
+rm -rf "$REPO/config/nvim/lua"; copy "$HOME/.config/nvim/lua" "config/nvim/"   # nach init.lua, damit config/nvim schon existiert
 copy "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" "config/xdg-desktop-portal/hyprland-portals.conf"
 copy "$HOME/.config/wireplumber"            "config/"
 

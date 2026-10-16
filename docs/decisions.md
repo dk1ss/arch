@@ -345,3 +345,14 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Häufigster unixporn-Stil: Arch-Logo links, rechts Kästen „System“ und „Hardware“ mit Nerd-Icons, Farbpunkte.
 - Alles in ANSI-Blau → wechselt mit dem Theme (kitty-Farben). CPU-Name per /proc/cpuinfo gekürzt, damit nichts umbricht.
 
+
+## Neovim (LazyVim): Farbschema wechselt mit dem Theme, deckender Hintergrund
+- Ricer-Standard: Editor-Farben = System-Theme. `~/.config/nvim/lua/plugins/theme.lua` liest
+  `~/.local/state/current-theme` und beobachtet den Ordner → offene Neovim-Fenster wechseln live.
+- Schemata: whitesur/tokyo-night → tokyonight-night, catppuccin → catppuccin-mocha, gruvbox (hard),
+  nord (gbprod), kanagawa-wave, everforest (medium).
+- Kein transparenter Hintergrund: Glas-kitty bleibt, Neovim deckend in der Theme-Farbe – beim Programmieren
+  besser lesbar (häufiger Kompromiss). Rechtschreibprüfung in Markdown bleibt an (Englisch).
+- gruvbox mit Standard-Kontrast: Bei „hard“ ist der Hintergrund exakt die kitty-Glasfarbe (#1d2021) –
+  kitty behandelt diese Farbe wie den Standard-Hintergrund und macht sie durchsichtig.
+- Keine abgerundeten Ecken für die Neovim-Fläche: Terminals zeichnen nur eckige Zellen (Padding-Trick per kitty-Fernsteuerung verworfen).
