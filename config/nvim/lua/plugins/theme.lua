@@ -3,7 +3,7 @@
 -- Offene Neovim-Fenster wechseln live mit, sobald theme-switch läuft.
 
 local SCHEME = {
-  ["whitesur"]         = "tokyonight-night",
+  ["midnight"]         = "tokyonight-night",
   ["catppuccin-mocha"] = "catppuccin-mocha",
   ["tokyo-night"]      = "tokyonight-night",
   ["gruvbox"]          = "gruvbox",

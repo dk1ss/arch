@@ -15,7 +15,7 @@
 
 ## Themes
 - **Dracula/Rose Pine löschen**: Ordner + GTK-Paket entfernen, Einträge in `theme-switch`.
-- **colors.lua des Themes `whitesur`** liefert `active_border`/`inactive_border`,
+- **colors.lua des Themes `midnight`** liefert `active_border`/`inactive_border`,
   `hyprland.lua` nutzt aber evtl. `colors.primary`. Wegen `border_size = 0` unsichtbar,
   aber prüfen, ob `hyprctl reload` Fehler wirft.
 - Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
@@ -60,7 +60,7 @@
 - Live-Wallpaper mit mpvpaper, pausiert bei offenen Fenstern
 - Split-Lock-Bremse für Steam-Spiele abgeschaltet
 - Zuklappen kurz nach dem Aufwachen tat nichts → `HoldoffTimeoutSec=5s`
-- matugen entfernt, `dark` → `whitesur` mit WhiteSur-GTK, WhiteSur-Icons über qt6ct
+- matugen entfernt, `dark` → `midnight` mit WhiteSur-GTK, WhiteSur-Icons über qt6ct
 - GRUB-Theme WhiteSur ausprobiert und wieder entfernt
 - Neue Themes kanagawa und everforest (Oktober 2026)
 - DNS-Ausfall durch hängendes tailscaled behoben, ProtonVPN/WireGuard wieder entfernt

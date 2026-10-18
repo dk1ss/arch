@@ -12,14 +12,14 @@ declare -A GTK_THEME_NAME=(
   [nord]="Nordic"
   [tokyo-night]="Tokyonight-Dark"
   [gruvbox]="Gruvbox-Orange-Dark"
-  [whitesur]="WhiteSur-Dark"
+  [midnight]="WhiteSur-Dark"
   [kanagawa]="Kanagawa-Dark"
   [everforest]="Everforest-Dark"
 )
 
 declare -A BTOP_THEME=(
   [catppuccin-mocha]=catppuccin_mocha [tokyo-night]=tokyo-night
-  [nord]=nord [gruvbox]=gruvbox_dark [whitesur]=whitesur
+  [nord]=nord [gruvbox]=gruvbox_dark [midnight]=midnight
   [kanagawa]=kanagawa [everforest]=everforest
 )
 

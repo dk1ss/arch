@@ -69,7 +69,7 @@ Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
 
 **Glasfarbe pro Theme, überall 65 %** – Bar, Schubladen, schwebende Fenster (Launcher, Picker, Power,
 Keybinds, Benachrichtigungen, OSD) und kitty nutzen dieselbe Fläche: die dunkelste Farbe des Themes
-(`colors.json` → `glass`; whitesur 000000, catppuccin 11111b, tokyo-night 16161e, gruvbox 1d2021,
+(`colors.json` → `glass`; midnight 000000, catppuccin 11111b, tokyo-night 16161e, gruvbox 1d2021,
 nord 242933, kanagawa 16161d, everforest 1e2326) mit 65 %. Vorher 35 % Schwarz – über weißen Fenstern
 unlesbar; Theme-Farbe `surface` (grau) gefiel nicht, die dunkelsten Töne bleiben fast schwarz.
 kitty: `background_opacity 0.65` + `include glass.conf`, die `theme-switch` schreibt (SIGUSR1 lädt
@@ -158,7 +158,7 @@ keine Blur-Reste bleiben. Karten gleiten raus und klappen zusammen.
 ## Themes
 
 **Theme-Auswahl** – nur populäre Schemata mit offiziellen GTK- und btop-Themes. Das eigene
-Apple-Farben-Theme heißt `whitesur` (früher `dark`) und nutzt das GTK-Theme WhiteSur-Dark statt
+Apple-Farben-Theme heißt `midnight` (früher `dark`, dann `whitesur`) und nutzt das GTK-Theme WhiteSur-Dark statt
 Adwaita (Adwaita gefiel nicht; Orchis getestet, verworfen).
 
 **Kanagawa und Everforest dazu** – aus den Omarchy-Themes ausgesucht. Bedingung: es gibt ein
@@ -294,7 +294,7 @@ sofort da. Design wie Bar/Popups: weichgezeichnetes Bildschirm-Foto, Datum über
 
 ## Icons, GTK, GRUB
 
-**WhiteSur für Icons und GTK (Theme `whitesur`)** – Papirus (häufigste Wahl) wirkt zu
+**WhiteSur für Icons und GTK (Theme `midnight`)** – Papirus (häufigste Wahl) wirkt zu
 flach/bunt, MoreWaita und Colloid gefielen weniger. Bewusst nah am macOS-Look; die anderen
 Farbschemata sorgen für Abwechslung. Qt-Apps und Quickshell bekommen die Icons über
 `QT_QPA_PLATFORMTHEME=qt6ct` (wie bei den meisten). Neuere libadwaita-Apps ignorieren GTK-Themes.
@@ -349,7 +349,7 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 ## Neovim (LazyVim): Farbschema wechselt mit dem Theme, deckender Hintergrund
 - Ricer-Standard: Editor-Farben = System-Theme. `~/.config/nvim/lua/plugins/theme.lua` liest
   `~/.local/state/current-theme` und beobachtet den Ordner → offene Neovim-Fenster wechseln live.
-- Schemata: whitesur/tokyo-night → tokyonight-night, catppuccin → catppuccin-mocha, gruvbox (hard),
+- Schemata: midnight/tokyo-night → tokyonight-night, catppuccin → catppuccin-mocha, gruvbox (hard),
   nord (gbprod), kanagawa-wave, everforest (medium).
 - Kein transparenter Hintergrund: Glas-kitty bleibt, Neovim deckend in der Theme-Farbe – beim Programmieren
   besser lesbar (häufiger Kompromiss). Rechtschreibprüfung in Markdown bleibt an (Englisch).

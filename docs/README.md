@@ -61,7 +61,7 @@ Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beend
 
 ## Themes
 
-`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `kanagawa`, `everforest` und `whitesur`
+`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `kanagawa`, `everforest` und `midnight`
 (eigenes, Apple-Farben, GTK-Theme WhiteSur-Dark). Ordner: `~/.config/hypr/themes/<name>/`. Jedes Theme hat ein echtes
 GTK-Theme (in `theme-switch` eingetragen) und ein btop-Theme.
 
@@ -73,7 +73,7 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 
 ## Stil (überall gleich)
 
-- Fläche: Glasfarbe des Themes (`colors.json` → `glass`, whitesur Schwarz) mit 65 % – Bar, Schubladen,
+- Fläche: Glasfarbe des Themes (`colors.json` → `glass`, midnight Schwarz) mit 65 % – Bar, Schubladen,
   Launcher, Picker, Power, Keybinds, Benachrichtigungen, OSD und kitty
 - Rand 1 px `Qt.rgba(1, 1, 1, 0.12)`, Radius 18 (Popups); Bar nur feine Kante unten, Ecken Radius 22
   Squircle (parallel zu den Fenstern: 14 + 8)
@@ -88,6 +88,6 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 1. Pakete aus `docs/packages.md` bzw. `pkglist-repo.txt` / `pkglist-aur.txt` installieren
 2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`), `fonts/lucide.ttf` → `~/.local/share/fonts/`, dann `fc-cache -f`
 3. `system/`-Dateien einzeln prüfen und übernehmen
-4. `theme-switch whitesur`, in `qt6ct` Icon-Theme WhiteSur-dark und Schrift Inter setzen
+4. `theme-switch midnight`, in `qt6ct` Icon-Theme WhiteSur-dark und Schrift Inter setzen
 
 Keine Passwörter, Schlüssel oder `.psk`-Dateien ins Repo – `.gitignore` schließt sie aus.

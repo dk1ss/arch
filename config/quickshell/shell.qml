@@ -228,7 +228,7 @@ ShellRoot {
         readonly property color accent: "#" + adapter.primary            // Theme-Akzent (heute im Kalender)
         readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
         // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
-        // Glasfarbe kommt vom Theme (colors.json "glass": dunkelste Farbe der Palette, whitesur = Schwarz)
+        // Glasfarbe kommt vom Theme (colors.json "glass": dunkelste Farbe der Palette, midnight = Schwarz)
         readonly property color glassBase: "#" + adapter.glass
         readonly property color glass: Qt.rgba(glassBase.r, glassBase.g, glassBase.b, 0.65)
         readonly property real glassOpen: 0.65                     // Deckkraft bei offener Schublade
