@@ -427,7 +427,6 @@ hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.local/bin/toggle-overview"))
 hl.layer_rule({ name = "glass-overview", match = { namespace = "overview" }, blur = true, ignore_alpha = 0.05 })
 
 -- Zwischenablage (Schublade der Bar)
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/toggle-clipboard"))
 
 -- Bildschirmaufnahme (nochmal drücken = stoppen)
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/record"))
