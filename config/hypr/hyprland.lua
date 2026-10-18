@@ -48,8 +48,8 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-notify")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-overlays")
 	hl.exec_cmd("hypridle")
-	hl.exec_cmd("cliphist wipe; wl-paste --type text --watch cliphist -max-items 50 store")
-	hl.exec_cmd("sleep 1; wl-paste --type image --watch cliphist -max-items 50 store")
+	hl.exec_cmd("wl-paste --type text --watch cliphist store")
+	hl.exec_cmd("sleep 1; wl-paste --type image --watch cliphist store")
 end)
 
 -------------------------------

@@ -399,9 +399,16 @@ ShellRoot {
             readonly property real width: 340
             readonly property real fullH: ccContent.implicitHeight + 28
             property real drawerH: open ? fullH : 0
-            Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            // Nur beim Öffnen/Schließen animieren. Ändert sich drinnen die Höhe (Power-Reihe, Verlauf), folgt die
+            // Kante direkt – sonst jagt die Animation der wachsenden Reihe hinterher und es ruckelt.
+            property bool moving: false
+            Behavior on drawerH { enabled: control.moving; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             // quickshell-notify liest das und lässt die Benachrichtigungen nach links ausweichen
-            onOpenChanged: Quickshell.execDetached(["bash", "-c", "echo " + (open ? 1 : 0) + " > \"$XDG_RUNTIME_DIR/cc-open\""])
+            onOpenChanged: {
+                moving = true
+                ccMoveDone.restart()
+                Quickshell.execDetached(["bash", "-c", "echo " + (open ? 1 : 0) + " > \"$XDG_RUNTIME_DIR/cc-open\""])
+            }
             Component.onCompleted: Quickshell.execDetached(["bash", "-c", "echo 0 > \"$XDG_RUNTIME_DIR/cc-open\""])
             function toggle() {
                 if (!open) {
@@ -483,18 +490,22 @@ ShellRoot {
                 }
             }
         }
-        // Zwischenablage (cliphist): die letzten 50 Einträge, Bilder als Vorschau in $XDG_RUNTIME_DIR/clip
+        // Zwischenablage (cliphist, dauerhaft, bis 750): alle Einträge, neueste oben. Vorschaubilder nur für die
+        // 30 neuesten Bilder (in $XDG_RUNTIME_DIR/clip), damit die Schublade sofort aufgeht
         property var clips: []
         Process {
             id: clipList
             command: ["bash", "-c", `
                 dir="\${XDG_RUNTIME_DIR:-/tmp}/clip"; mkdir -p "$dir"
-                cliphist list 2>/dev/null | head -50 | while IFS=$'\\t' read -r id rest; do
+                n=0
+                cliphist list 2>/dev/null | while IFS=$'\\t' read -r id rest; do
                     case "$rest" in
                         "[[ binary data"*)
                             ext=$(printf '%s' "$rest" | grep -oE 'png|jpeg|jpg|bmp|webp' | head -1)
                             f="$dir/$id.\${ext:-png}"
-                            [ -s "$f" ] || printf '%s\\t%s\\n' "$id" "$rest" | cliphist decode > "$f" 2>/dev/null
+                            n=$((n+1))
+                            [ $n -le 30 ] && [ ! -s "$f" ] && printf '%s\\t%s\\n' "$id" "$rest" | cliphist decode > "$f" 2>/dev/null
+                            [ -s "$f" ] || f=
                             size=$(printf '%s' "$rest" | grep -oE '[0-9]+x[0-9]+' | head -1)
                             printf '%s\\timg\\t%s\\t%s\\n' "$id" "$f" "$size" ;;
                         *) printf '%s\\ttxt\\t%s\\n' "$id" "$rest" ;;
@@ -503,7 +514,7 @@ ShellRoot {
             stdout: StdioCollector {
                 onStreamFinished: bar.clips = text.split("\n").filter(l => l.includes("\t")).map(l => {
                     const p = l.split("\t")
-                    return p[1] === "img" ? { id: p[0], img: "file://" + p[2], text: "Image" + (p[3] ? "  ·  " + p[3] : "") }
+                    return p[1] === "img" ? { id: p[0], img: p[2] ? "file://" + p[2] : "", text: "Image" + (p[3] ? "  ·  " + p[3] : "") }
                                           : { id: p[0], img: "", text: p.slice(2).join(" ") }
                 })
             }
@@ -511,6 +522,10 @@ ShellRoot {
         readonly property var clipItems: {
             const q = launchInput.text.trim().toLowerCase()
             return q === "" ? clips : clips.filter(c => c.text.toLowerCase().includes(q))
+        }
+        function clipClear() {
+            Quickshell.execDetached(["bash", "-c", "cliphist wipe; rm -rf \"${XDG_RUNTIME_DIR:-/tmp}/clip\""])
+            bar.clips = []
         }
         function clipDelete(i) {
             if (i < 0 || i >= clipItems.length) return
@@ -536,6 +551,8 @@ ShellRoot {
             }
             launch.open = false
         }
+
+        Timer { id: ccMoveDone; interval: 300; onTriggered: control.moving = false }
 
         // Klick außerhalb der Bar schließt alle Schubladen
         HyprlandFocusGrab {
@@ -898,7 +915,7 @@ ShellRoot {
                         }
                         TextInput {
                             id: launchInput
-                            width: launchContent.width - 60
+                            width: launchContent.width - (launch.mode === "clip" ? 120 : 60)
                             anchors.verticalCenter: parent.verticalCenter
                             color: pal.fg
                             font.family: "sans-serif"
@@ -920,6 +937,27 @@ ShellRoot {
                                 font: launchInput.font
                             }
                         }
+                    }
+                    // Zwischenablage: ganzen Verlauf löschen (wie "Clear all" bei den Benachrichtigungen)
+                    Rectangle {
+                        visible: launch.mode === "clip" && bar.clips.length > 0
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: clipClearText.implicitWidth + 18
+                        height: 24
+                        radius: 12
+                        color: clipClearArea.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+                        Text {
+                            id: clipClearText
+                            anchors.centerIn: parent
+                            text: "Clear"
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
+                        }
+                        MouseArea { id: clipClearArea; anchors.fill: parent; hoverEnabled: true; onClicked: bar.clipClear() }
                     }
                 }
 
@@ -1596,24 +1634,25 @@ ShellRoot {
                     height: control.powerOpen ? 62 : 0
                     visible: height > 0.5
                     clip: true
-                    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
                     Row {
                         id: powerBtns
                         width: parent.width
                         spacing: 6
-                        opacity: control.powerOpen ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 160 } }
+                        // hängt an der Unterkante der Reihe -> gleitet wie die Schubladen heraus
+                        y: parent.height - 62
+                        opacity: Math.min(1, parent.height / 62 * 1.5)
                         Repeater {
-                            // Lucide: lock / moon / log-out / rotate-ccw / power
-                            model: [{ icon: "\ue10b", label: "Lock",     cmd: "loginctl lock-session" },
-                                    { icon: "\ue11e", label: "Sleep",    cmd: "systemctl suspend" },
-                                    { icon: "\ue10e", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" },
+                            // Wie GNOME: Sperren hat seinen eigenen Knopf in der Kopfzeile, hier nur der Rest.
+                            // Lucide: moon / rotate-ccw / power / log-out
+                            model: [{ icon: "\ue11e", label: "Sleep",    cmd: "systemctl suspend" },
                                     { icon: "\ue148", label: "Restart",  cmd: "systemctl reboot" },
-                                    { icon: "\ue140", label: "Shut down", cmd: "systemctl poweroff" }]
+                                    { icon: "\ue140", label: "Shut down", cmd: "systemctl poweroff" },
+                                    { icon: "\ue10e", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" }]
                             delegate: Rectangle {
                                 id: pBtn
                                 required property var modelData
-                                width: (powerBtns.width - 4 * powerBtns.spacing) / 5
+                                width: (powerBtns.width - 3 * powerBtns.spacing) / 4
                                 height: 62
                                 radius: 14
                                 color: pArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07)
@@ -1633,7 +1672,7 @@ ShellRoot {
                                         text: pBtn.modelData.label
                                         color: pal.fgDim
                                         font.family: "sans-serif"
-                                        font.pixelSize: 10
+                                        font.pixelSize: 11
                                         font.weight: Font.Medium
                                     }
                                 }

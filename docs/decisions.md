@@ -411,11 +411,14 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 
 ## Power-Menü im Kontrollzentrum
 - Kein eigenes Overlay mehr: Der Power-Knopf in der Kopfzeile klappt darunter eine Reihe auf
-  (Lock, Sleep, Log out, Restart, Shut down) – alles an einer Stelle, wie bei GNOME/macOS.
+  (Sleep, Restart, Shut down, Log out) – wie bei GNOME; Sperren hat seinen eigenen Knopf daneben.
+- Das Kontrollzentrum animiert seine Höhe nur beim Öffnen/Schließen; ändert sich drinnen etwas (Power-Reihe,
+  Verlauf), folgt die Kante direkt – sonst jagen sich zwei Animationen und es ruckelt.
   `toggle-power` → `qs ipc call bar power` öffnet das Kontrollzentrum mit aufgeklappter Reihe.
 
 ## Zwischenablage (SUPER+V)
-- cliphist, Text und Bilder, höchstens 50 Einträge; beim Login geleert (`cliphist wipe`) – kein dauerhafter Verlauf.
+- cliphist wie bei den meisten: dauerhaft, bis 750 Einträge (Standard), Doppelte wandern nach oben.
+  Übersichtlich durch Suchen (durchsucht alle), neueste oben, „Clear“ löscht alles. Vorschaubilder nur für die 30 neuesten Bilder.
 - Dritter Modus der mittleren Schublade (wie Launcher/Theme): Suchzeile filtert, Bilder als kleine Vorschau.
   Enter/Klick legt den Eintrag in die Zwischenablage (danach Strg+V), Rechtsklick oder Entf löscht ihn.
 - SUPER+V wie bei den meisten (end-4, Caelestia, Windows); Floating dafür auf SUPER+SHIFT+V.
