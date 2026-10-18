@@ -66,6 +66,8 @@ import Quickshell.Io
                 { title: "System", items: [
                     { keys: ["Print"], label: "Screenshot area" },
                     { keys: ["Shift", "Print"], label: "Screenshot screen" },
+                    { keys: ["Super", "Print"], label: "Record area" },
+                    { keys: ["Super", "Shift", "Print"], label: "Record screen" },
                     { keys: ["Super", "T"], label: "Theme" },
                     { keys: ["Super", "Shift", "Space"], label: "Toggle bar" },
 		    { keys: ["Super", "W"], label: "Wallpaper" },

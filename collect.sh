@@ -43,7 +43,7 @@ copy "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" "config/xdg-deskto
 copy "$HOME/.config/wireplumber"            "config/"
 
 echo "== ~/.local/bin =="
-for f in theme-switch set-wallpaper wallpaper-thumbs screenshot matrix overlay "$HOME"/.local/bin/toggle-*; do
+for f in theme-switch set-wallpaper wallpaper-thumbs screenshot record matrix overlay "$HOME"/.local/bin/toggle-*; do
   case "$f" in *.bak*) continue;; esac
   f=$(basename "$f")
   copy "$HOME/.local/bin/$f" "local/bin/$f"

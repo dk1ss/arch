@@ -11,6 +11,7 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 | kitty, starship | Terminal, Prompt |
 | btop, cava, fastfetch, cmatrix, figlet | CLI-Tools / Banner |
 | cliphist | Zwischenablage-Verlauf (SUPER+V) |
+| gpu-screen-recorder | Bildschirmaufnahme (SUPER+Print) |
 | power-profiles-daemon | Energieprofile (Kontrollzentrum) |
 | pacman-contrib | `checkupdates` für die Update-Anzeige |
 | awww | Wallpaper-Daemon (Nachfolger von swww, `awww-daemon`/`awww img`) |

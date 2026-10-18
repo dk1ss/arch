@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Bildschirmaufnahme mit gpu-screen-recorder (über die Grafikkarte, kaum CPU-Last).
+#   record          Bereich auswählen (SUPER+Print)
+#   record --full   ganzer Bildschirm (SUPER+SHIFT+Print)
+# Läuft schon eine Aufnahme, stoppt jeder Aufruf sie (auch Klick auf den roten Punkt in der Bar).
+# Ton: was der Laptop abspielt, kein Mikrofon. Videos: ~/Videos/recordings
+set -u
+state="${XDG_RUNTIME_DIR:-/tmp}/recording"
+dir="$HOME/Videos/recordings"
+
+# --- Stoppen ---
+if pgrep -x gpu-screen-reco >/dev/null; then
+    pkill -INT -x gpu-screen-reco
+    for _ in $(seq 50); do pgrep -x gpu-screen-reco >/dev/null || break; sleep 0.1; done
+    file=$(sed -n 2p "$state" 2>/dev/null)
+    rm -f "$state"
+    qs ipc call bar recStop >/dev/null 2>&1
+    [ -s "$file" ] || exit 0
+    action=$(notify-send -a "Screen recorder" -t 6000 -A "default=Open" -A "open=Open" \
+        "Recording saved" "${file/#$HOME/\~}")
+    [ "$action" = default ] || [ "$action" = open ] && xdg-open "$file" >/dev/null 2>&1 &
+    exit 0
+fi
+
+# --- Starten ---
+mkdir -p "$dir"
+file="$dir/recording-$(date +%Y%m%d-%H%M%S).mp4"
+if [ "${1:-}" = "--full" ]; then
+    target=(-w "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')")
+else
+    geom=$(slurp -d -f "%wx%h+%x+%y") || exit 0        # Esc bricht ohne Meldung ab
+    target=(-w region -region "$geom")
+fi
+printf '%s\n%s\n' "$(date +%s)" "$file" > "$state"
+setsid -f gpu-screen-recorder "${target[@]}" -f 60 -a default_output -o "$file" >/dev/null 2>&1
+qs ipc call bar recStart >/dev/null 2>&1

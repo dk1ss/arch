@@ -566,6 +566,19 @@ ShellRoot {
             }
         }
 
+        // --- Bildschirmaufnahme: roter Punkt mit Zeit in der Bar, Klick stoppt ---
+        property bool recording: false
+        property real recStart: 0
+        property int recSecs: 0
+        Timer { interval: 1000; running: bar.recording; repeat: true; triggeredOnStart: true
+                onTriggered: bar.recSecs = Math.floor((Date.now() - bar.recStart) / 1000) }
+        // Nach einem Neustart der Bar: läuft noch eine Aufnahme? (Startzeit steht in $XDG_RUNTIME_DIR/recording)
+        Process {
+            running: true
+            command: ["bash", "-c", "pgrep -x gpu-screen-reco >/dev/null && cat \"$XDG_RUNTIME_DIR/recording\" 2>/dev/null"]
+            stdout: StdioCollector { onStreamFinished: { const t = parseInt(text); if (t > 0) { bar.recStart = t * 1000; bar.recording = true } } }
+        }
+
         // --- Verlauf der Benachrichtigungen (schreibt quickshell-notify) ---
         FileView {
             id: histFile
@@ -656,6 +669,9 @@ ShellRoot {
                 if (!control.open) control.toggle()
                 control.powerOpen = true
             }
+            // Bildschirmaufnahme (~/.local/bin/record meldet Start/Stopp)
+            function recStart(): void { bar.recStart = Date.now(); bar.recording = true }
+            function recStop(): void { bar.recording = false }
             function closeDrawers(): void { calendar.open = false; control.open = false; launch.open = false }
             function toggle(): void { bar.userHidden = !bar.userHidden }
         }
@@ -2104,6 +2120,49 @@ ShellRoot {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
+
+                // Aufnahme läuft: roter Punkt + Zeit, Klick stoppt
+                Rectangle {
+                    visible: bar.recording
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 20
+                    width: recRow.implicitWidth + 16
+                    radius: 10
+                    color: recArea.containsMouse ? Qt.rgba(1, 0.27, 0.23, 0.30) : Qt.rgba(1, 0.27, 0.23, 0.18)
+                    Row {
+                        id: recRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 7; height: 7; radius: 3.5
+                            color: "#ff453a"
+                            // langsames Pulsieren
+                            SequentialAnimation on opacity {
+                                running: bar.recording; loops: Animation.Infinite
+                                NumberAnimation { to: 0.35; duration: 800; easing.type: Easing.InOutSine }
+                                NumberAnimation { to: 1; duration: 800; easing.type: Easing.InOutSine }
+                            }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Math.floor(bar.recSecs / 60) + ":" + ("0" + (bar.recSecs % 60)).slice(-2)
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            font.features: { "tnum": 1 }
+                        }
+                    }
+                    MouseArea {
+                        id: recArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/record"])
+                    }
+                }
+                Item { width: bar.recording ? 6 : 0; height: 1 }
 
                 // Punkt: ungelesene Benachrichtigungen im Verlauf
                 Item {

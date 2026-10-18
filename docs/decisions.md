@@ -422,3 +422,10 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Dritter Modus der mittleren Schublade (wie Launcher/Theme): Suchzeile filtert, Bilder als kleine Vorschau.
   Enter/Klick legt den Eintrag in die Zwischenablage (danach Strg+V), Rechtsklick oder Entf löscht ihn.
 - SUPER+V wie bei den meisten (end-4, Caelestia, Windows); Floating dafür auf SUPER+SHIFT+V.
+
+## Bildschirmaufnahme
+- gpu-screen-recorder (wie end-4/Caelestia): nimmt über die Grafikkarte auf (Intel Iris Xe, VA-API) → kaum CPU-Last.
+- `~/.local/bin/record`: SUPER+Print = Bereich (slurp), SUPER+SHIFT+Print = ganzer Bildschirm; nochmal drücken
+  oder Klick auf den roten Punkt in der Bar = stoppen. 60 fps, Systemton (kein Mikrofon), ~/Videos/recordings.
+- Bar: roter, pulsierender Punkt mit Laufzeit rechts vor den Status-Icons (per `qs ipc call bar recStart/recStop`).
+- Danach Benachrichtigung „Recording saved“ mit „Open“ (wie beim Screenshot).

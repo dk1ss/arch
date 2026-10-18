@@ -21,6 +21,7 @@ ffmpegthumbnailer
 fzf
 git
 gnome-themes-extra
+gpu-screen-recorder
 grim
 grub
 gst-plugins-bad
