@@ -275,7 +275,6 @@ hl.bind(
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/toggle-clipboard"))
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("~/.local/bin/toggle-keybinds"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/toggle-launcher"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
