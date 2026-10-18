@@ -48,6 +48,8 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-notify")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-overlays")
 	hl.exec_cmd("hypridle")
+	hl.exec_cmd("cliphist wipe; wl-paste --type text --watch cliphist -max-items 50 store")
+	hl.exec_cmd("sleep 1; wl-paste --type image --watch cliphist -max-items 50 store")
 end)
 
 -------------------------------
@@ -274,7 +276,7 @@ hl.bind(
 )
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("~/.local/bin/toggle-keybinds"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/toggle-launcher"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
@@ -423,3 +425,6 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "e
 -- Workspace-Übersicht
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.local/bin/toggle-overview"))
 hl.layer_rule({ name = "glass-overview", match = { namespace = "overview" }, blur = true, ignore_alpha = 0.05 })
+
+-- Zwischenablage (Schublade der Bar)
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/toggle-clipboard"))

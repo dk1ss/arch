@@ -9,6 +9,7 @@ btop
 btrfs-progs
 cava
 clang
+cliphist
 cmatrix
 dhcpcd
 discord

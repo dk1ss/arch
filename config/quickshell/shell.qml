@@ -8,6 +8,7 @@ import QtQuick.Shapes
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
+import Quickshell.Widgets
 
 // Durchgehende Bar oben, Glas, nach außen gewölbte Ecken.
 // Alle Farben der Bar stehen in "pal" – ein heller Modus muss später nur dort ansetzen.
@@ -269,7 +270,7 @@ ShellRoot {
         // vergrößern, zieht Hyprland es kurz auf die neue Größe und die ganze Bar wackelt.
         // Der leere Teil ist durchsichtig, Klicks gehen durch (mask), Blur nur unter der Form (ignore_alpha).
         // Reserviert wird nur der Streifen.
-        implicitHeight: pal.height + 724   // fest: größtes Kontrollzentrum (4 Einträge im Verlauf) passt hinein
+        implicitHeight: pal.height + 800   // fest: größtes Kontrollzentrum (4 Einträge im Verlauf) passt hinein
         exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
@@ -279,8 +280,10 @@ ShellRoot {
         readonly property bool fullscreenHere: Hyprland.focusedWorkspace?.hasFullscreen ?? false
         visible: !userHidden && !fullscreenHere
         // Klicks nur auf dem Streifen abfangen, darunter bleiben die Fenster bedienbar
-        mask: Region { item: strip; Region { item: drawer } Region { item: ccDrawer } }
-        WlrLayershell.keyboardFocus: (calendar.open || control.open) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        mask: Region { item: strip; Region { item: drawer } Region { item: ccDrawer } Region { item: launchDrawer } }
+        // Tastatur bei offener Schublade; der Fokus-Griff (HyprlandFocusGrab) gibt sie der Bar.
+        // Nicht "Exclusive": der Wechsel löst den Griff sofort wieder aus und die Schublade klappt zu.
+        WlrLayershell.keyboardFocus: (calendar.open || control.open || launch.open) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         // --- Kalender, der aus der Bar herausfährt (Klick auf die Uhr) ---
         QtObject {
@@ -299,6 +302,7 @@ ShellRoot {
                     const d = new Date()
                     shown = new Date(d.getFullYear(), d.getMonth(), 1)
                     control.open = false
+                    launch.open = false
                 }
                 open = !open
             }
@@ -391,6 +395,7 @@ ShellRoot {
         QtObject {
             id: control
             property bool open: false
+            property bool powerOpen: false       // Reihe Sperren/Ruhezustand/… unter der Kopfzeile
             readonly property real width: 340
             readonly property real fullH: ccContent.implicitHeight + 28
             property real drawerH: open ? fullH : 0
@@ -401,6 +406,8 @@ ShellRoot {
             function toggle() {
                 if (!open) {
                     calendar.open = false
+                    launch.open = false
+                    powerOpen = false
                     if (bar.histUnread) bar.writeHistory(bar.history, false)
                     nightCheck.running = true
                     brightnessRead.running = true
@@ -410,11 +417,136 @@ ShellRoot {
             }
         }
 
-        // Klick außerhalb der Bar schließt Kalender und Kontrollzentrum
+        // --- Launcher und Theme-Picker: fahren mittig unter der Uhr heraus (wie das Dashboard) ---
+        QtObject {
+            id: launch
+            property bool open: false
+            property string mode: "apps"          // "apps", "theme" oder "clip"
+            property real openedAt: 0
+            // true nur während des Ausfahrens: dann gleitet der Inhalt mit der Kante heraus
+            property bool opening: false
+            readonly property real width: 460
+            readonly property real fullH: launchContent.implicitHeight + 28
+            property real drawerH: open ? fullH : 0
+            Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            // gleicher Knopf nochmal = zu, anderer Modus = umschalten
+            function toggle(m) {
+                if (open && mode === m) { open = false; return }
+                mode = m
+                calendar.open = false
+                control.open = false
+                launchInput.text = ""
+                launchList.currentIndex = 0
+                if (m === "theme") themeList.running = true
+                if (m === "clip") { bar.clips = []; clipList.running = true }
+                openedAt = Date.now()
+                opening = true
+                openingDone.restart()
+                open = true
+                launchFocus.restart()
+            }
+        }
+        Timer { id: openingDone; interval: 280; onTriggered: launch.opening = false }
+        // Fokus erst setzen, wenn das Fenster die Tastatur hat
+        Timer { id: launchFocus; interval: 30; onTriggered: launchInput.forceActiveFocus() }
+
+        // Apps (sortiert, gefiltert nach der Suche)
+        readonly property var appItems: {
+            const q = launchInput.text.trim().toLowerCase()
+            const all = [...DesktopEntries.applications.values].filter(d => d.name && !d.noDisplay)
+            all.sort((a, b) => a.name.localeCompare(b.name))
+            return q === "" ? all : all.filter(d => (d.name || "").toLowerCase().includes(q) || (d.comment || "").toLowerCase().includes(q))
+        }
+        // Themes mit Farbpunkten (color1–6 aus kitty-colors.conf) und Glasfarbe
+        property var themes: []
+        property string currentTheme: ""
+        Process {
+            id: themeList
+            command: ["bash", "-c", `
+                echo "@$(cat ~/.local/state/current-theme 2>/dev/null)"
+                for d in ~/.config/hypr/themes/*/; do
+                    n=$(basename "$d")
+                    g=$(jq -r '.glass // "000000"' "$d/colors.json" 2>/dev/null)
+                    c=$(grep -E '^color[1-6][[:space:]]' "$d/kitty-colors.conf" 2>/dev/null | awk '{print $2}' | tr '\n' ' ')
+                    echo "$n|$g|$c"
+                done`]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const L = text.trim().split("\n")
+                    bar.currentTheme = (L.find(l => l.startsWith("@")) || "@").slice(1)
+                    bar.themes = L.filter(l => !l.startsWith("@") && l.includes("|")).map(l => {
+                        const [n, g, c] = l.split("|")
+                        return { name: n, glass: "#" + g.replace("#", ""), colors: c.trim().split(/\s+/).filter(x => x !== "") }
+                    })
+                    const i = bar.themes.findIndex(t => t.name === bar.currentTheme)
+                    launchList.currentIndex = Math.max(0, i)
+                }
+            }
+        }
+        // Zwischenablage (cliphist): die letzten 50 Einträge, Bilder als Vorschau in $XDG_RUNTIME_DIR/clip
+        property var clips: []
+        Process {
+            id: clipList
+            command: ["bash", "-c", `
+                dir="\${XDG_RUNTIME_DIR:-/tmp}/clip"; mkdir -p "$dir"
+                cliphist list 2>/dev/null | head -50 | while IFS=$'\\t' read -r id rest; do
+                    case "$rest" in
+                        "[[ binary data"*)
+                            ext=$(printf '%s' "$rest" | grep -oE 'png|jpeg|jpg|bmp|webp' | head -1)
+                            f="$dir/$id.\${ext:-png}"
+                            [ -s "$f" ] || printf '%s\\t%s\\n' "$id" "$rest" | cliphist decode > "$f" 2>/dev/null
+                            size=$(printf '%s' "$rest" | grep -oE '[0-9]+x[0-9]+' | head -1)
+                            printf '%s\\timg\\t%s\\t%s\\n' "$id" "$f" "$size" ;;
+                        *) printf '%s\\ttxt\\t%s\\n' "$id" "$rest" ;;
+                    esac
+                done`]
+            stdout: StdioCollector {
+                onStreamFinished: bar.clips = text.split("\n").filter(l => l.includes("\t")).map(l => {
+                    const p = l.split("\t")
+                    return p[1] === "img" ? { id: p[0], img: "file://" + p[2], text: "Image" + (p[3] ? "  ·  " + p[3] : "") }
+                                          : { id: p[0], img: "", text: p.slice(2).join(" ") }
+                })
+            }
+        }
+        readonly property var clipItems: {
+            const q = launchInput.text.trim().toLowerCase()
+            return q === "" ? clips : clips.filter(c => c.text.toLowerCase().includes(q))
+        }
+        function clipDelete(i) {
+            if (i < 0 || i >= clipItems.length) return
+            const id = clipItems[i].id
+            Quickshell.execDetached(["bash", "-c", "printf '%s\\t\\n' \"$1\" | cliphist delete", "_", id])
+            bar.clips = bar.clips.filter(c => c.id !== id)
+        }
+
+        function pretty(n) { return n.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") }
+        readonly property var themeItems: {
+            const q = launchInput.text.trim().toLowerCase()
+            return q === "" ? themes : themes.filter(t => t.name.includes(q) || pretty(t.name).toLowerCase().includes(q))
+        }
+        function launchRun(i) {
+            if (launch.mode === "apps") {
+                if (i >= 0 && i < appItems.length) appItems[i].execute()
+            } else if (launch.mode === "clip") {
+                // Eintrag wieder in die Zwischenablage legen (danach einfügen mit Strg+V)
+                if (i >= 0 && i < clipItems.length)
+                    Quickshell.execDetached(["bash", "-c", "printf '%s\\t\\n' \"$1\" | cliphist decode | wl-copy", "_", clipItems[i].id])
+            } else if (i >= 0 && i < themeItems.length) {
+                Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/theme-switch", themeItems[i].name])
+            }
+            launch.open = false
+        }
+
+        // Klick außerhalb der Bar schließt alle Schubladen
         HyprlandFocusGrab {
             windows: [bar]
-            active: calendar.open || control.open
-            onCleared: { calendar.open = false; control.open = false }
+            active: calendar.open || control.open || launch.open
+            onCleared: {
+                calendar.open = false
+                control.open = false
+                // per Tastenkürzel geöffnet: ein Lösen direkt beim Öffnen ignorieren
+                if (Date.now() - launch.openedAt > 400) launch.open = false
+            }
         }
 
         // --- Verlauf der Benachrichtigungen (schreibt quickshell-notify) ---
@@ -498,6 +630,16 @@ ShellRoot {
         // Ausgeblendet geben die Fenster den Platz frei.
         IpcHandler {
             target: "bar"
+            function launcher(): void { launch.toggle("apps") }
+            function theme(): void { launch.toggle("theme") }
+            function clipboard(): void { launch.toggle("clip") }
+            // Overlays (Wallpaper, Übersicht …) schließen vorher die Schubladen
+            function power(): void {
+                if (control.open && control.powerOpen) { control.open = false; return }
+                if (!control.open) control.toggle()
+                control.powerOpen = true
+            }
+            function closeDrawers(): void { calendar.open = false; control.open = false; launch.open = false }
             function toggle(): void { bar.userHidden = !bar.userHidden }
         }
 
@@ -647,12 +789,16 @@ ShellRoot {
             function svg(pts) { return pts.map(q => "L" + q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" ") }
 
             // Schubladen: Kalender mittig unter der Uhr, Kontrollzentrum rechts unter den Status-Icons
-            readonly property real calH: calendar.drawerH
+            readonly property real calH: calendar.drawerH + launch.drawerH
+            // Breite der mittleren Schublade: Dashboard oder Launcher, gleitet beim Umschalten
+            property real centerW: launch.open ? launch.width : calendar.width
+            Behavior on centerW { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             // 0 = alles zu, 1 = eine Schublade ganz offen
             readonly property real openness: Math.max(calendar.drawerH / Math.max(1, calendar.fullH),
-                                                      control.drawerH / Math.max(1, control.fullH))
+                                                      control.drawerH / Math.max(1, control.fullH),
+                                                      launch.drawerH / Math.max(1, launch.fullH))
             readonly property real ccH: control.drawerH
-            readonly property real calX: (w - calendar.width) / 2
+            readonly property real calX: (w - centerW) / 2
             readonly property real ccX: pal.ccFlush ? w - control.width : w - 40 - control.width
             function f(v) { return v.toFixed(2) }
             // Eine Schublade: am Übergang nach außen gewölbt (16), unten runde Ecken (18)
@@ -685,7 +831,7 @@ ShellRoot {
             function bottomEdge() {
                 const ccOut = ccH > 0.5
                 return svg(leftCurve) + " "
-                     + drawerPath(calX, calendar.width, calH)
+                     + drawerPath(calX, centerW, calH)
                      + (pal.ccFlush && ccOut ? flushRightPath(ccX, ccH)
                                              : drawerPath(ccX, control.width, ccH) + svg(rightCurve))
             }
@@ -708,6 +854,215 @@ ShellRoot {
                 fillColor: "transparent"
                 PathSvg {
                     path: "M0," + (background.h + background.r) + " " + background.bottomEdge()
+                }
+            }
+        }
+
+        // --- Launcher / Theme-Picker: mittlere Schublade unter der Uhr ---
+        Item {
+            id: launchDrawer
+            x: (parent.width - launch.width) / 2
+            y: pal.height
+            width: launch.width
+            height: launch.drawerH
+            clip: true
+            visible: height > 0.5
+
+            Column {
+                id: launchContent
+                width: parent.width - 28
+                x: 14
+                // Beim Aus- und Einfahren hängt der Inhalt an der Kante (gleitet mit), offen bleibt er oben fest –
+                // sonst rutscht er beim Löschen eines Buchstabens (Liste wird länger) nach unten wie neu aufgeklappt
+                y: launch.open && !launch.opening ? 14 : Math.min(14, parent.height - implicitHeight - 14)
+                opacity: Math.min(1, launch.drawerH / launch.fullH * 1.5)
+                spacing: 10
+
+                // Suchzeile (filtert Apps bzw. Themes)
+                Rectangle {
+                    width: parent.width
+                    height: 38
+                    radius: 12
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 10
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: launch.mode === "theme" ? "\ue1dd" : launch.mode === "clip" ? "\ue085" : "\ue151"   // Lucide: palette / clipboard / search
+                            font.family: "lucide"
+                            font.pixelSize: 14
+                            color: pal.fgDim
+                        }
+                        TextInput {
+                            id: launchInput
+                            width: launchContent.width - 60
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: pal.fg
+                            font.family: "sans-serif"
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                            Keys.onDownPressed: launchList.currentIndex = Math.min(launchList.count - 1, launchList.currentIndex + 1)
+                            Keys.onUpPressed: launchList.currentIndex = Math.max(0, launchList.currentIndex - 1)
+                            Keys.onReturnPressed: bar.launchRun(launchList.currentIndex)
+                            Keys.onEnterPressed: bar.launchRun(launchList.currentIndex)
+                            Keys.onEscapePressed: launch.open = false
+                            // Entf löscht den gewählten Eintrag der Zwischenablage (wenn die Suche leer ist)
+                            Keys.onDeletePressed: (e) => { if (launch.mode === "clip" && launchInput.text === "") bar.clipDelete(launchList.currentIndex); else e.accepted = false }
+                            onTextChanged: launchList.currentIndex = 0
+                            Text {
+                                visible: launchInput.text === ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: launch.mode === "theme" ? "Theme" : launch.mode === "clip" ? "Clipboard" : "Search"
+                                color: pal.fgDim
+                                font: launchInput.font
+                            }
+                        }
+                    }
+                }
+
+                ListView {
+                    id: launchList
+                    width: parent.width
+                    // höchstens 7 Zeilen, dann scrollen
+                    height: Math.min(count, 7) * 46 - (count > 0 ? 2 : 0)
+                    clip: true
+                    spacing: 2
+                    boundsBehavior: Flickable.StopAtBounds
+                    highlightMoveDuration: 0
+                    model: launch.mode === "theme" ? bar.themeItems : launch.mode === "clip" ? bar.clipItems : bar.appItems
+                    delegate: Rectangle {
+                        id: lrow
+                        required property var modelData
+                        required property int index
+                        width: launchList.width
+                        height: 44
+                        radius: 12
+                        color: launchList.currentIndex === index ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+
+                        // App: Icon + Name
+                        Row {
+                            visible: launch.mode === "apps"
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            Item {
+                                width: 24; height: 24
+                                anchors.verticalCenter: parent.verticalCenter
+                                IconImage {
+                                    anchors.fill: parent
+                                    readonly property string src: launch.mode === "apps" && lrow.modelData.icon ? Quickshell.iconPath(lrow.modelData.icon, true) : ""
+                                    visible: src !== ""
+                                    source: src
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: launchList.width - 60
+                                elide: Text.ElideRight
+                                text: launch.mode === "apps" ? lrow.modelData.name : ""
+                                color: pal.fg
+                                font.family: "sans-serif"
+                                font.pixelSize: 13
+                                font.weight: launchList.currentIndex === lrow.index ? Font.Medium : Font.Normal
+                            }
+                        }
+
+                        // Theme: Farbfläche mit Punkten + Name, aktives mit Haken
+                        Row {
+                            visible: launch.mode === "theme"
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 92; height: 26; radius: 8
+                                color: launch.mode === "theme" ? lrow.modelData.glass : "transparent"
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.12)
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 4
+                                    Repeater {
+                                        model: launch.mode === "theme" ? lrow.modelData.colors : []
+                                        Rectangle {
+                                            required property var modelData
+                                            width: 10; height: 10; radius: 5
+                                            color: modelData
+                                        }
+                                    }
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: launch.mode === "theme" ? bar.pretty(lrow.modelData.name) : ""
+                                color: pal.fg
+                                font.family: "sans-serif"
+                                font.pixelSize: 13
+                                font.weight: launchList.currentIndex === lrow.index ? Font.Medium : Font.Normal
+                            }
+                        }
+                        // Zwischenablage: Bild-Vorschau oder Text
+                        Row {
+                            visible: launch.mode === "clip"
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            ClippingRectangle {
+                                visible: launch.mode === "clip" && lrow.modelData.img !== ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 52; height: 32; radius: 6
+                                color: Qt.rgba(1, 1, 1, 0.07)
+                                Image {
+                                    anchors.fill: parent
+                                    source: launch.mode === "clip" ? lrow.modelData.img : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize: Qt.size(104, 64)
+                                    asynchronous: true
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: launchList.width - (launch.mode === "clip" && lrow.modelData.img !== "" ? 100 : 36)
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                                textFormat: Text.PlainText
+                                text: launch.mode === "clip" ? lrow.modelData.text.replace(/\s+/g, " ") : ""
+                                color: launch.mode === "clip" && lrow.modelData.img !== "" ? pal.fgDim : pal.fg
+                                font.family: "sans-serif"
+                                font.pixelSize: 13
+                                font.weight: launchList.currentIndex === lrow.index ? Font.Medium : Font.Normal
+                            }
+                        }
+                        Text {
+                            visible: launch.mode === "theme" && lrow.modelData.name === bar.currentTheme
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "\ue06c"   // Lucide: check
+                            font.family: "lucide"
+                            font.pixelSize: 14
+                            color: pal.accent
+                        }
+
+                        // Auswahl folgt der Maus erst bei Bewegung
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onPositionChanged: launchList.currentIndex = lrow.index
+                            // Rechtsklick entfernt einen Eintrag aus der Zwischenablage
+                            onClicked: (m) => {
+                                if (m.button === Qt.RightButton) { if (launch.mode === "clip") bar.clipDelete(lrow.index); return }
+                                bar.launchRun(lrow.index)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1203,25 +1558,90 @@ ShellRoot {
                             }
                         }
                         Repeater {
-                            // Lucide: lock / power
-                            model: [{ icon: "", cmd: "loginctl lock-session" },
-                                    { icon: "", cmd: Quickshell.env("HOME") + "/.local/bin/toggle-power" }]
+                            // Lucide: lock / power – Power klappt darunter die Reihe mit den Aktionen auf
+                            model: [{ icon: "\ue10b", power: false }, { icon: "\ue140", power: true }]
                             delegate: Rectangle {
+                                id: hdrBtn
                                 required property var modelData
+                                readonly property bool on: modelData.power && control.powerOpen
                                 width: 30; height: 30; radius: 15
-                                color: hdrArea.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+                                color: on ? pal.accent : (hdrArea.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07))
+                                Behavior on color { ColorAnimation { duration: 150 } }
                                 Text {
                                     anchors.centerIn: parent
-                                    text: parent.modelData.icon
+                                    text: hdrBtn.modelData.icon
                                     font.family: "lucide"
                                     font.pixelSize: 14
-                                    color: pal.fg
+                                    color: hdrBtn.on ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white") : pal.fg
                                 }
                                 MouseArea {
                                     id: hdrArea
                                     anchors.fill: parent
                                     hoverEnabled: true
-                                    onClicked: { control.open = false; Quickshell.execDetached(["bash", "-c", parent.modelData.cmd]) }
+                                    onClicked: {
+                                        if (hdrBtn.modelData.power) { control.powerOpen = !control.powerOpen; return }
+                                        control.open = false
+                                        Quickshell.execDetached(["loginctl", "lock-session"])
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Power-Reihe: klappt unter der Kopfzeile auf (statt eigenem Power-Menü)
+                Item {
+                    id: powerRow
+                    width: parent.width
+                    height: control.powerOpen ? 62 : 0
+                    visible: height > 0.5
+                    clip: true
+                    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Row {
+                        id: powerBtns
+                        width: parent.width
+                        spacing: 6
+                        opacity: control.powerOpen ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 160 } }
+                        Repeater {
+                            // Lucide: lock / moon / log-out / rotate-ccw / power
+                            model: [{ icon: "\ue10b", label: "Lock",     cmd: "loginctl lock-session" },
+                                    { icon: "\ue11e", label: "Sleep",    cmd: "systemctl suspend" },
+                                    { icon: "\ue10e", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" },
+                                    { icon: "\ue148", label: "Restart",  cmd: "systemctl reboot" },
+                                    { icon: "\ue140", label: "Shut down", cmd: "systemctl poweroff" }]
+                            delegate: Rectangle {
+                                id: pBtn
+                                required property var modelData
+                                width: (powerBtns.width - 4 * powerBtns.spacing) / 5
+                                height: 62
+                                radius: 14
+                                color: pArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07)
+                                Behavior on color { ColorAnimation { duration: 120 } }
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: pBtn.modelData.icon
+                                        font.family: "lucide"
+                                        font.pixelSize: 16
+                                        color: pal.fg
+                                    }
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: pBtn.modelData.label
+                                        color: pal.fgDim
+                                        font.family: "sans-serif"
+                                        font.pixelSize: 10
+                                        font.weight: Font.Medium
+                                    }
+                                }
+                                MouseArea {
+                                    id: pArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: { control.open = false; Quickshell.execDetached(["bash", "-c", pBtn.modelData.cmd]) }
                                 }
                             }
                         }

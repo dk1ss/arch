@@ -40,12 +40,13 @@ import Quickshell.Io
                     { keys: ["Super", "Q"], label: "Terminal" },
                     { keys: ["Super", "B"], label: "Browser" },
                     { keys: ["Super", "E"], label: "Files" },
-                    { keys: ["Super", "R"], label: "App launcher" }
+                    { keys: ["Super", "R"], label: "App launcher" },
+                    { keys: ["Super", "V"], label: "Clipboard" }
                 ]},
                 { title: "Windows", items: [
                     { keys: ["Super", "C"], label: "Close" },
                     { keys: ["Super", "F"], label: "Fullscreen" },
-                    { keys: ["Super", "V"], label: "Toggle floating" },
+                    { keys: ["Super", "Shift", "V"], label: "Toggle floating" },
                     { keys: ["Super", "P"], label: "Pseudo-tile" },
                     { keys: ["Super", "J"], label: "Toggle split" },
                     { keys: ["Super", "Arrows"], label: "Move focus" },

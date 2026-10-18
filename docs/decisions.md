@@ -372,8 +372,14 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Ablauf wie bei den meisten: Auswahl → Datei + Zwischenablage → Benachrichtigung (6 s) mit „Edit“ → satty.
   Bleibt so; die Meldung landet danach im Verlauf.
 
-## Launcher (SUPER+R)
-- Nur Apps. `/`-Befehle und `=`-Rechner ausprobiert und wieder entfernt (gefiel nicht). Suchzeile: Lupe + „Search“.
+## Launcher (SUPER+R) und Theme-Picker (SUPER+T) als Schublade der Bar
+- Wie bei Caelestia/end-4: fahren mittig unter der Uhr aus der Bar heraus, gleiche gewölbte Übergänge wie
+  Dashboard und Kontrollzentrum (mittlere Schublade, Breite gleitet zwischen Dashboard 640 und Launcher 460).
+- Launcher: Suchzeile + Apps (höchstens 7 Zeilen, dann scrollen). Theme-Picker: dieselbe Schublade, jede Zeile mit
+  Glasfarbe und den sechs Terminal-Farben (color1–6 aus kitty-colors.conf), aktives Theme mit Haken; tippen filtert.
+- Gesteuert per `qs ipc call bar launcher|theme`; `overlay` schließt vorher die Schubladen (`closeDrawers`),
+  die toggle-Skripte schließen vorher offene Overlays → immer nur eins offen.
+- Nur Apps, keine `/`-Befehle oder Rechner (ausprobiert, gefiel nicht).
 
 ## Workspace-Übersicht (SUPER+Tab)
 - Wie bei den meisten Hyprland-Setups (hyprexpo, end-4, Caelestia): eigene Quickshell-Instanz
@@ -390,7 +396,7 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Nur Workspaces auswählen (Klick, Pfeiltasten + Enter, 1–9) – Fenster sind reine Vorschau wie bei hyprexpo.
 
 ## Overlays in einem Quickshell (schnell)
-- Wie end-4/Caelestia: Launcher, Theme-Picker, Wallpaper-Picker, Keybinds, Power-Menü und Übersicht laufen als
+- Wie end-4/Caelestia: Wallpaper-Picker, Keybinds, Power-Menü und Übersicht laufen als
   Module in **einem** Quickshell (`~/.config/quickshell-overlays`, Autostart in hyprland.lua). Die toggle-Skripte
   rufen nur `overlay <name>` → `qs ipc … overlay toggle <name>`. Kein Programmstart pro Tastendruck mehr.
 - Immer höchstens eines offen; ein anderes Kürzel schaltet direkt um. Geschlossen wird ein Modul entladen
@@ -402,3 +408,14 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 ## Benachrichtigungen
 - Normale Meldungen höchstens 8 s sichtbar (Screenshots usw.), danach im Verlauf.
 - „Über Overlays heben“ (kurz aus-/einblenden) ausprobiert – flackert, wieder entfernt.
+
+## Power-Menü im Kontrollzentrum
+- Kein eigenes Overlay mehr: Der Power-Knopf in der Kopfzeile klappt darunter eine Reihe auf
+  (Lock, Sleep, Log out, Restart, Shut down) – alles an einer Stelle, wie bei GNOME/macOS.
+  `toggle-power` → `qs ipc call bar power` öffnet das Kontrollzentrum mit aufgeklappter Reihe.
+
+## Zwischenablage (SUPER+V)
+- cliphist, Text und Bilder, höchstens 50 Einträge; beim Login geleert (`cliphist wipe`) – kein dauerhafter Verlauf.
+- Dritter Modus der mittleren Schublade (wie Launcher/Theme): Suchzeile filtert, Bilder als kleine Vorschau.
+  Enter/Klick legt den Eintrag in die Zwischenablage (danach Strg+V), Rechtsklick oder Entf löscht ihn.
+- SUPER+V wie bei den meisten (end-4, Caelestia, Windows); Floating dafür auf SUPER+SHIFT+V.

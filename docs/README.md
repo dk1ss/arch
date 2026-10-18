@@ -35,10 +35,11 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | Bar | Quickshell (`quickshell`), durchgehend mit gewölbten Ecken | Autostart, SUPER+Shift+Leertaste blendet sie aus/ein |
 | Lautstärke-/Helligkeits-Popup | Quickshell (`quickshell-osd`) | Autostart; Helligkeit per `qs ipc` von den Tasten |
 | Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
-| App-Launcher | Quickshell (`quickshell-overlays/Launcher.qml`) | SUPER+R |
-| Theme-Picker | Quickshell (`quickshell-theme`) + `theme-switch` | SUPER+T |
+| App-Launcher | Schublade der Bar (`quickshell/shell.qml`) | SUPER+R |
+| Theme-Picker | Schublade der Bar + `theme-switch` | SUPER+T |
 | Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww für Bilder, mpvpaper für Videos) | SUPER+W |
-| Power-Menü | Quickshell (`quickshell-power`) | Power-Knopf im Kontrollzentrum |
+| Power-Menü | Reihe im Kontrollzentrum (Power-Knopf) | – |
+| Zwischenablage | cliphist + Schublade der Bar | SUPER+V |
 | Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
 | Workspace-Übersicht | Quickshell (`quickshell-overview`) | SUPER+Tab |
 | Lockscreen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatisch über hypridle |
