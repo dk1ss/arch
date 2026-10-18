@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# overlay <name>: Overlay ein-/ausblenden (launcher, theme, wallpaper, keybinds, power, overview).
+# Alle laufen in einem Quickshell im Hintergrund – das geht praktisch sofort.
+D="$HOME/.config/quickshell-overlays"
+qs ipc -p "$D" call overlay toggle "${1:?}" >/dev/null 2>&1 && exit 0
+# Läuft noch nicht (z. B. abgestürzt) → starten und dann öffnen
+quickshell -p "$D" >/dev/null 2>&1 & disown
+for _ in $(seq 30); do
+    sleep 0.1
+    qs ipc -p "$D" call overlay open "$1" >/dev/null 2>&1 && exit 0
+done

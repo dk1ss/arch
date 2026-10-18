@@ -1,8 +1,2 @@
 #!/usr/bin/env bash
-CONFIG="$HOME/.config/quickshell-power"
-PID=$(pgrep -f "quickshell -p $CONFIG")
-if [ -n "$PID" ]; then
-    kill $PID
-else
-    quickshell -p "$CONFIG" &
-fi
+exec "$HOME/.local/bin/overlay" power

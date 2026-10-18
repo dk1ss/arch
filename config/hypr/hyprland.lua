@@ -46,6 +46,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("quickshell")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-osd")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-notify")
+	hl.exec_cmd("quickshell -p ~/.config/quickshell-overlays")
 	hl.exec_cmd("hypridle")
 end)
 
@@ -238,7 +239,7 @@ hl.config({
 
 		touchpad = {
 			natural_scroll = true,
-			scroll_factor = 0.5,
+			scroll_factor = 0.75,
 		},
 	},
 })
@@ -419,3 +420,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4.5, bezier = "empha
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 4.5, bezier = "emphasized", style = "slide" })
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 4.5, bezier = "emphasized", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "emphasized", style = "slidevert" })
+
+-- Workspace-Übersicht
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.local/bin/toggle-overview"))
+hl.layer_rule({ name = "glass-overview", match = { namespace = "overview" }, blur = true, ignore_alpha = 0.05 })

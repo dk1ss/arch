@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-CONFIG="$HOME/.config/quickshell-wallpaper"
-PID=$(pgrep -f "quickshell -p $CONFIG")
-if [ -n "$PID" ]; then
-    kill $PID
-else
-    ~/.local/bin/wallpaper-thumbs
-    quickshell -p "$CONFIG" &
-fi
+# Vorschaubilder im Hintergrund aktualisieren, Picker sofort öffnen
+"$HOME/.local/bin/wallpaper-thumbs" >/dev/null 2>&1 &
+exec "$HOME/.local/bin/overlay" wallpaper

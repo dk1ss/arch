@@ -1576,7 +1576,8 @@ ShellRoot {
 
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: Hyprland.dispatch("workspace " + slot.wsId)
+                            // Hyprland 0.56 mit Lua-Config: Befehle in Lua-Schreibweise
+                            onClicked: Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "' + slot.wsId + '" })'])
                         }
                     }
                 }

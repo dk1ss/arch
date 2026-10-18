@@ -21,7 +21,6 @@ ShellRoot {
         anchors.left: true
         anchors.right: true
         color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         WlrLayershell.namespace: "wallpaper-picker"

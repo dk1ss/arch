@@ -176,7 +176,7 @@ ShellRoot {
                         target: entry
                         property: "life"
                         from: 1; to: 0
-                        duration: entry.n.expireTimeout > 0 ? entry.n.expireTimeout * 1000 : 5000
+                        duration: entry.n.expireTimeout > 0 ? Math.min(entry.n.expireTimeout, 8) * 1000 : 5000   // Sekunden; höchstens 8 s, der Verlauf hebt sie auf
                         paused: running && entry.hovered
                         onFinished: if (!entry.leaving) entry.close("expire")
                     }

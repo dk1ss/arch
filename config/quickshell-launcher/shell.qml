@@ -4,11 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Io
 import Quickshell.Widgets
 
-// App-Launcher (SUPER+R): Suchzeile oben, Treffer darunter.
-//   Text      → Apps
-//   /…        → Befehle (/theme, /wallpaper, /keybinds, /clipboard, /lock, /suspend, /reboot, /shutdown, /logout)
-//   /theme …  → Themes direkt auswählen
-//   =…        → Rechner, Enter kopiert das Ergebnis
+// App-Launcher (SUPER+R): Suchzeile oben, gefilterte Apps mit Icon darunter.
 
 ShellRoot {
     PanelWindow {
@@ -36,88 +32,17 @@ ShellRoot {
             }
         }
 
-        readonly property string home: Quickshell.env("HOME")
-        readonly property string bin: home + "/.local/bin/"
-
-        // Themes = Ordner in ~/.config/hypr/themes, aktuelles aus ~/.local/state/current-theme
-        property var themes: []
-        property string currentTheme: ""
-        Process {
-            running: true
-            command: ["bash", "-c", "ls -1 ~/.config/hypr/themes; echo \"@$(cat ~/.local/state/current-theme 2>/dev/null)\""]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const lines = text.split("\n").filter(l => l !== "")
-                    root.currentTheme = (lines.find(l => l.startsWith("@")) || "@").slice(1)
-                    root.themes = lines.filter(l => !l.startsWith("@"))
-                }
-            }
-        }
-        function pretty(n) { return n.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") }
-
-        // Lucide-Glyphen
-        readonly property var commands: [
-            { key: "theme",     name: "Theme",     comment: "Choose a color theme",  glyph: "", sub: true },
-            { key: "wallpaper", name: "Wallpaper", comment: "Open the wallpaper picker", glyph: "", cmd: bin + "toggle-wallpaper" },
-            { key: "keybinds",  name: "Keybinds",  comment: "Show keyboard shortcuts", glyph: "", cmd: bin + "toggle-keybinds" },
-            { key: "clipboard", name: "Clipboard", comment: "Open clipboard",        glyph: "", cmd: bin + "toggle-clipboard" },
-            { key: "lock",      name: "Lock",      comment: "Lock the screen",       glyph: "", cmd: "loginctl lock-session" },
-            { key: "suspend",   name: "Suspend",   comment: "Sleep",                 glyph: "", cmd: "systemctl suspend" },
-            { key: "logout",    name: "Log out",   comment: "End the session",       glyph: "", cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" },
-            { key: "reboot",    name: "Reboot",    comment: "Restart the computer",  glyph: "", cmd: "systemctl reboot" },
-            { key: "shutdown",  name: "Shut down", comment: "Power off",             glyph: "", cmd: "systemctl poweroff" }
-        ]
-
-        // Rechner: nur Zahlen und Rechenzeichen, "," als Komma, "^" als Potenz
-        function calc(expr) {
-            if (!/^[0-9+\-*\/().,%^\s]+$/.test(expr) || !/[0-9]/.test(expr)) return null
-            try {
-                const v = Function("return (" + expr.replace(/,/g, ".").replace(/\^/g, "**") + ")")()
-                if (typeof v !== "number" || !isFinite(v)) return null
-                return String(Math.round(v * 1e10) / 1e10)
-            } catch (e) { return null }
-        }
-
         readonly property var items: {
-            const raw = searchInput.text
-            const q = raw.trim().toLowerCase()
-            // Rechner
-            if (raw.startsWith("=")) {
-                const r = calc(raw.slice(1))
-                return r === null ? [] : [{ kind: "calc", name: "= " + r, comment: "Enter to copy", glyph: "", value: r }]
-            }
-            // Befehle
-            if (q.startsWith("/")) {
-                const cq = raw.replace(/^\s+/, "").toLowerCase()        // Leerzeichen am Ende zählt: "/theme " → Themes
-                const parts = cq.slice(1).split(/\s+/)
-                if (parts[0] === "theme" && cq.includes(" ")) {
-                    const f = parts.slice(1).join(" ")
-                    return root.themes.filter(t => t.includes(f) || pretty(t).toLowerCase().includes(f)).map(t => ({
-                        kind: "theme", name: pretty(t), theme: t,
-                        comment: t === root.currentTheme ? "Current theme" : "",
-                        glyph: t === root.currentTheme ? "" : ""
-                    }))
-                }
-                return root.commands.filter(c => c.key.startsWith(parts[0]) || c.name.toLowerCase().includes(parts[0]))
-                    .map(c => Object.assign({ kind: "cmd" }, c))
-            }
-            // Apps
+            const q = searchInput.text.trim().toLowerCase()
             const all = [...DesktopEntries.applications.values].filter(d => d.name && !d.noDisplay)
             all.sort((a, b) => a.name.localeCompare(b.name))
-            const apps = (q === "" ? all : all.filter(d => (d.name || "").toLowerCase().includes(q) || (d.comment || "").toLowerCase().includes(q)))
-            return apps.map(d => ({ kind: "app", name: d.name, comment: d.comment || "", icon: d.icon || "", entry: d }))
+            const apps = q === "" ? all : all.filter(d => (d.name || "").toLowerCase().includes(q) || (d.comment || "").toLowerCase().includes(q))
+            return apps.map(d => ({ name: d.name, icon: d.icon || "", entry: d }))
         }
 
         onItemsChanged: list.currentIndex = items.length > 0 ? 0 : -1
 
-        function run(it) {
-            if (!it) return
-            if (it.kind === "app") { it.entry.execute(); Qt.quit(); return }
-            if (it.kind === "calc") { Quickshell.execDetached(["wl-copy", it.value]); Qt.quit(); return }
-            if (it.kind === "theme") { Quickshell.execDetached([bin + "theme-switch", it.theme]); Qt.quit(); return }
-            if (it.sub) { searchInput.text = "/" + it.key + " "; return }     // /theme → Themes zeigen
-            Quickshell.execDetached(["bash", "-c", it.cmd]); Qt.quit()
-        }
+        function run(it) { if (it) { it.entry.execute(); Qt.quit() } }
         function launchCurrent() {
             if (list.currentIndex >= 0 && list.currentIndex < items.length) run(items[list.currentIndex])
         }
@@ -151,11 +76,10 @@ ShellRoot {
                             spacing: 8
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: ">"
+                                text: "\ue151"   // Lucide: search
                                 color: "#" + adapter.secondary
-                                font.family: "sans-serif"
-                                font.pixelSize: 13
-                                font.weight: Font.Medium
+                                font.family: "lucide"
+                                font.pixelSize: 14
                             }
                             TextInput {
                                 id: searchInput
@@ -171,17 +95,12 @@ ShellRoot {
                                 Keys.onReturnPressed: root.launchCurrent()
                                 Keys.onEnterPressed: root.launchCurrent()
                                 Keys.onEscapePressed: Qt.quit()
-                                // Tab vervollständigt einen Befehl (z. B. /th → /theme )
-                                Keys.onTabPressed: {
-                                    const it = root.items[list.currentIndex]
-                                    if (it && it.kind === "cmd") searchInput.text = "/" + it.key + (it.sub ? " " : "")
-                                }
 
                                 // Hinweis, solange nichts eingetippt ist
                                 Text {
                                     visible: searchInput.text === ""
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "Search  ·  / commands  ·  = calc"
+                                    text: "Search"
                                     color: "#" + adapter.secondary
                                     opacity: 0.55
                                     font: searchInput.font
@@ -223,14 +142,6 @@ ShellRoot {
                                         visible: src !== ""
                                         source: src
                                     }
-                                    Text {
-                                        anchors.centerIn: parent
-                                        visible: !!row.modelData.glyph
-                                        text: row.modelData.glyph || ""
-                                        font.family: "lucide"
-                                        font.pixelSize: 16
-                                        color: "#" + adapter.textColor
-                                    }
                                 }
 
                                 Column {
@@ -245,17 +156,6 @@ ShellRoot {
                                         font.family: "sans-serif"
                                         font.pixelSize: 13
                                         font.weight: list.currentIndex === row.index ? Font.Medium : Font.Normal
-                                    }
-                                    // Beschreibung nur bei Befehlen/Themes/Rechner, Apps bleiben einzeilig
-                                    Text {
-                                        visible: row.modelData.kind !== "app" && text !== ""
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                        text: row.modelData.comment || ""
-                                        color: "#" + adapter.secondary
-                                        opacity: 0.7
-                                        font.family: "sans-serif"
-                                        font.pixelSize: 11
                                     }
                                 }
                             }

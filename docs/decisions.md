@@ -372,8 +372,33 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Ablauf wie bei den meisten: Auswahl → Datei + Zwischenablage → Benachrichtigung (6 s) mit „Edit“ → satty.
   Bleibt so; die Meldung landet danach im Verlauf.
 
-## Launcher-Befehle (SUPER+R)
-- Wie Walker/Vicinae/Caelestia: Kürzel bleiben, der Launcher kann zusätzlich Befehle.
-  `/` listet Befehle (theme, wallpaper, keybinds, clipboard, lock, suspend, logout, reboot, shutdown),
-  `/theme ` zeigt die Themes (aktuelles mit Haken), `=` rechnet (Enter kopiert per wl-copy), Tab vervollständigt.
-- Rechner nimmt nur Ziffern und Rechenzeichen an (kein beliebiger Code); `,` = Komma, `^` = Potenz.
+## Launcher (SUPER+R)
+- Nur Apps. `/`-Befehle und `=`-Rechner ausprobiert und wieder entfernt (gefiel nicht). Suchzeile: Lupe + „Search“.
+
+## Workspace-Übersicht (SUPER+Tab)
+- Wie bei den meisten Hyprland-Setups (hyprexpo, end-4, Caelestia): eigene Quickshell-Instanz
+  `quickshell-overview`, per `toggle-overview` gestartet/beendet. Belegte Workspaces nebeneinander als
+  Mini-Bildschirme mit Wallpaper und Live-Vorschau (ScreencopyView) der Fenster an ihrer echten Position.
+- 3×3-Raster mit Workspaces 1–9 über den ganzen Platz unter der Bar (Bar bleibt sichtbar, wie end-4/hyprexpo).
+  Hintergrund wie beim Wallpaper-Picker: 35 % Schwarz + Hyprland-Blur (einheitlich). Fenster bekommen
+  eine Glasfläche hinterlegt (kitty ist durchsichtig). Rahmen: aktiver Workspace = Akzentfarbe, unter Maus/Tastatur =
+  dezent weiß. Rundung 14 wie die Fenster. Karten ohne Wallpaper (dunkles Glas) – gefällt so. Fenster-Umriss nur beim Drüberfahren.
+- Immer alle Workspaces (1–9) zeigen, auch leere: so machen es hyprexpo und end-4; nur belegte zeigt GNOME.
+  Andere Stile per `style`: "grid" (5×2 auf Glas), "gnome" (nur belegte).
+- Daten per `hyprctl -j` (siehe fixes.md), Befehle in Lua-Schreibweise. Fenster ziehen = erst fokussieren,
+  dann `hl.dsp.window.move({ workspace, follow = false })`.
+- Nur Workspaces auswählen (Klick, Pfeiltasten + Enter, 1–9) – Fenster sind reine Vorschau wie bei hyprexpo.
+
+## Overlays in einem Quickshell (schnell)
+- Wie end-4/Caelestia: Launcher, Theme-Picker, Wallpaper-Picker, Keybinds, Power-Menü und Übersicht laufen als
+  Module in **einem** Quickshell (`~/.config/quickshell-overlays`, Autostart in hyprland.lua). Die toggle-Skripte
+  rufen nur `overlay <name>` → `qs ipc … overlay toggle <name>`. Kein Programmstart pro Tastendruck mehr.
+- Immer höchstens eines offen; ein anderes Kürzel schaltet direkt um. Geschlossen wird ein Modul entladen
+  (LazyLoader) → beim nächsten Öffnen frisch (Suche leer, Übersicht neu, Picker beim aktuellen Wallpaper).
+- Die Module sind aus den alten Einzel-Configs erzeugt (`convert.py`: ShellRoot weg, Qt.quit() → closeRequested).
+  Änderungen ab jetzt in `quickshell-overlays/*.qml`; die alten Ordner `quickshell-launcher` usw. sind nur Sicherung.
+- Zurück: `undo.sh` (stellt die toggle-Skripte aus `*.bak-overlays` wieder her).
+
+## Benachrichtigungen
+- Normale Meldungen höchstens 8 s sichtbar (Screenshots usw.), danach im Verlauf.
+- „Über Overlays heben“ (kurz aus-/einblenden) ausprobiert – flackert, wieder entfernt.

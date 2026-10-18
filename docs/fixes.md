@@ -83,3 +83,19 @@
 ## Bar erscheint über Vollbild nach SUPER+SHIFT+Leertaste
 - Ursache: Der Toggle hat das Bar-Fenster aus- und wieder eingeblendet. Ein neu eingeblendetes Panel legt Hyprland über ein Vollbildfenster.
 - Fix: Die Bar blendet sich selbst aus, solange auf dem aktiven Workspace ein Fenster im Vollbild ist (`Hyprland.focusedWorkspace.hasFullscreen`). Der Toggle setzt nur noch `userHidden`.
+
+## Hyprland 0.56 (Lua-Config): alte Dispatch-Befehle und leere Workspace-Liste
+- `hyprctl dispatch workspace 1` → Fehler; mit Lua-Config heißt es `hyprctl dispatch 'hl.dsp.focus({ workspace = "1" })'`.
+  Betraf auch den Klick auf die Workspace-Nummern in der Bar (Hyprland.dispatch("workspace N")) → auf Lua-Schreibweise umgestellt.
+- Quickshell 0.3.2 bekommt beim Start keine Workspace-Liste (`Hyprland.workspaces` leer, `focusedWorkspace` fehlt).
+  Die Übersicht holt deshalb alles per `hyprctl -j activeworkspace` / `hyprctl -j clients`.
+
+## Übersicht: Maus ruckelt / Rahmen springt über Karten mit Fenstern
+- Ursache 1: Die Fenster-MouseAreas haben das Hover abgefangen → Karte bekam die Maus nicht mit. Fix: HoverHandler auf der Karte.
+- Ursache 2: Live-Aufnahme aller Fenster (ScreencopyView live) kostet Leistung. Fix: `live: false` – ein Bild beim Öffnen (wie hyprexpo).
+
+## Übersicht: Rahmen passt nicht zur Rundung, Wallpaper lädt langsam
+- Rahmen lag im ClippingRectangle und wurde mit abgeschnitten → jetzt eigene Ebene darüber (Karte = Item mit
+  abgeschnittenem Inhalt + Rahmen + Nummer).
+- Das Original-Wallpaper wurde bei jedem Öffnen 9× groß dekodiert → einmal ein 640×360-Vorschaubild per ffmpeg
+  in ~/.cache/overview, danach sofort da (auch für Video-Wallpaper).
