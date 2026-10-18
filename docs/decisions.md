@@ -294,10 +294,13 @@ sofort da. Design wie Bar/Popups: weichgezeichnetes Bildschirm-Foto, Datum über
 
 ## Icons, GTK, GRUB
 
-**WhiteSur für Icons und GTK (Theme `midnight`)** – Papirus (häufigste Wahl) wirkt zu
-flach/bunt, MoreWaita und Colloid gefielen weniger. Bewusst nah am macOS-Look; die anderen
-Farbschemata sorgen für Abwechslung. Qt-Apps und Quickshell bekommen die Icons über
-`QT_QPA_PLATFORMTHEME=qt6ct` (wie bei den meisten). Neuere libadwaita-Apps ignorieren GTK-Themes.
+**Icons: Papirus-Dark** (vorher WhiteSur – zu sehr macOS, z. B. Finder-Icon bei Thunar). Papirus ist unter Ricern
+die häufigste Wahl (Caelestia nutzt es). Die Ordnerfarbe wechselt wie bei Caelestia mit dem Theme (`papirus-folders`
+in theme-switch, ohne Passwort per /etc/sudoers.d/papirus-folders): midnight blue, catppuccin violet,
+tokyo-night indigo, gruvbox paleorange, nord nordic, kanagawa bluegrey, everforest green.
+GTK-Theme für `midnight`: adw-gtk3-dark (wie end-4) mit den Farben aus gtk-colors.css – neutraler GNOME-Look statt
+macOS, GTK3- und GTK4-Programme sehen gleich aus. Rückfall bei fehlendem GTK-Theme ebenfalls adw-gtk3-dark. Qt-Apps und Quickshell bekommen die Icons über
+`QT_QPA_PLATFORMTHEME=qt6ct`. Neuere libadwaita-Apps ignorieren GTK-Themes.
 
 **GRUB ohne Theme** – das WhiteSur-GRUB-Theme war installiert, die Schrift wirkte aber
 pixelig; Inter per `grub-mkfont` war zu viel Aufwand für etwas, das man nur beim Booten sieht.

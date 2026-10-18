@@ -9,10 +9,10 @@ lunar-client
 maplemono-nf-unhinted
 mpvpaper
 nordic-theme
+papirus-folders
 spotify
 ttf-rubik-vf
 visual-studio-code-bin
-whitesur-gtk-theme
 whitesur-icon-theme
 wiremix-git
 yay

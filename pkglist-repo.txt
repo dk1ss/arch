@@ -1,4 +1,5 @@
 7zip
+adw-gtk-theme
 alsa-utils
 awww
 base
@@ -62,6 +63,7 @@ openssh
 os-prober
 pacman-contrib
 pamixer
+papirus-icon-theme
 pipewire-alsa
 pipewire-jack
 pipewire-pulse

@@ -88,6 +88,6 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 1. Pakete aus `docs/packages.md` bzw. `pkglist-repo.txt` / `pkglist-aur.txt` installieren
 2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`), `fonts/lucide.ttf` → `~/.local/share/fonts/`, dann `fc-cache -f`
 3. `system/`-Dateien einzeln prüfen und übernehmen
-4. `theme-switch midnight`, in `qt6ct` Icon-Theme WhiteSur-dark und Schrift Inter setzen
+4. `theme-switch midnight`, in `qt6ct` Icon-Theme Papirus-Dark und Schrift Inter setzen
 
 Keine Passwörter, Schlüssel oder `.psk`-Dateien ins Repo – `.gitignore` schließt sie aus.

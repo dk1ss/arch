@@ -12,7 +12,7 @@ declare -A GTK_THEME_NAME=(
   [nord]="Nordic"
   [tokyo-night]="Tokyonight-Dark"
   [gruvbox]="Gruvbox-Orange-Dark"
-  [midnight]="WhiteSur-Dark"
+  [midnight]="adw-gtk3-dark"
   [kanagawa]="Kanagawa-Dark"
   [everforest]="Everforest-Dark"
 )
@@ -56,13 +56,18 @@ cp "$SRC/cava-colors"       ~/.config/cava/config
 
 # GTK: echtes Theme falls eingetragen, sonst Adwaita + gtk-colors.css als Rückfall
 GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
-# Eingetragenes GTK-Theme nicht installiert? Dann WhiteSur-Dark als neutraler Rückfall
+# Eingetragenes GTK-Theme nicht installiert? Dann adw-gtk3-dark als neutraler Rückfall
 if [ -n "$GTK_NAME" ] && [ ! -d "/usr/share/themes/$GTK_NAME" ] && [ ! -d "$HOME/.themes/$GTK_NAME" ] \
    && [ ! -d "$HOME/.local/share/themes/$GTK_NAME" ]; then
-  GTK_NAME="WhiteSur-Dark"
+  GTK_NAME="adw-gtk3-dark"
 fi
 if [ -n "$GTK_NAME" ]; then
   rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
+  # adw-gtk3 nimmt die Farben des Themes aus gtk-colors.css
+  if [[ "$GTK_NAME" == adw-gtk3* ]] && [ -f "$SRC/gtk-colors.css" ]; then
+    cp "$SRC/gtk-colors.css" ~/.config/gtk-3.0/gtk.css
+    cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
+  fi
 elif [ -f "$SRC/gtk-colors.css" ]; then
   cp "$SRC/gtk-colors.css" ~/.config/gtk-3.0/gtk.css
   cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
@@ -76,6 +81,12 @@ if [ -n "${BTOP_THEME[$choice]:-}" ]; then
   sed -i "s/^color_theme = .*/color_theme = \"${BTOP_THEME[$choice]}\"/" ~/.config/btop/btop.conf 2>/dev/null || true
 fi
 
+# Papirus: Ordnerfarbe passend zum Theme (wie Caelestia). papirus-folders darf ohne Passwort laufen (sudoers).
+declare -A PAPIRUS_COLOR=(
+  [midnight]=blue [catppuccin-mocha]=violet [tokyo-night]=indigo [gruvbox]=paleorange
+  [nord]=nordic [kanagawa]=bluegrey [everforest]=green
+)
+( sudo -n papirus-folders -C "${PAPIRUS_COLOR[$choice]:-blue}" --theme Papirus-Dark >/dev/null 2>&1 & )
 hyprctl reload >/dev/null 2>&1 || true
 
 # "tokyo-night" -> "Tokyo Night" für die Benachrichtigung

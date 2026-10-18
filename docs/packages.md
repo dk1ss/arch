@@ -75,8 +75,8 @@ Autostart (Hyprland): `awww-daemon`, `quickshell`, `quickshell -p ~/.config/quic
 
 | Paket | Zweck |
 |---|---|
-| whitesur-gtk-theme (AUR) | GTK-Theme WhiteSur-Dark für das Theme `midnight` |
-| whitesur-icon-theme (AUR) | Icon-Theme |
+| adw-gtk-theme | GTK-Theme adw-gtk3-dark für das Theme `midnight` (Farben per gtk-colors.css) |
+| papirus-icon-theme, papirus-folders (AUR) | Icon-Theme Papirus-Dark, Ordnerfarbe pro Theme |
 | qt6ct | Qt-Apps/Quickshell nutzen Icons und Schrift (`QT_QPA_PLATFORMTHEME=qt6ct`) |
 | bibata-cursor-theme (AUR) | Cursor |
 | os-prober | Windows im GRUB-Menü |
