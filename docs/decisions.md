@@ -432,3 +432,8 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
   oder Klick auf den roten Punkt in der Bar = stoppen. 60 fps, Systemton (kein Mikrofon), ~/Videos/recordings.
 - Bar: roter, pulsierender Punkt mit Laufzeit rechts vor den Status-Icons (per `qs ipc call bar recStart/recStop`).
 - Danach Benachrichtigung „Recording saved“ mit „Open“ (wie beim Screenshot).
+
+## Schriften einheitlich
+- Oberfläche überall Inter (Bar, Overlays, GTK 11 pt, Qt 10 pt), Monospace überall Maple Mono NF (kitty, Neovim,
+  GTK/Qt-Mono, fontconfig-Alias `monospace`). Vorher: GTK Adwaita Sans/Mono, Qt-Mono = Inter, monospace = FreeMono.
+- Bar: WLAN-Glyphe etwas größer (17 statt 15) und 1 px höher – wirkt sonst neben Bluetooth/Ton kleiner.

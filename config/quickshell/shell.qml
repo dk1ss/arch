@@ -19,6 +19,9 @@ ShellRoot {
         id: item
         property string icon: ""
         property string label: ""
+        // optisch angleichen: manche Lucide-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
+        property int iconSize: 15
+        property real iconShift: 0
         property bool dimmed: false
         // Inline-Komponenten sehen die IDs der Datei nicht – Farben kommen von außen
         property color fg: "white"
@@ -45,10 +48,11 @@ ShellRoot {
             x: 0
             width: 28
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: item.iconShift
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
             font.family: "lucide"
-            font.pixelSize: 15
+            font.pixelSize: item.iconSize
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
         }
@@ -228,7 +232,7 @@ ShellRoot {
         readonly property color accent: "#" + adapter.primary            // Theme-Akzent (heute im Kalender)
         readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
         // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
-        // Glasfarbe kommt vom Theme (colors.json "glass": dunkelste Farbe der Palette, midnight = Schwarz)
+        // Glasfarbe kommt vom Theme (colors.json "glass": dunkelste Farbe der Palette, whitesur = Schwarz)
         readonly property color glassBase: "#" + adapter.glass
         readonly property color glass: Qt.rgba(glassBase.r, glassBase.g, glassBase.b, 0.65)
         readonly property real glassOpen: 0.65                     // Deckkraft bei offener Schublade
@@ -2186,6 +2190,9 @@ ShellRoot {
                           bar.wifiStrength > 50 ? "" :
                           bar.wifiStrength > 25 ? "" : ""
                     dimmed: !bar.wifiConnected
+                    // WLAN-Glyphe ist flach und breit → etwas größer und höher, damit sie neben BT/Ton gleich wirkt
+                    iconSize: 17
+                    iconShift: -1
                     label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
                     onClicked: control.toggle()
                 }
