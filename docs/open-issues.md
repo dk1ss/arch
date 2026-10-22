@@ -68,3 +68,4 @@
 - Qylock entfernt, hyprlock als Lockscreen; Home-Ordner aufgeräumt (alte App-Configs, Caches, Rust/Go, Brave)
 - Standby/Aufwachen mit hyprlock nach Wiki; Freeze nach dem Aufwachen und Sleep-Taste unauffällig
 - Neue Bar (durchgehend, gewölbte Ecken), eigenes SDDM-Theme `glass`, Quickshell-Stil vereinheitlicht (35 % / 12 %)
+- **OSD wieder einbauen** – entfernt, weil es zu verzögert erschien. Beim nächsten Mal die schnelle Variante (Trigger-Datei statt qs ipc) mit Mikrofon stumm und Caps Lock nehmen; alter Stand in ~/rice-trash-osd bzw. im Git-Verlauf.
