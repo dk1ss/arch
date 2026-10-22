@@ -33,7 +33,6 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 |---|---|---|
 | Compositor | Hyprland (Config in Lua) | – |
 | Bar | Quickshell (`quickshell`), durchgehend mit gewölbten Ecken | Autostart, SUPER+Shift+Leertaste blendet sie aus/ein |
-| Lautstärke-/Helligkeits-Popup | Quickshell (`quickshell-osd`) | Autostart; Helligkeit per `qs ipc` von den Tasten |
 | Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
 | App-Launcher | Schublade der Bar (`quickshell/shell.qml`) | SUPER+R |
 | Theme-Picker | Schublade der Bar + `theme-switch` | SUPER+T |
@@ -57,7 +56,7 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | Bootloader | GRUB (Dual-Boot mit Windows) | – |
 
 Quickshell-Instanzen, die bei Bedarf starten, laufen über `toggle-*`-Wrapper in `local/bin/`.
-Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beendet auch OSD und Benachrichtigungen).
+Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beendet auch Overlays und Benachrichtigungen).
 
 ## Themes
 
@@ -74,7 +73,7 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 ## Stil (überall gleich)
 
 - Fläche: Glasfarbe des Themes (`colors.json` → `glass`, midnight Schwarz) mit 65 % – Bar, Schubladen,
-  Launcher, Picker, Power, Keybinds, Benachrichtigungen, OSD und kitty
+  Launcher, Picker, Power, Keybinds, Benachrichtigungen und kitty
 - Rand 1 px `Qt.rgba(1, 1, 1, 0.12)`, Radius 18 (Popups); Bar nur feine Kante unten, Ecken Radius 22
   Squircle (parallel zu den Fenstern: 14 + 8)
 - hyprlock, SDDM und die Abdunklung im Wallpaper-Picker: 35 % Schwarz (nur über dem Wallpaper)

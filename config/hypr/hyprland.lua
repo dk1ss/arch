@@ -44,7 +44,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("sleep 1 && bash -c '~/.local/bin/set-wallpaper --init \"$(cat ~/.local/state/current-wallpaper 2>/dev/null || echo ~/Pictures/wallpapers/img.jpg)\"'")
 	hl.exec_cmd("quickshell")
-	hl.exec_cmd("quickshell -p ~/.config/quickshell-osd")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-notify")
 	hl.exec_cmd("quickshell -p ~/.config/quickshell-overlays")
 	hl.exec_cmd("hypridle")
@@ -311,17 +310,17 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ && qs ipc -p ~/.config/quickshell-osd call osd volume"),
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && qs ipc -p ~/.config/quickshell-osd call osd volume"),
+	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && qs ipc -p ~/.config/quickshell-osd call osd volume"),
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
@@ -329,8 +328,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%+ && qs ipc -p ~/.config/quickshell-osd call osd brightness"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%- && qs ipc -p ~/.config/quickshell-osd call osd brightness"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%-"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -401,7 +400,6 @@ hl.layer_rule({ name = "glass-bar", match = { namespace = "quickshell" }, blur =
 hl.layer_rule({ name = "glass-launcher", match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-theme", match = { namespace = "theme-picker" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-power", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.05 })
-hl.layer_rule({ name = "glass-osd", match = { namespace = "quickshell-osd" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-keybinds", match = { namespace = "keybinds" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-notify", match = { namespace = "quickshell-notify" }, blur = true, ignore_alpha = 0.05 })
 hl.layer_rule({ name = "glass-wallpaper", match = { namespace = "wallpaper-picker" }, blur = true, ignore_alpha = 0.05 })

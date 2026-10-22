@@ -437,3 +437,8 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Oberfläche überall Inter (Bar, Overlays, GTK 11 pt, Qt 10 pt), Monospace überall Maple Mono NF (kitty, Neovim,
   GTK/Qt-Mono, fontconfig-Alias `monospace`). Vorher: GTK Adwaita Sans/Mono, Qt-Mono = Inter, monospace = FreeMono.
 - Bar: WLAN-Glyphe etwas größer (17 statt 15) und 1 px höher – wirkt sonst neben Bluetooth/Ton kleiner.
+
+## Kein OSD
+- Lautstärke-/Helligkeits-OSD (quickshell-osd) entfernt: erschien zu verzögert. Auch die schnellere Variante
+  (Trigger-Datei statt qs ipc) und Mikrofon/Caps-Lock-Anzeigen ausprobiert und verworfen. Lautstärke und
+  Helligkeit sieht man im Kontrollzentrum; viele Setups verzichten ebenfalls auf ein OSD.
