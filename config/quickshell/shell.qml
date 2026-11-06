@@ -20,7 +20,7 @@ ShellRoot {
         property string icon: ""
         property string label: ""
         // optisch angleichen: manche Lucide-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
-        property int iconSize: 15
+        property int iconSize: 19
         property real iconShift: 0
         property bool dimmed: false
         // Inline-Komponenten sehen die IDs der Datei nicht – Farben kommen von außen
@@ -51,7 +51,7 @@ ShellRoot {
             anchors.verticalCenterOffset: item.iconShift
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
-            font.family: "lucide"
+            font.family: "Material Symbols Rounded"
             font.pixelSize: item.iconSize
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
@@ -112,8 +112,9 @@ ShellRoot {
             Text {
                 anchors.centerIn: parent
                 text: tile.icon
-                font.family: "lucide"
-                font.pixelSize: 16
+                font.family: "Material Symbols Rounded"
+                font.variableAxes: ({ "FILL": tile.active ? 1 : 0, "wght": 400 })
+                font.pixelSize: 20
                 color: tile.active && tile.accent.hslLightness > 0.65 ? "#1c1c1e" : "white"
             }
         }
@@ -154,9 +155,9 @@ ShellRoot {
             color: moreArea.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
             Text {
                 anchors.centerIn: parent
-                text: ""   // Lucide: chevron-right
-                font.family: "lucide"
-                font.pixelSize: 14
+                text: "chevron_right"   // Material Symbols: chevron-right
+                font.family: "Material Symbols Rounded"
+                font.pixelSize: 18
                 color: Qt.rgba(tile.fg.r, tile.fg.g, tile.fg.b, 0.6)
             }
             MouseArea { id: moreArea; anchors.fill: parent; hoverEnabled: true; onClicked: tile.more() }
@@ -183,8 +184,8 @@ ShellRoot {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             text: sl.icon
-            font.family: "lucide"
-            font.pixelSize: 16
+            font.family: "Material Symbols Rounded"
+            font.pixelSize: 20
             color: sl.fg
             MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: sl.iconClicked() }
         }
@@ -323,7 +324,7 @@ ShellRoot {
             property string temp: "–"
             property string tempMax: "–"
             property string tempMin: "–"
-            property string weatherIcon: ""   // Lucide: cloud
+            property string weatherIcon: "cloud"   // Material Symbols: cloud
             property string weatherText: "Loading…"
             property real cpu: 0
             property real ram: 0
@@ -334,15 +335,15 @@ ShellRoot {
 
             // WMO-Wettercode -> Lucide-Icon + Text
             function setWeather(c, isDay) {
-                if (c === 0) { weatherIcon = isDay ? "" : ""; weatherText = "Clear" }
-                else if (c <= 2) { weatherIcon = isDay ? "" : ""; weatherText = "Partly cloudy" }
-                else if (c === 3) { weatherIcon = ""; weatherText = "Cloudy" }
-                else if (c === 45 || c === 48) { weatherIcon = ""; weatherText = "Fog" }
-                else if (c >= 51 && c <= 57) { weatherIcon = ""; weatherText = "Drizzle" }
-                else if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) { weatherIcon = ""; weatherText = "Rain" }
-                else if ((c >= 71 && c <= 77) || c === 85 || c === 86) { weatherIcon = ""; weatherText = "Snow" }
-                else if (c >= 95) { weatherIcon = ""; weatherText = "Thunderstorm" }
-                else { weatherIcon = ""; weatherText = "Cloudy" }
+                if (c === 0) { weatherIcon = isDay ? "sunny" : "bedtime"; weatherText = "Clear" }
+                else if (c <= 2) { weatherIcon = isDay ? "partly_cloudy_day" : "partly_cloudy_night"; weatherText = "Partly cloudy" }
+                else if (c === 3) { weatherIcon = "cloud"; weatherText = "Cloudy" }
+                else if (c === 45 || c === 48) { weatherIcon = "foggy"; weatherText = "Fog" }
+                else if (c >= 51 && c <= 57) { weatherIcon = "rainy_light"; weatherText = "Drizzle" }
+                else if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) { weatherIcon = "rainy"; weatherText = "Rain" }
+                else if ((c >= 71 && c <= 77) || c === 85 || c === 86) { weatherIcon = "weather_snowy"; weatherText = "Snow" }
+                else if (c >= 95) { weatherIcon = "thunderstorm"; weatherText = "Thunderstorm" }
+                else { weatherIcon = "cloud"; weatherText = "Cloudy" }
             }
         }
 
@@ -928,9 +929,9 @@ ShellRoot {
                         spacing: 10
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: launch.mode === "theme" ? "\ue1dd" : launch.mode === "clip" ? "\ue085" : "\ue151"   // Lucide: palette / clipboard / search
-                            font.family: "lucide"
-                            font.pixelSize: 14
+                            text: launch.mode === "theme" ? "\ue1dd" : launch.mode === "clip" ? "\ue085" : "\ue151"   // Material Symbols: palette / clipboard / search
+                            font.family: "Material Symbols Rounded"
+                            font.pixelSize: 18
                             color: pal.fgDim
                         }
                         TextInput {
@@ -1102,9 +1103,9 @@ ShellRoot {
                             anchors.right: parent.right
                             anchors.rightMargin: 14
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "\ue06c"   // Lucide: check
-                            font.family: "lucide"
-                            font.pixelSize: 14
+                            text: "\ue06c"   // Material Symbols: check
+                            font.family: "Material Symbols Rounded"
+                            font.pixelSize: 18
                             color: pal.accent
                         }
 
@@ -1189,7 +1190,7 @@ ShellRoot {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 2
                             Repeater {
-                                model: [{ icon: "", dir: -1 }, { icon: "", dir: 1 }]   // Lucide: chevron-left / chevron-right
+                                model: [{ icon: "chevron_left", dir: -1 }, { icon: "chevron_right", dir: 1 }]   // Material Symbols: chevron-left / chevron-right
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: 24; height: 24; radius: 7
@@ -1197,8 +1198,8 @@ ShellRoot {
                                     Text {
                                         anchors.centerIn: parent
                                         text: parent.modelData.icon
-                                        font.family: "lucide"
-                                        font.pixelSize: 16
+                                        font.family: "Material Symbols Rounded"
+                                        font.pixelSize: 20
                                         color: pal.fg
                                     }
                                     MouseArea {
@@ -1315,8 +1316,8 @@ ShellRoot {
                             Text {
                                 x: 14; y: 12
                                 text: dash.weatherIcon
-                                font.family: "lucide"
-                                font.pixelSize: 26
+                                font.family: "Material Symbols Rounded"
+                                font.pixelSize: 32
                                 color: pal.fg
                             }
                             Text {
@@ -1363,10 +1364,10 @@ ShellRoot {
                                 anchors.margins: 13
                                 spacing: 9
                                 Repeater {
-                                    // Lucide: cpu / memory-stick / hard-drive
-                                    model: [{ icon: "", key: "cpu" },
-                                            { icon: "", key: "ram" },
-                                            { icon: "", key: "disk" }]
+                                    // Material Symbols: cpu / memory-stick / hard-drive
+                                    model: [{ icon: "memory", key: "cpu" },
+                                            { icon: "memory_alt", key: "ram" },
+                                            { icon: "hard_drive", key: "disk" }]
                                     delegate: Item {
                                         id: sysRow
                                         required property var modelData
@@ -1377,8 +1378,8 @@ ShellRoot {
                                             id: sysIcon
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: sysRow.modelData.icon
-                                            font.family: "lucide"
-                                            font.pixelSize: 13
+                                            font.family: "Material Symbols Rounded"
+                                            font.pixelSize: 16
                                             color: pal.fgDim
                                         }
                                         Rectangle {
@@ -1431,9 +1432,9 @@ ShellRoot {
                             Text {
                                 anchors.centerIn: parent
                                 visible: dashArtImg.status !== Image.Ready
-                                text: ""   // Lucide: music
-                                font.family: "lucide"
-                                font.pixelSize: 26
+                                text: "music_note"   // Material Symbols: music
+                                font.family: "Material Symbols Rounded"
+                                font.pixelSize: 32
                                 color: pal.fgDim
                             }
                             Image {
@@ -1498,12 +1499,12 @@ ShellRoot {
                                         color: dmArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
                                         Text {
                                             anchors.centerIn: parent
-                                            // Lucide: skip-back / play / pause / skip-forward
-                                            text: dmBtn.modelData === "prev" ? ""
-                                                : dmBtn.modelData === "next" ? ""
-                                                : (bar.player?.isPlaying ? "" : "")
-                                            font.family: "lucide"
-                                            font.pixelSize: dmBtn.modelData === "toggle" ? 18 : 15
+                                            // Material Symbols: skip-back / play / pause / skip-forward
+                                            text: dmBtn.modelData === "prev" ? "skip_previous"
+                                                : dmBtn.modelData === "next" ? "skip_next"
+                                                : (bar.player?.isPlaying ? "pause" : "play_arrow")
+                                            font.family: "Material Symbols Rounded"
+                                            font.pixelSize: dmBtn.modelData === "toggle" ? 22 : 19
                                             color: pal.fg
                                         }
                                         MouseArea {
@@ -1593,9 +1594,9 @@ ShellRoot {
                                 spacing: 6
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "\ue0b2"   // Lucide: download
-                                    font.family: "lucide"
-                                    font.pixelSize: 13
+                                    text: "\ue0b2"   // Material Symbols: download
+                                    font.family: "Material Symbols Rounded"
+                                    font.pixelSize: 16
                                     color: pal.accent
                                 }
                                 Text {
@@ -1616,7 +1617,7 @@ ShellRoot {
                             }
                         }
                         Repeater {
-                            // Lucide: lock / power – Power klappt darunter die Reihe mit den Aktionen auf
+                            // Material Symbols: lock / power – Power klappt darunter die Reihe mit den Aktionen auf
                             model: [{ icon: "\ue10b", power: false }, { icon: "\ue140", power: true }]
                             delegate: Rectangle {
                                 id: hdrBtn
@@ -1628,8 +1629,8 @@ ShellRoot {
                                 Text {
                                     anchors.centerIn: parent
                                     text: hdrBtn.modelData.icon
-                                    font.family: "lucide"
-                                    font.pixelSize: 14
+                                    font.family: "Material Symbols Rounded"
+                                    font.pixelSize: 18
                                     color: hdrBtn.on ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white") : pal.fg
                                 }
                                 MouseArea {
@@ -1664,7 +1665,7 @@ ShellRoot {
                         opacity: Math.min(1, parent.height / 62 * 1.5)
                         Repeater {
                             // Wie GNOME: Sperren hat seinen eigenen Knopf in der Kopfzeile, hier nur der Rest.
-                            // Lucide: moon / rotate-ccw / power / log-out
+                            // Material Symbols: moon / rotate-ccw / power / log-out
                             model: [{ icon: "\ue11e", label: "Sleep",    cmd: "systemctl suspend" },
                                     { icon: "\ue148", label: "Restart",  cmd: "systemctl reboot" },
                                     { icon: "\ue140", label: "Shut down", cmd: "systemctl poweroff" },
@@ -1683,8 +1684,8 @@ ShellRoot {
                                     Text {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: pBtn.modelData.icon
-                                        font.family: "lucide"
-                                        font.pixelSize: 16
+                                        font.family: "Material Symbols Rounded"
+                                        font.pixelSize: 20
                                         color: pal.fg
                                     }
                                     Text {
@@ -1717,7 +1718,7 @@ ShellRoot {
                     CcTile {
                         width: parent.tileW
                         fg: pal.fg; accent: pal.accent
-                        icon: bar.wifiPowered ? "" : ""
+                        icon: bar.wifiPowered ? "wifi" : "wifi_off"
                         title: "Wi-Fi"
                         subtitle: !bar.wifiPowered ? "Off" : (bar.wifiConnected ? bar.wifiSsid : "Not connected")
                         active: bar.wifiPowered
@@ -1732,7 +1733,7 @@ ShellRoot {
                     CcTile {
                         width: parent.tileW
                         fg: pal.fg; accent: pal.accent
-                        icon: bar.btEnabled ? (bar.btDevice ? "" : "") : ""
+                        icon: bar.btEnabled ? (bar.btDevice ? "bluetooth_connected" : "bluetooth") : "bluetooth_disabled"
                         title: "Bluetooth"
                         subtitle: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
                         active: bar.btEnabled
@@ -1743,7 +1744,7 @@ ShellRoot {
                     CcTile {
                         width: parent.tileW
                         fg: pal.fg; accent: pal.accent
-                        icon: bar.dnd ? "" : ""   // Lucide: bell-off / bell
+                        icon: bar.dnd ? "notifications_off" : "notifications"   // Material Symbols: bell-off / bell
                         title: "Do Not Disturb"
                         subtitle: bar.dnd ? "On" : "Off"
                         active: bar.dnd
@@ -1752,7 +1753,7 @@ ShellRoot {
                     CcTile {
                         width: parent.tileW
                         fg: pal.fg; accent: pal.accent
-                        icon: ""   // Lucide: moon
+                        icon: "nightlight"   // Material: nightlight
                         title: "Night Light"
                         subtitle: bar.nightLight ? "On" : "Off"
                         active: bar.nightLight
@@ -1766,7 +1767,7 @@ ShellRoot {
                     width: parent.width
                     spacing: 6
                     Repeater {
-                        // Lucide: leaf / scale / zap
+                        // Material Symbols: leaf / scale / zap
                         model: [{ p: PowerProfile.PowerSaver, icon: "\ue2de", name: "Saver" },
                                 { p: PowerProfile.Balanced, icon: "\ue212", name: "Balanced" },
                                 { p: PowerProfile.Performance, icon: "\ue1b4", name: "Performance" }]
@@ -1786,8 +1787,9 @@ ShellRoot {
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: seg.modelData.icon
-                                    font.family: "lucide"
-                                    font.pixelSize: 13
+                                    font.family: "Material Symbols Rounded"
+                                    font.variableAxes: ({ "FILL": seg.sel ? 1 : 0, "wght": 400 })
+                                    font.pixelSize: 16
                                     color: seg.ink
                                 }
                                 Text {
@@ -1813,8 +1815,8 @@ ShellRoot {
                 CcSlider {
                     width: parent.width
                     fg: pal.fg; accent: pal.accent
-                    // Lucide: volume-x / volume-2
-                    icon: bar.muted ? "" : ""
+                    // Material Symbols: volume-x / volume-2
+                    icon: bar.muted ? "volume_off" : "volume_up"
                     value: bar.muted ? 0 : bar.volumePct / 100
                     onMoved: (v) => { if (bar.sink?.audio) { bar.sink.audio.muted = false; bar.sink.audio.volume = v } }
                     onIconClicked: if (bar.sink?.audio) bar.sink.audio.muted = !bar.sink.audio.muted
@@ -1822,8 +1824,8 @@ ShellRoot {
                 CcSlider {
                     width: parent.width
                     fg: pal.fg; accent: pal.accent
-                    // Lucide: sun-dim / sun
-                    icon: bar.brightness < 0.5 ? "" : ""
+                    // Material Symbols: sun-dim / sun
+                    icon: bar.brightness < 0.5 ? "brightness_low" : "brightness_high"
                     value: bar.brightness
                     onMoved: (v) => bar.setBrightness(v)
                 }
@@ -1904,9 +1906,9 @@ ShellRoot {
                             Text {
                                 anchors.centerIn: parent
                                 visible: hImg.status !== Image.Ready
-                                text: ""   // Lucide: bell
-                                font.family: "lucide"
-                                font.pixelSize: 14
+                                text: "notifications"   // Material Symbols: bell
+                                font.family: "Material Symbols Rounded"
+                                font.pixelSize: 18
                                 color: pal.fgDim
                             }
                             Image {
@@ -2184,15 +2186,12 @@ ShellRoot {
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
-                    // Lucide: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
-                    icon: !bar.wifiConnected ? "" :
-                          bar.wifiStrength > 75 ? "" :
-                          bar.wifiStrength > 50 ? "" :
-                          bar.wifiStrength > 25 ? "" : ""
+                    // Material Symbols: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
+                    icon: !bar.wifiConnected ? "wifi_off" :
+                          bar.wifiStrength > 75 ? "wifi" :
+                          bar.wifiStrength > 50 ? "network_wifi_3_bar" :
+                          bar.wifiStrength > 25 ? "network_wifi_2_bar" : "network_wifi_1_bar"
                     dimmed: !bar.wifiConnected
-                    // WLAN-Glyphe ist flach und breit → etwas größer und höher, damit sie neben BT/Ton gleich wirkt
-                    iconSize: 17
-                    iconShift: -1
                     label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
                     onClicked: control.toggle()
                 }
@@ -2201,9 +2200,9 @@ ShellRoot {
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
-                    // Lucide: bluetooth-off / bluetooth-connected / bluetooth
-                    icon: !bar.btEnabled ? "" :
-                          bar.btDevice ? "" : ""
+                    // Material Symbols: bluetooth-off / bluetooth-connected / bluetooth
+                    icon: !bar.btEnabled ? "bluetooth_disabled" :
+                          bar.btDevice ? "bluetooth_connected" : "bluetooth"
                     dimmed: !bar.btEnabled
                     label: !bar.btEnabled ? "Off" : (bar.btDevice ? bar.btDevice.name : "On")
                     onClicked: control.toggle()
@@ -2213,10 +2212,10 @@ ShellRoot {
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
-                    // Lucide: volume-x / volume / volume-1 / volume-2
-                    icon: bar.muted ? "" :
-                          bar.volumePct === 0 ? "" :
-                          bar.volumePct < 50 ? "" : ""
+                    // Material Symbols: volume-x / volume / volume-1 / volume-2
+                    icon: bar.muted ? "volume_off" :
+                          bar.volumePct === 0 ? "volume_mute" :
+                          bar.volumePct < 50 ? "volume_down" : "volume_up"
                     dimmed: bar.muted
                     label: bar.muted ? "Muted" : bar.volumePct + "%"
                     onClicked: control.toggle()

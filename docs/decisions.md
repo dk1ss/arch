@@ -428,3 +428,21 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Lautstärke-/Helligkeits-OSD (quickshell-osd) entfernt: erschien zu verzögert. Auch die schnellere Variante
   (Trigger-Datei statt qs ipc) und Mikrofon/Caps-Lock-Anzeigen ausprobiert und verworfen. Lautstärke und
   Helligkeit sieht man im Kontrollzentrum; viele Setups verzichten ebenfalls auf ein OSD.
+
+## Oberflächen-Icons: Material Symbols Rounded
+- Statt Lucide wie bei end-4 und Caelestia (unter Quickshell-Ricern am verbreitetsten). Schrift aus dem AUR:
+  ttf-material-symbols-variable-git. Icons per Name (Ligatur), z. B. `text: "wifi"`, Strichstärke 400.
+- Aktive Kacheln (WLAN, Bluetooth, Nicht stören, Nachtlicht) und das gewählte Energieprofil zeigen das Icon
+  gefüllt (`font.variableAxes: { "FILL": 1 }`), inaktiv nur als Umriss.
+- Material-Glyphen haben mehr Innenabstand → Icon-Größen ca. 25 % größer als vorher bei Lucide.
+  Die WLAN-Sonderbehandlung (größer, 1 px höher) entfällt.
+- App-/Ordner-Icons bleiben Papirus-Dark.
+
+## Oberflächen-Icons: Material Symbols Rounded
+- Statt Lucide wie bei end-4 und Caelestia (unter Quickshell-Ricern am verbreitetsten). Schrift aus dem AUR:
+  ttf-material-symbols-variable-git. Icons per Name (Ligatur), z. B. `text: "wifi"`, Strichstärke 400.
+- Aktive Kacheln (WLAN, Bluetooth, Nicht stören, Nachtlicht) und das gewählte Energieprofil zeigen das Icon
+  gefüllt (`font.variableAxes: { "FILL": 1 }`), inaktiv nur als Umriss.
+- Material-Glyphen haben mehr Innenabstand → Icon-Größen ca. 25 % größer als vorher bei Lucide.
+  Die WLAN-Sonderbehandlung (größer, 1 px höher) entfällt.
+- App-/Ordner-Icons bleiben Papirus-Dark.

@@ -11,6 +11,7 @@ mpvpaper
 nordic-theme
 papirus-folders
 spotify
+ttf-material-symbols-variable-git
 ttf-rubik-vf
 visual-studio-code-bin
 whitesur-icon-theme
