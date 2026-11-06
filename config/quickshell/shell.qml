@@ -2189,6 +2189,7 @@ ShellRoot {
                     fg: pal.fg
                     hoverColor: pal.hover
                     // Material Symbols: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
+                    iconSize: 15   // WLAN-Glyphe ist sehr breit
                     icon: !bar.wifiConnected ? "wifi_off" :
                           bar.wifiStrength > 75 ? "wifi" :
                           bar.wifiStrength > 50 ? "network_wifi_3_bar" :
@@ -2215,6 +2216,7 @@ ShellRoot {
                     fg: pal.fg
                     hoverColor: pal.hover
                     // Material Symbols: volume-x / volume / volume-1 / volume-2
+                    iconSize: 19   // Lautstärke-Glyphe ist klein
                     icon: bar.muted ? "volume_off" :
                           bar.volumePct === 0 ? "volume_mute" :
                           bar.volumePct < 50 ? "volume_down" : "volume_up"
