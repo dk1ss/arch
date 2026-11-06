@@ -335,7 +335,7 @@ ShellRoot {
             property real prevIdle: 0
             property real prevTotal: 0
 
-            // WMO-Wettercode -> Lucide-Icon + Text
+            // WMO-Wettercode -> Material-Icon + Text
             function setWeather(c, isDay) {
                 if (c === 0) { weatherIcon = isDay ? "sunny" : "bedtime"; weatherText = "Clear" }
                 else if (c <= 2) { weatherIcon = isDay ? "partly_cloudy_day" : "partly_cloudy_night"; weatherText = "Partly cloudy" }
@@ -931,7 +931,7 @@ ShellRoot {
                         spacing: 10
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: launch.mode === "theme" ? "\ue1dd" : launch.mode === "clip" ? "\ue085" : "\ue151"   // Material Symbols: palette / clipboard / search
+                            text: launch.mode === "theme" ? "palette" : launch.mode === "clip" ? "content_paste" : "search"   // Material Symbols: palette / clipboard / search
                             font.family: "Material Symbols Rounded"
                             font.pixelSize: 18
                             color: pal.fgDim
@@ -1105,7 +1105,7 @@ ShellRoot {
                             anchors.right: parent.right
                             anchors.rightMargin: 14
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "\ue06c"   // Material Symbols: check
+                            text: "check"   // Material Symbols: check
                             font.family: "Material Symbols Rounded"
                             font.pixelSize: 18
                             color: pal.accent
@@ -1596,7 +1596,7 @@ ShellRoot {
                                 spacing: 6
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "\ue0b2"   // Material Symbols: download
+                                    text: "download"   // Material Symbols: download
                                     font.family: "Material Symbols Rounded"
                                     font.pixelSize: 16
                                     color: pal.accent
@@ -1620,7 +1620,7 @@ ShellRoot {
                         }
                         Repeater {
                             // Material Symbols: lock / power – Power klappt darunter die Reihe mit den Aktionen auf
-                            model: [{ icon: "\ue10b", power: false }, { icon: "\ue140", power: true }]
+                            model: [{ icon: "lock", power: false }, { icon: "power_settings_new", power: true }]
                             delegate: Rectangle {
                                 id: hdrBtn
                                 required property var modelData
@@ -1668,10 +1668,10 @@ ShellRoot {
                         Repeater {
                             // Wie GNOME: Sperren hat seinen eigenen Knopf in der Kopfzeile, hier nur der Rest.
                             // Material Symbols: moon / rotate-ccw / power / log-out
-                            model: [{ icon: "\ue11e", label: "Sleep",    cmd: "systemctl suspend" },
-                                    { icon: "\ue148", label: "Restart",  cmd: "systemctl reboot" },
-                                    { icon: "\ue140", label: "Shut down", cmd: "systemctl poweroff" },
-                                    { icon: "\ue10e", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" }]
+                            model: [{ icon: "bedtime", label: "Sleep",    cmd: "systemctl suspend" },
+                                    { icon: "restart_alt", label: "Restart",  cmd: "systemctl reboot" },
+                                    { icon: "power_settings_new", label: "Shut down", cmd: "systemctl poweroff" },
+                                    { icon: "logout", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" }]
                             delegate: Rectangle {
                                 id: pBtn
                                 required property var modelData
@@ -1770,9 +1770,9 @@ ShellRoot {
                     spacing: 6
                     Repeater {
                         // Material Symbols: leaf / scale / zap
-                        model: [{ p: PowerProfile.PowerSaver, icon: "\ue2de", name: "Saver" },
-                                { p: PowerProfile.Balanced, icon: "\ue212", name: "Balanced" },
-                                { p: PowerProfile.Performance, icon: "\ue1b4", name: "Performance" }]
+                        model: [{ p: PowerProfile.PowerSaver, icon: "eco", name: "Saver" },
+                                { p: PowerProfile.Balanced, icon: "balance", name: "Balanced" },
+                                { p: PowerProfile.Performance, icon: "bolt", name: "Performance" }]
                         delegate: Rectangle {
                             id: seg
                             required property var modelData

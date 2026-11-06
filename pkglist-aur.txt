@@ -1,3 +1,4 @@
+ai.storyteller.artcraft-launcher
 bibata-cursor-theme
 btop-theme-catppuccin
 calcure
