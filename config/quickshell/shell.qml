@@ -20,7 +20,7 @@ ShellRoot {
         property string icon: ""
         property string label: ""
         // optisch angleichen: manche Lucide-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
-        property int iconSize: 19
+        property int iconSize: 18
         property real iconShift: 0
         property bool dimmed: false
         // Inline-Komponenten sehen die IDs der Datei nicht – Farben kommen von außen
@@ -52,6 +52,8 @@ ShellRoot {
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
             font.family: "Material Symbols Rounded"
+            // Statusleiste: etwas leichter und auf kleine Größen optimiert, damit WLAN nicht dominiert
+            font.variableAxes: ({ "wght": 350, "opsz": 20 })
             font.pixelSize: item.iconSize
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
