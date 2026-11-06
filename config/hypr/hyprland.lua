@@ -420,9 +420,6 @@ hl.animation({ leaf = "workspacesIn", enabled = true, speed = 4.5, bezier = "emp
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 4.5, bezier = "emphasized", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "emphasized", style = "slidevert" })
 
--- Workspace-Übersicht
-hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.local/bin/toggle-overview"))
-hl.layer_rule({ name = "glass-overview", match = { namespace = "overview" }, blur = true, ignore_alpha = 0.05 })
 
 -- Zwischenablage (Schublade der Bar)
 

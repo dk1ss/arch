@@ -16,5 +16,4 @@ visual-studio-code-bin
 whitesur-icon-theme
 wiremix-git
 yay
-yay-debug
 zen-browser-bin

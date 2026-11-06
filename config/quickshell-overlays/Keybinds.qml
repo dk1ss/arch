@@ -58,7 +58,6 @@ import Quickshell.Io
                 { title: "Workspaces", items: [
                     { keys: ["Super", "1–0"], label: "Switch" },
                     { keys: ["Super", "Shift", "1–0"], label: "Move window to" },
-                    { keys: ["Super", "Tab"], label: "Overview" },
                     { keys: ["Super", "S"], label: "Scratchpad" },
                     { keys: ["Super", "Shift", "S"], label: "Move to scratchpad" },
                     { keys: ["3 fingers"], label: "Swipe to switch" }

@@ -40,7 +40,6 @@ in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die m
 | Power-Menü | Reihe im Kontrollzentrum (Power-Knopf) | – |
 | Zwischenablage | cliphist + Schublade der Bar | SUPER+V |
 | Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
-| Workspace-Übersicht | Quickshell (`quickshell-overview`) | SUPER+Tab |
 | Lockscreen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatisch über hypridle |
 | Leerlauf | hypridle: 5 min dimmen, 6 min sperren, 6,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
 | Login | SDDM, eigenes Theme `glass` im Stil von hyprlock (`sddm/`) | `sddm/install.sh` |

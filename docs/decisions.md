@@ -384,20 +384,6 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
   die toggle-Skripte schließen vorher offene Overlays → immer nur eins offen.
 - Nur Apps, keine `/`-Befehle oder Rechner (ausprobiert, gefiel nicht).
 
-## Workspace-Übersicht (SUPER+Tab)
-- Wie bei den meisten Hyprland-Setups (hyprexpo, end-4, Caelestia): eigene Quickshell-Instanz
-  `quickshell-overview`, per `toggle-overview` gestartet/beendet. Belegte Workspaces nebeneinander als
-  Mini-Bildschirme mit Wallpaper und Live-Vorschau (ScreencopyView) der Fenster an ihrer echten Position.
-- 3×3-Raster mit Workspaces 1–9 über den ganzen Platz unter der Bar (Bar bleibt sichtbar, wie end-4/hyprexpo).
-  Hintergrund wie beim Wallpaper-Picker: 35 % Schwarz + Hyprland-Blur (einheitlich). Fenster bekommen
-  eine Glasfläche hinterlegt (kitty ist durchsichtig). Rahmen: aktiver Workspace = Akzentfarbe, unter Maus/Tastatur =
-  dezent weiß. Rundung 14 wie die Fenster. Karten ohne Wallpaper (dunkles Glas) – gefällt so. Fenster-Umriss nur beim Drüberfahren.
-- Immer alle Workspaces (1–9) zeigen, auch leere: so machen es hyprexpo und end-4; nur belegte zeigt GNOME.
-  Andere Stile per `style`: "grid" (5×2 auf Glas), "gnome" (nur belegte).
-- Daten per `hyprctl -j` (siehe fixes.md), Befehle in Lua-Schreibweise. Fenster ziehen = erst fokussieren,
-  dann `hl.dsp.window.move({ workspace, follow = false })`.
-- Nur Workspaces auswählen (Klick, Pfeiltasten + Enter, 1–9) – Fenster sind reine Vorschau wie bei hyprexpo.
-
 ## Overlays in einem Quickshell (schnell)
 - Wie end-4/Caelestia: Wallpaper-Picker, Keybinds, Power-Menü und Übersicht laufen als
   Module in **einem** Quickshell (`~/.config/quickshell-overlays`, Autostart in hyprland.lua). Die toggle-Skripte

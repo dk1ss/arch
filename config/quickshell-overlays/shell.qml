@@ -20,5 +20,4 @@ ShellRoot {
 
     LazyLoader { active: shell.active === "wallpaper"; Wallpaper { onCloseRequested: shell.active = "" } }
     LazyLoader { active: shell.active === "keybinds";  Keybinds  { onCloseRequested: shell.active = "" } }
-    LazyLoader { active: shell.active === "overview";  Overview  { onCloseRequested: shell.active = "" } }
 }
