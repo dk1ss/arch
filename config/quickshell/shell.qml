@@ -2040,8 +2040,7 @@ ShellRoot {
                             text: slot.wsId
                             font.family: "sans-serif"
                             font.pixelSize: 13
-                            font.weight: slot.isActive ? Font.DemiBold : Font.Medium
-                            font.features: { "tnum": 1 }
+                            font.weight: Font.Medium
                             color: slot.isUrgent ? "#ff9500" :
                                    slot.isActive ? pal.fg :
                                    slot.ws ? pal.fgDim : pal.fgFaint
@@ -2106,8 +2105,7 @@ ShellRoot {
                         text: Qt.formatDateTime(clock.date, "hh:mm")
                         font.family: "sans-serif"
                         font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                        font.features: { "tnum": 1 }
+                        font.weight: Font.Medium
                         color: pal.fg
                     }
                 }
@@ -2188,12 +2186,11 @@ ShellRoot {
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
-                    // Material Symbols: wifi-off / wifi / wifi-high / wifi-low / wifi-zero
+                    // Material Symbols: wifi_off / wifi / wifi_2_bar / wifi_1_bar (immer Bogen-Stil)
                     iconSize: 15   // WLAN-Glyphe ist sehr breit
                     icon: !bar.wifiConnected ? "wifi_off" :
-                          bar.wifiStrength > 75 ? "wifi" :
-                          bar.wifiStrength > 50 ? "network_wifi_3_bar" :
-                          bar.wifiStrength > 25 ? "network_wifi_2_bar" : "network_wifi_1_bar"
+                          bar.wifiStrength > 66 ? "wifi" :
+                          bar.wifiStrength > 33 ? "wifi_2_bar" : "wifi_1_bar"
                     dimmed: !bar.wifiConnected
                     label: bar.wifiConnected ? bar.wifiSsid : "Disconnected"
                     onClicked: control.toggle()
@@ -2339,8 +2336,7 @@ ShellRoot {
                             text: Qt.formatDateTime(clock.date, "hh:mm")
                             font.family: "sans-serif"
                             font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                            font.features: { "tnum": 1 }
+                            font.weight: Font.Medium
                             color: pal.fg
                         }
                     }
