@@ -1859,9 +1859,9 @@ ShellRoot {
                                     Text {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: pBtn.modelData.label
-                                        color: pal.fgDim
+                                        color: pal.fg
                                         font.family: "sans-serif"
-                                        font.pixelSize: 11
+                                        font.pixelSize: 12
                                         font.weight: Font.Medium
                                     }
                                 }
