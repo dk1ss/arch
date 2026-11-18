@@ -16,6 +16,7 @@ dhcpcd
 discord
 dosfstools
 efibootmgr
+evtest
 fastfetch
 fd
 ffmpegthumbnailer
@@ -91,6 +92,7 @@ tumbler
 unzip
 upower
 vulkan-intel
+wev
 wireplumber
 wl-clipboard
 wpa_supplicant

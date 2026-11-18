@@ -328,8 +328,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n150 -m set 5%+ > \"$XDG_RUNTIME_DIR/osd-brightness\""), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n150 -m set 5%- > \"$XDG_RUNTIME_DIR/osd-brightness\""), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -426,3 +426,7 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "e
 -- Bildschirmaufnahme (nochmal drücken = stoppen)
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/record"))
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/record --full"))
+
+-- OSD für die Feststelltaste: Taste wird nicht abgefangen (non_consuming), nach dem Loslassen
+-- landet der Zustand in einer Datei, die die Bar beobachtet
+hl.bind("Caps_Lock", hl.dsp.exec_cmd([[hyprctl devices -j | jq -r '.keyboards[] | select(.main) | .capsLock' > "$XDG_RUNTIME_DIR/osd-caps"]]), { non_consuming = true, release = true, ignore_mods = true })

@@ -52,8 +52,9 @@ ShellRoot {
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
             font.family: "Material Symbols Rounded"
-            // Statusleiste: etwas leichter und auf kleine Größen optimiert, damit WLAN nicht dominiert
-            font.variableAxes: ({ "wght": 350, "opsz": 20 })
+            // Überall gleich: Linien-Icons, kräftig (wght 500)
+            font.variableAxes: ({ "FILL": 0, "wght": 500 })
+            renderType: Text.NativeRendering   // sonst Löcher in überlappenden Formen (Lautsprecher)
             font.pixelSize: item.iconSize
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
@@ -115,7 +116,8 @@ ShellRoot {
                 anchors.centerIn: parent
                 text: tile.icon
                 font.family: "Material Symbols Rounded"
-                font.variableAxes: ({ "FILL": tile.active ? 1 : 0, "wght": 400 })
+                font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                renderType: Text.NativeRendering
                 font.pixelSize: 20
                 color: tile.active && tile.accent.hslLightness > 0.65 ? "#1c1c1e" : "white"
             }
@@ -159,6 +161,8 @@ ShellRoot {
                 anchors.centerIn: parent
                 text: "chevron_right"   // Material Symbols: chevron-right
                 font.family: "Material Symbols Rounded"
+                font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                renderType: Text.NativeRendering
                 font.pixelSize: 18
                 color: Qt.rgba(tile.fg.r, tile.fg.g, tile.fg.b, 0.6)
             }
@@ -187,6 +191,8 @@ ShellRoot {
             horizontalAlignment: Text.AlignHCenter
             text: sl.icon
             font.family: "Material Symbols Rounded"
+            font.variableAxes: ({ "FILL": 0, "wght": 500 })
+            renderType: Text.NativeRendering
             font.pixelSize: 20
             color: sl.fg
             MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: sl.iconClicked() }
@@ -461,6 +467,40 @@ ShellRoot {
             }
         }
         Timer { id: openingDone; interval: 280; onTriggered: launch.opening = false }
+
+        // --- OSD: Lautstärke, Mikrofon, Helligkeit, Feststelltaste ---
+        // Kleine Schublade mittig unter der Uhr, verschwindet nach 1,5 s. Kein eigener Prozess pro Tastendruck:
+        // Lautstärke und Mikrofon kommen direkt von PipeWire, Helligkeit und Feststelltaste über kleine Dateien
+        // in $XDG_RUNTIME_DIR, die die Keybinds in hyprland.lua schreiben.
+        QtObject {
+            id: osd
+            property bool open: false
+            property string icon: "volume_up"
+            property real value: 0            // 0..1 für den Balken
+            property string valueText: ""     // rechts neben dem Balken ("45%", "Muted")
+            property string label: ""         // statt Balken: nur Text (Mikrofon, Feststelltaste)
+            property bool dim: false          // Icon abgeblendet (z. B. Feststelltaste aus)
+            property bool ready: false        // erst kurz nach dem Start, sonst blitzt es beim Laden auf
+            readonly property real width: 260
+            readonly property real fullH: 48
+            // Offene Schubladen haben Vorrang (Kontrollzentrum hat eigene Regler -> sonst doppelt)
+            readonly property bool blocked: calendar.open || launch.open || control.open
+            property real drawerH: open && !blocked ? fullH : 0
+            // Öffnet sich Dashboard/Launcher, verschwindet das OSD sofort und die Schublade wächst an seiner Stelle
+            Behavior on drawerH { enabled: !(calendar.open || launch.open); NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            function show(ic, v, vt, l, d) {
+                if (!ready || blocked) return
+                icon = ic; value = v; valueText = vt; label = l; dim = d ?? false
+                open = true
+                osdHide.restart()
+            }
+        }
+        Timer { id: osdHide; interval: 1500; onTriggered: osd.open = false }
+        Timer { interval: 2000; running: true; onTriggered: osd.ready = true }
+        // Geht eine Schublade auf, ist das OSD erledigt (sonst taucht es danach nochmal auf)
+        Connections { target: calendar; function onOpenChanged() { if (calendar.open) osd.open = false } }
+        Connections { target: launch; function onOpenChanged() { if (launch.open) osd.open = false } }
+        Connections { target: control; function onOpenChanged() { if (control.open) osd.open = false } }
         // Fokus erst setzen, wenn das Fenster die Tastatur hat
         Timer { id: launchFocus; interval: 30; onTriggered: launchInput.forceActiveFocus() }
 
@@ -640,16 +680,38 @@ ShellRoot {
         Process {
             id: brightnessRead
             command: ["brightnessctl", "-m"]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const m = text.trim().split(",")     // gerät,klasse,aktuell,prozent%,maximum
-                    if (m.length < 5) return
-                    const cur = parseInt(m[2]), max = parseInt(m[4])
-                    if (!max) return
-                    bar.brightnessMax = max
-                    const p = Math.pow(cur / max, 1 / 4), pMin = Math.pow(150 / max, 1 / 4)
-                    bar.brightness = Math.max(0, Math.min(1, (p - pMin) / (1 - pMin)))
-                }
+            stdout: StdioCollector { onStreamFinished: bar.applyBrightness(text) }
+        }
+        // Ausgabe von "brightnessctl -m" auswerten: gerät,klasse,aktuell,prozent%,maximum
+        function applyBrightness(t) {
+            const m = t.trim().split("\n")[0].split(",")
+            if (m.length < 5) return false
+            const cur = parseInt(m[2]), max = parseInt(m[4])
+            if (!max) return false
+            bar.brightnessMax = max
+            const p = Math.pow(cur / max, 1 / 4), pMin = Math.pow(150 / max, 1 / 4)
+            bar.brightness = Math.max(0, Math.min(1, (p - pMin) / (1 - pMin)))
+            return true
+        }
+        // Helligkeitstasten schreiben "brightnessctl -m" hierhin -> OSD
+        FileView {
+            path: Quickshell.env("XDG_RUNTIME_DIR") + "/osd-brightness"
+            watchChanges: true
+            onFileChanged: reload()
+            onLoaded: {
+                if (!bar.applyBrightness(text())) return
+                osd.show(bar.brightness < 0.5 ? "brightness_low" : "brightness_high",
+                         bar.brightness, "", "")   // nur Balken, ohne Prozent (wie GNOME/macOS)
+            }
+        }
+        // Feststelltaste: Keybind schreibt "true"/"false" (aus hyprctl devices) hierhin -> OSD
+        FileView {
+            path: Quickshell.env("XDG_RUNTIME_DIR") + "/osd-caps"
+            watchChanges: true
+            onFileChanged: reload()
+            onLoaded: {
+                const on = text().trim() === "true"
+                osd.show("keyboard_capslock", 0, "", on ? "Caps Lock on" : "Caps Lock off", !on)
             }
         }
         function setBrightness(v) {
@@ -709,6 +771,28 @@ ShellRoot {
         property var sink: Pipewire.defaultAudioSink
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
         property bool muted: sink?.audio?.muted ?? false
+        Connections {
+            target: bar.sink?.audio ?? null
+            function onVolumeChanged() { bar.osdVolume() }
+            function onMutedChanged() { bar.osdVolume() }
+        }
+        function osdVolume() {
+            const a = bar.sink?.audio
+            if (!a) return
+            const v = Math.round(a.volume * 100)
+            osd.show(a.muted || v === 0 ? "volume_off" : v < 50 ? "volume_down" : "volume_up",
+                     a.muted ? 0 : Math.min(1, a.volume), a.muted ? "Muted" : v + "%", "")
+        }
+
+        // --- Mikrofon (nur fürs OSD beim Stummschalten) ---
+        PwObjectTracker { objects: [Pipewire.defaultAudioSource] }
+        Connections {
+            target: Pipewire.defaultAudioSource?.audio ?? null
+            function onMutedChanged() {
+                const m = Pipewire.defaultAudioSource.audio.muted
+                osd.show(m ? "mic_off" : "mic", 0, "", m ? "Microphone muted" : "Microphone on")
+            }
+        }
 
         // --- Akku ---
         property var batteryDevice: UPower.displayDevice
@@ -829,14 +913,20 @@ ShellRoot {
             function svg(pts) { return pts.map(q => "L" + q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" ") }
 
             // Schubladen: Kalender mittig unter der Uhr, Kontrollzentrum rechts unter den Status-Icons
-            readonly property real calH: calendar.drawerH + launch.drawerH
+            readonly property real calH: calendar.drawerH + launch.drawerH + osd.drawerH
             // Breite der mittleren Schublade: Dashboard oder Launcher, gleitet beim Umschalten
-            property real centerW: launch.open ? launch.width : calendar.width
-            Behavior on centerW { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            property real centerW: osd.drawerH > 0.5 ? osd.width : (launch.open ? launch.width : calendar.width)
+            // Nur gleiten, wenn zwischen zwei offenen Schubladen gewechselt wird. Aus dem Nichts heraus
+            // gleich in der richtigen Breite aufgehen (sonst startet z. B. das OSD 640 px breit).
+            Behavior on centerW {
+                enabled: osd.drawerH <= 0.5 && calendar.drawerH + launch.drawerH > 0.5
+                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+            }
             // 0 = alles zu, 1 = eine Schublade ganz offen
             readonly property real openness: Math.max(calendar.drawerH / Math.max(1, calendar.fullH),
                                                       control.drawerH / Math.max(1, control.fullH),
-                                                      launch.drawerH / Math.max(1, launch.fullH))
+                                                      launch.drawerH / Math.max(1, launch.fullH),
+                                                      osd.drawerH / osd.fullH)
             readonly property real ccH: control.drawerH
             readonly property real calX: (w - centerW) / 2
             readonly property real ccX: pal.ccFlush ? w - control.width : w - 40 - control.width
@@ -894,6 +984,76 @@ ShellRoot {
                 fillColor: "transparent"
                 PathSvg {
                     path: "M0," + (background.h + background.r) + " " + background.bottomEdge()
+                }
+            }
+        }
+
+        // --- OSD-Inhalt: Icon, Balken in der Theme-Farbe, Prozent – oder Icon + Text ---
+        // Nicht in der Klick-Maske: Klicks gehen durch, das OSD fängt nichts ab.
+        Item {
+            id: osdDrawer
+            x: (parent.width - osd.width) / 2
+            y: pal.height
+            width: osd.width
+            height: osd.drawerH
+            clip: true
+            visible: height > 0.5
+
+            Item {
+                width: parent.width
+                height: 36
+                // klebt an der Unterkante -> gleitet mit der Kante heraus
+                y: parent.height - height - 8
+                opacity: Math.min(1, osd.drawerH / osd.fullH * 1.5)
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 12
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: osd.icon
+                        font.family: "Material Symbols Rounded"
+                        font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                        renderType: Text.NativeRendering   // Qt-Standard stanzt Löcher in überlappende Formen (Sonne, Lautsprecher)
+                        font.pixelSize: 20
+                        color: pal.fg
+                        opacity: osd.dim ? 0.45 : 1
+                    }
+                    // Balken (Lautstärke, Helligkeit)
+                    Rectangle {
+                        visible: osd.label === ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 150; height: 4; radius: 2
+                        color: Qt.rgba(1, 1, 1, 0.15)
+                        Rectangle {
+                            width: parent.width * Math.max(0, Math.min(1, osd.value))
+                            height: parent.height
+                            radius: 2
+                            color: pal.accent
+                            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+                    }
+                    Text {
+                        visible: osd.label === "" && osd.valueText !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 40
+                        horizontalAlignment: Text.AlignRight
+                        text: osd.valueText
+                        color: pal.fg
+                        font.family: "sans-serif"
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                    }
+                    // Nur Text (Mikrofon, Feststelltaste)
+                    Text {
+                        visible: osd.label !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: osd.label
+                        color: pal.fg
+                        font.family: "sans-serif"
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                    }
                 }
             }
         }
@@ -1598,6 +1758,8 @@ ShellRoot {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "download"   // Material Symbols: download
                                     font.family: "Material Symbols Rounded"
+                                    font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                    renderType: Text.NativeRendering
                                     font.pixelSize: 16
                                     color: pal.accent
                                 }
@@ -1632,6 +1794,8 @@ ShellRoot {
                                     anchors.centerIn: parent
                                     text: hdrBtn.modelData.icon
                                     font.family: "Material Symbols Rounded"
+                                    font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                    renderType: Text.NativeRendering
                                     font.pixelSize: 18
                                     color: hdrBtn.on ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white") : pal.fg
                                 }
@@ -1687,6 +1851,8 @@ ShellRoot {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: pBtn.modelData.icon
                                         font.family: "Material Symbols Rounded"
+                                        font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                        renderType: Text.NativeRendering
                                         font.pixelSize: 20
                                         color: pal.fg
                                     }
@@ -1779,27 +1945,28 @@ ShellRoot {
                             readonly property bool sel: PowerProfiles.profile === modelData.p
                             readonly property color ink: sel && pal.accent.hslLightness > 0.65 ? "#1c1c1e" : (sel ? "white" : pal.fg)
                             width: (profileRow.width - 2 * profileRow.spacing) / 3
-                            height: 34
-                            radius: 17
+                            height: 56
+                            radius: 14
                             color: sel ? pal.accent : (segArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07))
                             Behavior on color { ColorAnimation { duration: 150 } }
-                            Row {
+                            Column {
                                 anchors.centerIn: parent
-                                spacing: 6
+                                spacing: 4
                                 Text {
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.horizontalCenter: parent.horizontalCenter
                                     text: seg.modelData.icon
                                     font.family: "Material Symbols Rounded"
-                                    font.variableAxes: ({ "FILL": seg.sel ? 1 : 0, "wght": 400 })
-                                    font.pixelSize: 16
+                                    font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                    renderType: Text.NativeRendering
+                                    font.pixelSize: 20
                                     color: seg.ink
                                 }
                                 Text {
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.horizontalCenter: parent.horizontalCenter
                                     text: seg.modelData.name
                                     color: seg.ink
                                     font.family: "sans-serif"
-                                    font.pixelSize: 11
+                                    font.pixelSize: 12
                                     font.weight: seg.sel ? Font.DemiBold : Font.Medium
                                 }
                             }
@@ -1910,6 +2077,8 @@ ShellRoot {
                                 visible: hImg.status !== Image.Ready
                                 text: "notifications"   // Material Symbols: bell
                                 font.family: "Material Symbols Rounded"
+                                font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                renderType: Text.NativeRendering
                                 font.pixelSize: 18
                                 color: pal.fgDim
                             }
