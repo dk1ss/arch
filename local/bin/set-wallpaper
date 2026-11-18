@@ -39,3 +39,19 @@ case "${wall,,}" in
         ;;
 esac
 
+
+# Login-Bildschirm (SDDM) bekommt dasselbe Bild – weichgezeichnet und abgedunkelt wie bei hyprlock.
+# background.jpg gehört root:david mit 664, darum geht das ohne sudo. Läuft im Hintergrund (~1 s).
+if [ "$init" = 0 ]; then
+    case "${wall,,}" in *.mp4|*.webm|*.mkv|*.mov) src="$frame" ;; *) src="$wall" ;; esac
+    sddm_bg=/usr/share/sddm/themes/glass/background.jpg
+    if [ -w "$sddm_bg" ]; then
+        (
+            tmp=$(mktemp --suffix=.jpg)
+            ffmpeg -loglevel error -y -i "$src" -frames:v 1 -q:v 3 \
+                -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,gblur=sigma=28,colorchannelmixer=rr=0.7:gg=0.7:bb=0.7" \
+                "$tmp" && cat "$tmp" > "$sddm_bg"
+            rm -f "$tmp"
+        ) &
+    fi
+fi

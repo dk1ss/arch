@@ -452,3 +452,13 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Hilfsskript `~/.local/bin/lock-media` (title | artist | cover). Online-Cover werden in `~/.cache/lock-media/` gespeichert.
 - Damit das Cover beim Sperren sofort da ist: Das Skript merkt sich das aktuelle Cover als `current`, hyprlock lädt diese Datei direkt,
   und hypridle holt das Cover vor dem Sperren (`timeout 1`, damit Sperren nie hängt).
+
+## SDDM: eigenes Theme "glass" nachgezogen
+- Gleicher Aufbau wie hyprlock (Uhr, Datum, Passwortfeld), jetzt ohne Tabellenziffern (wie die Bar).
+- Sleep / Restart / Shut Down mit Material-Icons wie in der Power-Reihe des Kontrollzentrums
+  (Material Symbols liegt systemweit unter /usr/share/fonts, darum sieht SDDM sie).
+- Hintergrund = aktuelles Wallpaper, weichgezeichnet und abgedunkelt wie hyprlock: `set-wallpaper` schreibt
+  `/usr/share/sddm/themes/glass/background.jpg` per ffmpeg (bei Videos das erste Bild).
+  Die Datei gehört root:david mit 664 → kein sudo und keine sudoers-Regel nötig.
+- Neuinstallation: nach dem Kopieren des Themes einmal
+  `sudo chown root:david …/background.jpg && sudo chmod 664 …/background.jpg`

@@ -63,6 +63,12 @@ for f in /etc/iwd/main.conf /etc/sddm.conf.d/theme.conf /etc/default/grub \
 done
 sudo grep -v '^#' /etc/dhcpcd.conf | grep -E 'denyinterfaces' > "$REPO/system/etc/dhcpcd.denyinterfaces" 2>/dev/null
 
+# SDDM-Theme "glass" (ohne background.jpg – das erzeugt set-wallpaper aus dem Wallpaper)
+mkdir -p "$REPO/sddm/glass"
+for f in Main.qml theme.conf metadata.desktop; do
+    cp "/usr/share/sddm/themes/glass/$f" "$REPO/sddm/glass/" && echo "  ok   /usr/share/sddm/themes/glass/$f"
+done
+
 echo "== Paketlisten =="
 pacman -Qqen > "$REPO/pkglist-repo.txt"
 pacman -Qqem > "$REPO/pkglist-aur.txt"

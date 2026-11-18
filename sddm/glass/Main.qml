@@ -90,7 +90,6 @@ Rectangle {
         font.family: "Inter"
         font.bold: true
         font.pixelSize: 128
-        font.features: { "tnum": 1 }
     }
 
     // Profilbild: /usr/share/sddm/faces/<benutzer>.face.icon (oder AccountsService), sonst Anfangsbuchstabe
@@ -258,6 +257,7 @@ Rectangle {
     component GlassButton: Rectangle {
         id: btn
         property string label: ""
+        property string icon: ""     // Material Symbols, leer = kein Icon
         property bool chevron: false
         signal clicked()
         width: btnRow.implicitWidth + 32
@@ -270,6 +270,14 @@ Rectangle {
             id: btnRow
             anchors.centerIn: parent
             spacing: 8
+            Text {
+                visible: btn.icon !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: btn.icon
+                color: Qt.rgba(1, 1, 1, 0.85)
+                font.family: "Material Symbols Rounded"
+                font.pixelSize: 18
+            }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: btn.label
@@ -400,9 +408,9 @@ Rectangle {
         anchors.margins: 28
         spacing: 10
 
-        GlassButton { visible: sddm.canSuspend;  label: "Sleep";     onClicked: sddm.suspend() }
-        GlassButton { visible: sddm.canReboot;   label: "Restart";   onClicked: sddm.reboot() }
-        GlassButton { visible: sddm.canPowerOff; label: "Shut Down"; onClicked: sddm.powerOff() }
+        GlassButton { visible: sddm.canSuspend;  icon: "bedtime";            label: "Sleep";     onClicked: sddm.suspend() }
+        GlassButton { visible: sddm.canReboot;   icon: "restart_alt";        label: "Restart";   onClicked: sddm.reboot() }
+        GlassButton { visible: sddm.canPowerOff; icon: "power_settings_new"; label: "Shut Down"; onClicked: sddm.powerOff() }
     }
 
     Component.onCompleted: (root.userName === "" ? userField : password).forceActiveFocus()
