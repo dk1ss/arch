@@ -18,7 +18,7 @@ magick "$src[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
 
 sudo install -d /usr/share/sddm/themes/glass
 sudo install -m644 glass/Main.qml glass/metadata.desktop glass/theme.conf /usr/share/sddm/themes/glass/
-sudo install -m644 "$tmp" /usr/share/sddm/themes/glass/background.jpg
+sudo install -o root -g "$(id -gn)" -m664 "$tmp" /usr/share/sddm/themes/glass/background.jpg   # 664: set-wallpaper aktualisiert es ohne sudo
 rm -f "$tmp"
 
 sudo install -d /etc/sddm.conf.d

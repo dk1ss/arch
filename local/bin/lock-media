@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Für hyprlock: aktueller Song. Aufruf: lock-media title | artist | cover
+# Läuft nichts (oder kein Player offen), kommt leerer Text bzw. ein durchsichtiges Bild.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/lock-media"
+empty="$cache/empty.png"
+mkdir -p "$cache"
+[[ -s "$empty" ]] || echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg==' | base64 -d > "$empty"
+
+# Cover ausgeben und als "current" merken: hyprlock zeigt das beim Sperren sofort an
+zeige() { ln -sfn "$1" "$cache/current"; echo "$1"; }
+
+status=$(playerctl status 2>/dev/null)
+if [[ "$status" != "Playing" && "$status" != "Paused" ]]; then
+    [[ "$1" == cover ]] && zeige "$empty"
+    exit 0
+fi
+
+# Lange Titel kürzen (bash zählt Zeichen, nicht Bytes -> Umlaute bleiben heil)
+kurz() { local t="$1"; (( ${#t} > 40 )) && t="${t:0:39}…"; printf '%s\n' "$t"; }
+
+case "$1" in
+    title)  kurz "$(playerctl metadata --format '{{title}}' 2>/dev/null)" ;;
+    artist) kurz "$(playerctl metadata --format '{{artist}}' 2>/dev/null)" ;;
+    cover)
+        url=$(playerctl metadata mpris:artUrl 2>/dev/null)
+        case "$url" in
+            file://*)
+                p="${url#file://}"
+                zeige "$(printf '%b' "${p//%/\\x}")" ;;   # %20 usw. zurückwandeln
+            http*)
+                # Online-Cover (z. B. Spotify, Browser) einmal herunterladen und merken
+                f="$cache/$(printf '%s' "$url" | md5sum | cut -c1-12).img"
+                [[ -s "$f" ]] || curl -sfL --max-time 3 -o "$f" "$url"
+                [[ -s "$f" ]] && zeige "$f" || zeige "$empty" ;;
+            *)  zeige "$empty" ;;
+        esac ;;
+esac
