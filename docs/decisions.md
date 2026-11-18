@@ -446,3 +446,9 @@ Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
 - Material-Glyphen haben mehr Innenabstand → Icon-Größen ca. 25 % größer als vorher bei Lucide.
   Die WLAN-Sonderbehandlung (größer, 1 px höher) entfällt.
 - App-/Ordner-Icons bleiben Papirus-Dark.
+
+## Lockscreen: Song mit Cover
+- hyprlock zeigt unten mittig Cover, Titel und Künstler (über `playerctl`), unsichtbar wenn nichts läuft – so wie die meisten hyprlock-Rices.
+- Hilfsskript `~/.local/bin/lock-media` (title | artist | cover). Online-Cover werden in `~/.cache/lock-media/` gespeichert.
+- Damit das Cover beim Sperren sofort da ist: Das Skript merkt sich das aktuelle Cover als `current`, hyprlock lädt diese Datei direkt,
+  und hypridle holt das Cover vor dem Sperren (`timeout 1`, damit Sperren nie hängt).
