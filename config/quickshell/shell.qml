@@ -19,7 +19,7 @@ ShellRoot {
         id: item
         property string icon: ""
         property string label: ""
-        // optisch angleichen: manche Lucide-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
+        // optisch angleichen: manche Material-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
         property int iconSize: 18
         property real iconShift: 0
         property bool dimmed: false

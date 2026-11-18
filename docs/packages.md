@@ -55,7 +55,6 @@ Hier die in der Session bewusst installierten Pakete mit Zweck.
 |---|---|---|
 | Inter | Systemschrift, alle Quickshell-Oberflächen | `inter-font` + `config/fontconfig/fonts.conf` |
 | Maple Mono NF | Terminal (kitty) | `/usr/share/fonts/MapleMono-NF-unhinted/` |
-| Lucide (v1.48.0) | Icons in Bar, OSD | `fonts/lucide.ttf` aus dem Repo nach `~/.local/share/fonts/`, dann `fc-cache -f` |
 
 ## Bewusst entfernt
 

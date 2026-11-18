@@ -104,7 +104,7 @@ grün beim Laden, orange ≤ 30 %, rot ≤ 15 %. Beim Laden „atmet“ die Fül
 
 ## Icons und Schrift
 
-**Lucide als Icon-Set** – dünne Linien passend zum gezeichneten Akku. Vorher Font Awesome
+**Lucide als Icon-Set (abgelöst → Material Symbols, siehe unten)** – dünne Linien passend zum gezeichneten Akku. Vorher Font Awesome
 (klobig, fehlende Glyphen wie das Mute-Icon), dann Material Symbols (zu Android-Look).
 SF Symbols darf auf Linux nicht verwendet werden. Lucide gibt es nicht als Arch-Paket →
 `fonts/lucide.ttf` (v1.48.0) liegt im Repo; die Codepoints ändern sich zwischen Versionen,

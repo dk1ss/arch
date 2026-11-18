@@ -1,7 +1,7 @@
 # dotfiles – Arch + Hyprland + Quickshell
 
 Acer-Laptop (Intel-CPU, Intel-Iris-Grafik), Dual-Boot mit Windows 11.
-Glas-Look im Apple-Stil: dunkle, halbdurchsichtige Flächen mit Blur, Inter als Schrift, Lucide-Icons.
+Glas-Look im Apple-Stil: dunkle, halbdurchsichtige Flächen mit Blur, Inter als Schrift, Material Symbols als Icons.
 
 ## Aufbau
 
@@ -9,7 +9,6 @@ Glas-Look im Apple-Stil: dunkle, halbdurchsichtige Flächen mit Blur, Inter als 
 |---|---|
 | `config/*` | `~/.config/*` |
 | `local/bin/*` | `~/.local/bin/*` |
-| `fonts/lucide.ttf` | `~/.local/share/fonts/` |
 | `system/*` | `/` – nur von Hand und einzeln übernehmen (UUIDs/Interfaces sind maschinenspezifisch) |
 | `sddm/glass/` + `sddm/install.sh` | SDDM-Theme, einmalig installieren (Hintergrund = aktuelles Wallpaper, weichgezeichnet) |
 | `docs/` | Pakete, Entscheidungen, gelöste Probleme, offene Punkte |
@@ -78,13 +77,13 @@ Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty
 - hyprlock, SDDM und die Abdunklung im Wallpaper-Picker: 35 % Schwarz (nur über dem Wallpaper)
 - Schrift `sans-serif` (= Inter über fontconfig); Uhr fett, Hover-Texte und Auswahl Medium, sonst Normal
 - Zahlen mit `font.features: { "tnum": 1 }`, damit nichts springt
-- Icons: Lucide (`fonts/lucide.ttf`, genau diese Version – die Codepoints ändern sich)
+- Icons: Material Symbols Rounded (AUR: `ttf-material-symbols-variable-git`), App-Icons: Papirus
 - Blur über Hyprland-Layer-Regeln pro Namespace; jede neue Quickshell-Instanz braucht eine eigene Regel
 
 ## Neues System aufsetzen
 
 1. Pakete aus `docs/packages.md` bzw. `pkglist-repo.txt` / `pkglist-aur.txt` installieren
-2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`), `fonts/lucide.ttf` → `~/.local/share/fonts/`, dann `fc-cache -f`
+2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`)
 3. `system/`-Dateien einzeln prüfen und übernehmen
 4. `theme-switch midnight`, in `qt6ct` Icon-Theme Papirus-Dark und Schrift Inter setzen
 
