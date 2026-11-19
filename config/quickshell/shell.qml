@@ -31,7 +31,7 @@ ShellRoot {
         readonly property bool hovered: mouse.containsMouse
         height: 28
         clip: true
-        width: 28 + (hovered && label !== "" ? labelText.width + 6 : 0)
+        width: 24 + (hovered && label !== "" ? labelText.width + 6 : 0)
         Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
 
         Rectangle {
@@ -46,7 +46,7 @@ ShellRoot {
 
         Text {
             x: 0
-            width: 28
+            width: 24
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: item.iconShift
             horizontalAlignment: Text.AlignHCenter
@@ -62,7 +62,7 @@ ShellRoot {
 
         Text {
             id: labelText
-            x: 28
+            x: 24
             width: Math.min(implicitWidth, 130)
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
