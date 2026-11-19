@@ -20,7 +20,7 @@ ShellRoot {
         property string icon: ""
         property string label: ""
         // optisch angleichen: manche Material-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
-        property int iconSize: 18
+        property int iconSize: 16   // passend zur 13-px-Schrift der Uhr
         property real iconShift: 0
         property bool dimmed: false
         // Inline-Komponenten sehen die IDs der Datei nicht – Farben kommen von außen
@@ -2356,7 +2356,7 @@ ShellRoot {
                     fg: pal.fg
                     hoverColor: pal.hover
                     // Material Symbols: wifi_off / wifi / wifi_2_bar / wifi_1_bar (immer Bogen-Stil)
-                    iconSize: 15   // WLAN-Glyphe ist sehr breit
+                    iconSize: 14   // WLAN-Glyphe ist sehr breit
                     icon: !bar.wifiConnected ? "wifi_off" :
                           bar.wifiStrength > 66 ? "wifi" :
                           bar.wifiStrength > 33 ? "wifi_2_bar" : "wifi_1_bar"
@@ -2382,7 +2382,7 @@ ShellRoot {
                     fg: pal.fg
                     hoverColor: pal.hover
                     // Material Symbols: volume-x / volume / volume-1 / volume-2
-                    iconSize: 19   // Lautstärke-Glyphe ist klein
+                    iconSize: 17   // Lautstärke-Glyphe ist klein
                     icon: bar.muted ? "volume_off" :
                           bar.volumePct === 0 ? "volume_mute" :
                           bar.volumePct < 50 ? "volume_down" : "volume_up"
