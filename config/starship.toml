@@ -1,37 +1,58 @@
+# Starship – Variante A: minimal, eine Zeile (Arch, Ordner, Git, Dauer, Pfeil)
+# Farben = Terminal-Farben aus dem Kitty-Theme -> wechseln mit theme-switch automatisch mit
+add_newline = true
+
 format = """
 $os\
 $directory\
+$git_branch\
+$git_status\
+$cmd_duration\
 $character"""
 
-[username]
-show_always = true
-format = "[ $user ]"
-disabled = false
-
-[directory]
-format = "[ $path ]($style)"
-
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Music" = " "
-"Pictures" = " "
-
-[git_branch]
-symbol = ""
-format = "[ $symbol $branch ]($style)"
-
-[git_status]
-format = "[($all_status$ahead_behind )]($style)"
-
 [os]
-format = "[ $symbol ]($style)"
 disabled = false
+format = "[ $symbol ]($style)"
+style = "bold white"
 
 [os.symbols]
 Windows = "󰍲"
 Macos = "󰀵"
 Linux = "󰌽"
-Amazon = ""
-Android = ""
+Amazon = ""
+Android = ""
 Arch = "󰣇"
+
+[directory]
+format = "[ $path ]($style)"
+style = "bold blue"
+truncation_length = 3
+truncate_to_repo = true      # im Git-Ordner nur den Ordnernamen zeigen
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = " "
+"Pictures" = " "
+
+[git_branch]
+symbol = ""
+format = "[$symbol $branch ]($style)"
+style = "bold purple"
+
+[git_status]
+format = "[($all_status$ahead_behind )]($style)"
+style = "bold yellow"
+modified = "!${count}"      # z. B. !1 = eine geänderte Datei
+untracked = "?${count}"
+staged = "+${count}"
+
+# Dauer nur bei langsamen Befehlen (ab 2 s)
+[cmd_duration]
+min_time = 2000
+format = "[took $duration ]($style)"
+style = "bright-black"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
