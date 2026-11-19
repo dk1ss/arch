@@ -2274,7 +2274,7 @@ ShellRoot {
                         text: Qt.formatDateTime(clock.date, "hh:mm")
                         font.family: "sans-serif"
                         font.pixelSize: 13
-                        font.weight: Font.Medium
+                        font.weight: Font.DemiBold   // Uhr als Blickfang, ohne tnum (sonst 1 mit Fuß)
                         color: pal.fg
                     }
                 }
@@ -2505,7 +2505,7 @@ ShellRoot {
                             text: Qt.formatDateTime(clock.date, "hh:mm")
                             font.family: "sans-serif"
                             font.pixelSize: 13
-                            font.weight: Font.Medium
+                            font.weight: Font.DemiBold   // Uhr als Blickfang, ohne tnum (sonst 1 mit Fuß)
                             color: pal.fg
                         }
                     }
