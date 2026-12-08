@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Erzeugt Vorschaubilder (2x Anzeigegröße, damit auch die vergrößerte Auswahl scharf bleibt)
-# und löscht Vorschaubilder, deren Original nicht mehr existiert.
-# Videos bekommen ein Standbild mit angehängtem .jpg (foo.mp4 -> foo.mp4.jpg).
+# Creates thumbnails (2x the display size so the enlarged selection stays sharp too)
+# and deletes thumbnails whose original no longer exists.
+# Videos get a still frame with .jpg appended (foo.mp4 -> foo.mp4.jpg).
 shopt -s nullglob nocaseglob
 SRC="$HOME/Pictures/wallpapers"
 THUMBS="$HOME/.cache/wallpaper-picker/thumbs"
