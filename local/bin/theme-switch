@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Wechselt das Farbschema: Quickshell, Hyprland, kitty, cava, GTK und btop.
-# Aufruf: theme-switch <name>   (Ordner unter ~/.config/hypr/themes/<name>)
+# Switches the color scheme: Quickshell, Hyprland, kitty, cava, GTK and btop.
+# Usage: theme-switch <name>   (folder under ~/.config/hypr/themes/<name>)
 set -euo pipefail
 
 THEMES_DIR="$HOME/.config/hypr/themes"
 STATE="$HOME/.local/state/current-theme"
 
-# Echtes GTK-Theme pro Farbschema
+# Real GTK theme per color scheme
 declare -A GTK_THEME_NAME=(
   [catppuccin-mocha]="catppuccin-mocha-mauve-standard+default"
   [nord]="Nordic"
@@ -41,7 +41,7 @@ if [ ! -d "$SRC" ]; then
   exit 1
 fi
 
-# Gleich am Anfang merken, damit ein späterer Fehler das nicht verhindert
+# Remember it right at the start so a later error can't prevent it
 mkdir -p "$(dirname "$STATE")"
 echo "$choice" > "$STATE"
 
@@ -49,21 +49,21 @@ mkdir -p ~/.config/kitty ~/.config/cava
 cp "$SRC/colors.json"       ~/.config/quickshell/colors.json
 cp "$SRC/colors.lua"        ~/.config/hypr/colors.lua
 cp "$SRC/kitty-colors.conf" ~/.config/kitty/colors.conf
-# kitty: Glasfarbe des Themes als Hintergrund, offene Fenster laden neu
+# kitty: the theme's glass color as the background, open windows reload
 echo "background #$(jq -r '.glass // "000000"' "$SRC/colors.json")" > ~/.config/kitty/glass.conf
 pkill -USR1 -x kitty 2>/dev/null || true
 cp "$SRC/cava-colors"       ~/.config/cava/config
 
-# GTK: echtes Theme falls eingetragen, sonst Adwaita + gtk-colors.css als Rückfall
+# GTK: the real theme if registered, otherwise Adwaita + gtk-colors.css as a fallback
 GTK_NAME="${GTK_THEME_NAME[$choice]:-}"
-# Eingetragenes GTK-Theme nicht installiert? Dann adw-gtk3-dark als neutraler Rückfall
+# Registered GTK theme not installed? Then adw-gtk3-dark as a neutral fallback
 if [ -n "$GTK_NAME" ] && [ ! -d "/usr/share/themes/$GTK_NAME" ] && [ ! -d "$HOME/.themes/$GTK_NAME" ] \
    && [ ! -d "$HOME/.local/share/themes/$GTK_NAME" ]; then
   GTK_NAME="adw-gtk3-dark"
 fi
 if [ -n "$GTK_NAME" ]; then
   rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
-  # adw-gtk3 nimmt die Farben des Themes aus gtk-colors.css
+  # adw-gtk3 takes the theme's colors from gtk-colors.css
   if [[ "$GTK_NAME" == adw-gtk3* ]] && [ -f "$SRC/gtk-colors.css" ]; then
     cp "$SRC/gtk-colors.css" ~/.config/gtk-3.0/gtk.css
     cp "$SRC/gtk-colors.css" ~/.config/gtk-4.0/gtk.css
@@ -81,7 +81,7 @@ if [ -n "${BTOP_THEME[$choice]:-}" ]; then
   sed -i "s/^color_theme = .*/color_theme = \"${BTOP_THEME[$choice]}\"/" ~/.config/btop/btop.conf 2>/dev/null || true
 fi
 
-# Papirus: Ordnerfarbe passend zum Theme (wie Caelestia). papirus-folders darf ohne Passwort laufen (sudoers).
+# Papirus: folder color matching the theme (like Caelestia). papirus-folders may run without a password (sudoers).
 declare -A PAPIRUS_COLOR=(
   [midnight]=blue [catppuccin-mocha]=violet [tokyo-night]=indigo [gruvbox]=paleorange
   [nord]=nordic [kanagawa]=bluegrey [everforest]=green
@@ -89,5 +89,5 @@ declare -A PAPIRUS_COLOR=(
 ( sudo -n papirus-folders -C "${PAPIRUS_COLOR[$choice]:-blue}" --theme Papirus-Dark >/dev/null 2>&1 & )
 hyprctl reload >/dev/null 2>&1 || true
 
-# "tokyo-night" -> "Tokyo Night" für die Benachrichtigung
+# "tokyo-night" -> "Tokyo Night" for the notification
 pretty=$(echo "$choice" | sed -E 's/[-_]/ /g; s/(^| )(.)/\1\u\2/g')
