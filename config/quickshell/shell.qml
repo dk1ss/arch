@@ -10,20 +10,20 @@ import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 
-// Durchgehende Bar oben, Glas, nach außen gewölbte Ecken.
-// Alle Farben der Bar stehen in "pal" – ein heller Modus muss später nur dort ansetzen.
+// Full-width bar at the top, glass, corners curving outward.
+// All bar colors live in "pal" – a light mode only needs to hook in there later.
 ShellRoot {
 
-    // Ein Eintrag rechts: Icon, beim Drüberfahren klappt ein Text aus.
+    // One item on the right: icon, a label slides out on hover.
     component StatusItem: Item {
         id: item
         property string icon: ""
         property string label: ""
-        // optisch angleichen: manche Material-Glyphen wirken bei gleicher Größe kleiner (z. B. WLAN)
-        property int iconSize: 16   // passend zur 13-px-Schrift der Uhr
+        // visual balancing: some Material glyphs look smaller at the same size (e.g. Wi-Fi)
+        property int iconSize: 16   // matches the 13 px clock font
         property real iconShift: 0
         property bool dimmed: false
-        // Inline-Komponenten sehen die IDs der Datei nicht – Farben kommen von außen
+        // Inline components can't see the file's IDs – colors are passed in from outside
         property color fg: "white"
         property color hoverColor: Qt.rgba(1, 1, 1, 0.10)
         signal clicked()
@@ -52,9 +52,9 @@ ShellRoot {
             horizontalAlignment: Text.AlignHCenter
             text: item.icon
             font.family: "Material Symbols Rounded"
-            // Überall gleich: Linien-Icons, kräftig (wght 500)
+            // Same everywhere: outline icons, bold (wght 500)
             font.variableAxes: ({ "FILL": 0, "wght": 500 })
-            renderType: Text.NativeRendering   // sonst Löcher in überlappenden Formen (Lautsprecher)
+            renderType: Text.NativeRendering   // otherwise holes in overlapping shapes (speaker)
             font.pixelSize: item.iconSize
             color: item.fg
             opacity: item.dimmed ? 0.45 : 1.0
@@ -84,9 +84,9 @@ ShellRoot {
     }
 
 
-    // --- Bausteine fürs Kontrollzentrum (Farben kommen von außen, Inline-Komponenten sehen keine IDs) ---
+    // --- Building blocks for the control center (colors passed in, inline components can't see IDs) ---
 
-    // Schnellschalter-Kachel: Klick schaltet, Pfeil rechts öffnet Details (optional)
+    // Quick toggle tile: click toggles, arrow on the right opens details (optional)
     component CcTile: Rectangle {
         id: tile
         property string icon: ""
@@ -148,7 +148,7 @@ ShellRoot {
                 font.pixelSize: 11
             }
         }
-        // Pfeil: Details (impala / bluetui)
+        // Arrow: details (impala / bluetui)
         Rectangle {
             id: moreBtn
             visible: tile.hasMore
@@ -170,7 +170,7 @@ ShellRoot {
         }
     }
 
-    // Regler: Icon links, Leiste mit Knopf; Ziehen oder Klicken setzt den Wert, Mausrad in 5-%-Schritten
+    // Slider: icon on the left, track with knob; drag or click sets the value, mouse wheel in 5 % steps
     component CcSlider: Rectangle {
         id: sl
         property string icon: ""
@@ -233,29 +233,29 @@ ShellRoot {
         }
     }
 
-    // --- Farben und Maße an einer Stelle ---
+    // --- Colors and sizes in one place ---
     QtObject {
         id: pal
-        readonly property color fg: "#" + adapter.textColor          // Schrift und Icons
-        readonly property color fgDim: Qt.rgba(fg.r, fg.g, fg.b, 0.55) // belegte Workspaces
-        readonly property color accent: "#" + adapter.primary            // Theme-Akzent (heute im Kalender)
-        readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // leere Workspaces
-        // Fläche: schwarzes Glas mit Blur (Theme-Farbe `surface` ausprobiert – grau gefiel nicht)
-        // Glasfarbe kommt vom Theme (colors.json "glass": dunkelste Farbe der Palette, whitesur = Schwarz)
+        readonly property color fg: "#" + adapter.textColor          // text and icons
+        readonly property color fgDim: Qt.rgba(fg.r, fg.g, fg.b, 0.55) // occupied workspaces
+        readonly property color accent: "#" + adapter.primary            // theme accent (today in the calendar)
+        readonly property color fgFaint: Qt.rgba(fg.r, fg.g, fg.b, 0.25) // empty workspaces
+        // Surface: black glass with blur (tried the theme color `surface` – didn't like the gray)
+        // Glass color comes from the theme (colors.json "glass": darkest color of the palette, whitesur = black)
         readonly property color glassBase: "#" + adapter.glass
         readonly property color glass: Qt.rgba(glassBase.r, glassBase.g, glassBase.b, 0.65)
-        readonly property real glassOpen: 0.65                     // Deckkraft bei offener Schublade
-        readonly property color line: Qt.rgba(1, 1, 1, 0.10)         // feine Kante unten
-        readonly property color hover: Qt.rgba(1, 1, 1, 0.10)        // Hover-Fläche
-        readonly property color active: Qt.rgba(1, 1, 1, 0.18)       // aktiver Workspace
-        readonly property int height: 28                              // Höhe des Streifens
-        // Gewölbte Ecken parallel zu den Fenstern: Fenster-Rundung (14) + Abstand (gaps_out 8),
-        // gleiche Squircle-Form wie Hyprland (rounding_power 3)
+        readonly property real glassOpen: 0.65                     // opacity with a drawer open
+        readonly property color line: Qt.rgba(1, 1, 1, 0.10)         // thin bottom edge
+        readonly property color hover: Qt.rgba(1, 1, 1, 0.10)        // hover surface
+        readonly property color active: Qt.rgba(1, 1, 1, 0.18)       // active workspace
+        readonly property int height: 28                              // height of the strip
+        // Curved corners parallel to the windows: window rounding (14) + gap (gaps_out 8),
+        // same squircle shape as Hyprland (rounding_power 3)
         readonly property int radius: 22
         readonly property real roundingPower: 3
-        // Uhr: true = rechts neben den Status-Icons (wie macOS), false = nur Uhrzeit in der Mitte
+        // Clock: true = right of the status icons (like macOS), false = time only, centered
         readonly property bool clockRight: false
-        // Kontrollzentrum bündig am rechten Bildschirmrand (true) oder mit Abstand (false)
+        // Control center flush with the right screen edge (true) or with a gap (false)
         readonly property bool ccFlush: true
     }
 
@@ -278,35 +278,35 @@ ShellRoot {
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        // Fenster ist um die Ecken-Rundung höher, reserviert wird nur der Streifen
-        // Fenster ist immer so hoch wie Streifen + ausgefahrener Kalender. Würde es sich beim Öffnen
-        // vergrößern, zieht Hyprland es kurz auf die neue Größe und die ganze Bar wackelt.
-        // Der leere Teil ist durchsichtig, Klicks gehen durch (mask), Blur nur unter der Form (ignore_alpha).
-        // Reserviert wird nur der Streifen.
-        implicitHeight: pal.height + 800   // fest: größtes Kontrollzentrum (4 Einträge im Verlauf) passt hinein
+        // The window is taller by the corner rounding; only the strip is reserved
+        // The window is always as tall as strip + open calendar. If it grew on open,
+        // Hyprland would briefly resize it and the whole bar would wobble.
+        // The empty part is transparent, clicks pass through (mask), blur only under the shape (ignore_alpha).
+        // Only the strip is reserved.
+        implicitHeight: pal.height + 800   // fixed: the largest control center (4 history entries) fits
         exclusiveZone: pal.height
         color: "transparent"
         WlrLayershell.namespace: "quickshell"
-        // Von Hand aus-/eingeblendet (SUPER+SHIFT+Leertaste). Zusätzlich weg, solange auf dem aktiven
-        // Workspace ein Fenster im Vollbild ist: Eine neu eingeblendete Bar läge sonst über dem Vollbild.
+        // Hidden/shown by hand (SUPER+SHIFT+Space). Also hidden while the active workspace
+        // has a fullscreen window: otherwise a re-shown bar would sit on top of it.
         property bool userHidden: false
         readonly property bool fullscreenHere: Hyprland.focusedWorkspace?.hasFullscreen ?? false
         visible: !userHidden && !fullscreenHere
-        // Klicks nur auf dem Streifen abfangen, darunter bleiben die Fenster bedienbar
+        // Only catch clicks on the strip, windows below stay usable
         mask: Region { item: strip; Region { item: drawer } Region { item: ccDrawer } Region { item: launchDrawer } }
-        // Tastatur bei offener Schublade; der Fokus-Griff (HyprlandFocusGrab) gibt sie der Bar.
-        // Nicht "Exclusive": der Wechsel löst den Griff sofort wieder aus und die Schublade klappt zu.
+        // Keyboard while a drawer is open; the focus grab (HyprlandFocusGrab) gives it to the bar.
+        // Not "Exclusive": switching would release the grab immediately and the drawer would close.
         WlrLayershell.keyboardFocus: (calendar.open || control.open || launch.open) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-        // --- Kalender, der aus der Bar herausfährt (Klick auf die Uhr) ---
+        // --- Calendar that slides out of the bar (click on the clock) ---
         QtObject {
             id: calendar
             property bool open: false
             property date shown: new Date()
             readonly property date today: clock.date
-            readonly property real width: 640   // Dashboard: Kalender links, Widgets rechts
+            readonly property real width: 640   // dashboard: calendar on the left, widgets on the right
             readonly property real fullH: calContent.implicitHeight + 26
-            // ausgefahrene Höhe, animiert
+            // open height, animated
             property real drawerH: open ? fullH : 0
             Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
@@ -322,7 +322,7 @@ ShellRoot {
             function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1) }
         }
 
-        // --- Dashboard-Daten: Wetter (Open-Meteo, Wien), System, Laufzeit ---
+        // --- Dashboard data: weather (Open-Meteo, Vienna), system, uptime ---
         QtObject {
             id: dash
             readonly property string userName: {
@@ -341,7 +341,7 @@ ShellRoot {
             property real prevIdle: 0
             property real prevTotal: 0
 
-            // WMO-Wettercode -> Material-Icon + Text
+            // WMO weather code -> Material icon + text
             function setWeather(c, isDay) {
                 if (c === 0) { weatherIcon = isDay ? "sunny" : "bedtime"; weatherText = "Clear" }
                 else if (c <= 2) { weatherIcon = isDay ? "partly_cloudy_day" : "partly_cloudy_night"; weatherText = "Partly cloudy" }
@@ -371,7 +371,7 @@ ShellRoot {
                 }
             }
         }
-        // alle 15 Minuten
+        // every 15 minutes
         Timer { interval: 900000; running: true; repeat: true; triggeredOnStart: true; onTriggered: weatherFetch.running = true }
 
         Process {
@@ -394,29 +394,29 @@ ShellRoot {
                 }
             }
         }
-        // nur solange das Dashboard offen ist
+        // only while the dashboard is open
         Timer { interval: 2000; running: calendar.open; repeat: true; triggeredOnStart: true; onTriggered: sysRead.running = true }
 
-        // Fortschritt der Musik aktualisieren (MPRIS meldet die Position nicht von selbst)
+        // Update music progress (MPRIS doesn't report the position on its own)
         Timer {
             interval: 1000; repeat: true
             running: calendar.open && (bar.player?.isPlaying ?? false)
             onTriggered: bar.player.positionChanged()
         }
 
-        // --- Kontrollzentrum, fährt rechts unter den Status-Icons heraus ---
+        // --- Control center, slides out on the right below the status icons ---
         QtObject {
             id: control
             property bool open: false
-            property bool powerOpen: false       // Reihe Sperren/Ruhezustand/… unter der Kopfzeile
+            property bool powerOpen: false       // row with lock/suspend/… below the header
             readonly property real width: 340
             readonly property real fullH: ccContent.implicitHeight + 28
             property real drawerH: open ? fullH : 0
-            // Nur beim Öffnen/Schließen animieren. Ändert sich drinnen die Höhe (Power-Reihe, Verlauf), folgt die
-            // Kante direkt – sonst jagt die Animation der wachsenden Reihe hinterher und es ruckelt.
+            // Only animate on open/close. If the height changes inside (power row, history), the
+            // edge follows directly – otherwise the animation chases the growing row and it stutters.
             property bool moving: false
             Behavior on drawerH { enabled: control.moving; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-            // quickshell-notify liest das und lässt die Benachrichtigungen nach links ausweichen
+            // quickshell-notify reads this and moves notifications out of the way to the left
             onOpenChanged: {
                 moving = true
                 ccMoveDone.restart()
@@ -437,19 +437,19 @@ ShellRoot {
             }
         }
 
-        // --- Launcher und Theme-Picker: fahren mittig unter der Uhr heraus (wie das Dashboard) ---
+        // --- Launcher and theme picker: slide out centered below the clock (like the dashboard) ---
         QtObject {
             id: launch
             property bool open: false
-            property string mode: "apps"          // "apps", "theme" oder "clip"
+            property string mode: "apps"          // "apps", "theme" or "clip"
             property real openedAt: 0
-            // true nur während des Ausfahrens: dann gleitet der Inhalt mit der Kante heraus
+            // true only while sliding out: then the content glides out with the edge
             property bool opening: false
             readonly property real width: 460
             readonly property real fullH: launchContent.implicitHeight + 28
             property real drawerH: open ? fullH : 0
             Behavior on drawerH { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-            // gleicher Knopf nochmal = zu, anderer Modus = umschalten
+            // same button again = close, other mode = switch
             function toggle(m) {
                 if (open && mode === m) { open = false; return }
                 mode = m
@@ -468,25 +468,25 @@ ShellRoot {
         }
         Timer { id: openingDone; interval: 280; onTriggered: launch.opening = false }
 
-        // --- OSD: Lautstärke, Mikrofon, Helligkeit, Feststelltaste ---
-        // Kleine Schublade mittig unter der Uhr, verschwindet nach 1,5 s. Kein eigener Prozess pro Tastendruck:
-        // Lautstärke und Mikrofon kommen direkt von PipeWire, Helligkeit und Feststelltaste über kleine Dateien
-        // in $XDG_RUNTIME_DIR, die die Keybinds in hyprland.lua schreiben.
+        // --- OSD: volume, microphone, brightness, caps lock ---
+        // Small drawer centered below the clock, disappears after 1.5 s. No extra process per key press:
+        // volume and mic come straight from PipeWire, brightness and caps lock via small files
+        // in $XDG_RUNTIME_DIR that the keybinds in hyprland.lua write.
         QtObject {
             id: osd
             property bool open: false
             property string icon: "volume_up"
-            property real value: 0            // 0..1 für den Balken
-            property string valueText: ""     // rechts neben dem Balken ("45%", "Muted")
-            property string label: ""         // statt Balken: nur Text (Mikrofon, Feststelltaste)
-            property bool dim: false          // Icon abgeblendet (z. B. Feststelltaste aus)
-            property bool ready: false        // erst kurz nach dem Start, sonst blitzt es beim Laden auf
+            property real value: 0            // 0..1 for the bar
+            property string valueText: ""     // right of the bar ("45%", "Muted")
+            property string label: ""         // instead of a bar: text only (microphone, caps lock)
+            property bool dim: false          // icon dimmed (e.g. caps lock off)
+            property bool ready: false        // only shortly after start, otherwise it flashes while loading
             readonly property real width: 260
             readonly property real fullH: 48
-            // Offene Schubladen haben Vorrang (Kontrollzentrum hat eigene Regler -> sonst doppelt)
+            // Open drawers take priority (the control center has its own sliders -> otherwise shown twice)
             readonly property bool blocked: calendar.open || launch.open || control.open
             property real drawerH: open && !blocked ? fullH : 0
-            // Öffnet sich Dashboard/Launcher, verschwindet das OSD sofort und die Schublade wächst an seiner Stelle
+            // When the dashboard/launcher opens, the OSD disappears immediately and the drawer grows in its place
             Behavior on drawerH { enabled: !(calendar.open || launch.open); NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             function show(ic, v, vt, l, d) {
                 if (!ready || blocked) return
@@ -497,21 +497,21 @@ ShellRoot {
         }
         Timer { id: osdHide; interval: 1500; onTriggered: osd.open = false }
         Timer { interval: 2000; running: true; onTriggered: osd.ready = true }
-        // Geht eine Schublade auf, ist das OSD erledigt (sonst taucht es danach nochmal auf)
+        // Once a drawer opens, the OSD is done (otherwise it shows up again afterwards)
         Connections { target: calendar; function onOpenChanged() { if (calendar.open) osd.open = false } }
         Connections { target: launch; function onOpenChanged() { if (launch.open) osd.open = false } }
         Connections { target: control; function onOpenChanged() { if (control.open) osd.open = false } }
-        // Fokus erst setzen, wenn das Fenster die Tastatur hat
+        // Only set focus once the window has the keyboard
         Timer { id: launchFocus; interval: 30; onTriggered: launchInput.forceActiveFocus() }
 
-        // Apps (sortiert, gefiltert nach der Suche)
+        // Apps (sorted, filtered by the search)
         readonly property var appItems: {
             const q = launchInput.text.trim().toLowerCase()
             const all = [...DesktopEntries.applications.values].filter(d => d.name && !d.noDisplay)
             all.sort((a, b) => a.name.localeCompare(b.name))
             return q === "" ? all : all.filter(d => (d.name || "").toLowerCase().includes(q) || (d.comment || "").toLowerCase().includes(q))
         }
-        // Themes mit Farbpunkten (color1–6 aus kitty-colors.conf) und Glasfarbe
+        // Themes with color dots (color1–6 from kitty-colors.conf) and glass color
         property var themes: []
         property string currentTheme: ""
         Process {
@@ -537,8 +537,8 @@ ShellRoot {
                 }
             }
         }
-        // Zwischenablage (cliphist, dauerhaft, bis 750): alle Einträge, neueste oben. Vorschaubilder nur für die
-        // 30 neuesten Bilder (in $XDG_RUNTIME_DIR/clip), damit die Schublade sofort aufgeht
+        // Clipboard (cliphist, persistent, up to 750): all entries, newest first. Thumbnails only for the
+        // 30 newest images (in $XDG_RUNTIME_DIR/clip), so the drawer opens instantly
         property var clips: []
         Process {
             id: clipList
@@ -590,7 +590,7 @@ ShellRoot {
             if (launch.mode === "apps") {
                 if (i >= 0 && i < appItems.length) appItems[i].execute()
             } else if (launch.mode === "clip") {
-                // Eintrag wieder in die Zwischenablage legen (danach einfügen mit Strg+V)
+                // Put the entry back on the clipboard (then paste with Ctrl+V)
                 if (i >= 0 && i < clipItems.length)
                     Quickshell.execDetached(["bash", "-c", "printf '%s\\t\\n' \"$1\" | cliphist decode | wl-copy", "_", clipItems[i].id])
             } else if (i >= 0 && i < themeItems.length) {
@@ -601,32 +601,32 @@ ShellRoot {
 
         Timer { id: ccMoveDone; interval: 300; onTriggered: control.moving = false }
 
-        // Klick außerhalb der Bar schließt alle Schubladen
+        // A click outside the bar closes all drawers
         HyprlandFocusGrab {
             windows: [bar]
             active: calendar.open || control.open || launch.open
             onCleared: {
                 calendar.open = false
                 control.open = false
-                // per Tastenkürzel geöffnet: ein Lösen direkt beim Öffnen ignorieren
+                // opened via shortcut: ignore a release right at the moment of opening
                 if (Date.now() - launch.openedAt > 400) launch.open = false
             }
         }
 
-        // --- Bildschirmaufnahme: roter Punkt mit Zeit in der Bar, Klick stoppt ---
+        // --- Screen recording: red dot with time in the bar, click stops ---
         property bool recording: false
         property real recStart: 0
         property int recSecs: 0
         Timer { interval: 1000; running: bar.recording; repeat: true; triggeredOnStart: true
                 onTriggered: bar.recSecs = Math.floor((Date.now() - bar.recStart) / 1000) }
-        // Nach einem Neustart der Bar: läuft noch eine Aufnahme? (Startzeit steht in $XDG_RUNTIME_DIR/recording)
+        // After a bar restart: is a recording still running? (start time is in $XDG_RUNTIME_DIR/recording)
         Process {
             running: true
             command: ["bash", "-c", "pgrep -x gpu-screen-reco >/dev/null && cat \"$XDG_RUNTIME_DIR/recording\" 2>/dev/null"]
             stdout: StdioCollector { onStreamFinished: { const t = parseInt(text); if (t > 0) { bar.recStart = t * 1000; bar.recording = true } } }
         }
 
-        // --- Verlauf der Benachrichtigungen (schreibt quickshell-notify) ---
+        // --- Notification history (written by quickshell-notify) ---
         FileView {
             id: histFile
             path: Quickshell.env("HOME") + "/.local/state/notifications.json"
@@ -644,13 +644,13 @@ ShellRoot {
         }
         function removeHistory(id) { writeHistory(history.filter(i => i.id !== id), false) }
         function clearHistory() { writeHistory([], false) }
-        // "5m ago" usw.; tickt über die Uhr der Bar
+        // "5m ago" etc.; ticks with the bar's clock
         function ago(t) {
             const mins = Math.floor((clock.date.getTime() - t) / 60000)
             return mins < 1 ? "now" : mins < 60 ? mins + "m" : mins < 1440 ? Math.floor(mins / 60) + "h" : Math.floor(mins / 1440) + "d"
         }
 
-        // --- Nicht stören: Datei, die auch quickshell-notify beobachtet ---
+        // --- Do Not Disturb: a file that quickshell-notify also watches ---
         FileView {
             id: dndFile
             path: Quickshell.env("HOME") + "/.local/state/dnd"
@@ -662,7 +662,7 @@ ShellRoot {
             Quickshell.execDetached(["bash", "-c", "mkdir -p ~/.local/state && echo " + (on ? 1 : 0) + " > ~/.local/state/dnd"])
         }
 
-        // --- Nachtlicht: hyprsunset an/aus ---
+        // --- Night light: hyprsunset on/off ---
         property bool nightLight: false
         Process {
             id: nightCheck
@@ -674,15 +674,15 @@ ShellRoot {
             Quickshell.execDetached(["bash", "-c", on ? "setsid -f hyprsunset -t 4500 >/dev/null 2>&1" : "pkill -x hyprsunset"])
         }
 
-        // --- Helligkeit für den Regler: gleiche Kurve wie Tasten und OSD (Exponent 4, Untergrenze 150) ---
-        property real brightness: 0.5     // 0..1, wahrnehmungsgerecht
+        // --- Brightness for the slider: same curve as keys and OSD (exponent 4, minimum 150) ---
+        property real brightness: 0.5     // 0..1, perceptual
         property int brightnessMax: 0
         Process {
             id: brightnessRead
             command: ["brightnessctl", "-m"]
             stdout: StdioCollector { onStreamFinished: bar.applyBrightness(text) }
         }
-        // Ausgabe von "brightnessctl -m" auswerten: gerät,klasse,aktuell,prozent%,maximum
+        // Parse the output of "brightnessctl -m": device,class,current,percent%,maximum
         function applyBrightness(t) {
             const m = t.trim().split("\n")[0].split(",")
             if (m.length < 5) return false
@@ -693,7 +693,7 @@ ShellRoot {
             bar.brightness = Math.max(0, Math.min(1, (p - pMin) / (1 - pMin)))
             return true
         }
-        // Helligkeitstasten schreiben "brightnessctl -m" hierhin -> OSD
+        // Brightness keys write "brightnessctl -m" here -> OSD
         FileView {
             path: Quickshell.env("XDG_RUNTIME_DIR") + "/osd-brightness"
             watchChanges: true
@@ -701,10 +701,10 @@ ShellRoot {
             onLoaded: {
                 if (!bar.applyBrightness(text())) return
                 osd.show(bar.brightness < 0.5 ? "brightness_low" : "brightness_high",
-                         bar.brightness, "", "")   // nur Balken, ohne Prozent (wie GNOME/macOS)
+                         bar.brightness, "", "")   // bar only, no percentage (like GNOME/macOS)
             }
         }
-        // Feststelltaste: Keybind schreibt "true"/"false" (aus hyprctl devices) hierhin -> OSD
+        // Caps lock: the keybind writes "true"/"false" (from hyprctl devices) here -> OSD
         FileView {
             path: Quickshell.env("XDG_RUNTIME_DIR") + "/osd-caps"
             watchChanges: true
@@ -722,36 +722,36 @@ ShellRoot {
             Quickshell.execDetached(["brightnessctl", "-q", "set", String(Math.max(150, raw))])
         }
 
-        // --- Medien: bevorzugt der Player, der gerade spielt ---
+        // --- Media: prefer the player that is currently playing ---
         readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
 
-        // SUPER+SHIFT+Leertaste blendet die Bar aus und wieder ein (qs ipc call bar toggle).
-        // Ausgeblendet geben die Fenster den Platz frei.
+        // SUPER+SHIFT+Space hides and shows the bar (qs ipc call bar toggle).
+        // While hidden, windows take over the space.
         IpcHandler {
             target: "bar"
             function launcher(): void { launch.toggle("apps") }
             function theme(): void { launch.toggle("theme") }
             function clipboard(): void { launch.toggle("clip") }
-            // Overlays (Wallpaper, Übersicht …) schließen vorher die Schubladen
+            // Overlays (wallpaper, overview …) close the drawers first
             function power(): void {
                 if (control.open && control.powerOpen) { control.open = false; return }
                 if (!control.open) control.toggle()
                 control.powerOpen = true
             }
-            // Bildschirmaufnahme (~/.local/bin/record meldet Start/Stopp)
+            // Screen recording (~/.local/bin/record reports start/stop)
             function recStart(): void { bar.recStart = Date.now(); bar.recording = true }
             function recStop(): void { bar.recording = false }
             function closeDrawers(): void { calendar.open = false; control.open = false; launch.open = false }
             function toggle(): void { bar.userHidden = !bar.userHidden }
         }
 
-        // Live-Wallpaper anhalten, solange auf dem aktiven Workspace Fenster offen sind (spart Akku).
-        // mpvpaper -p greift hier nicht, weil der Hintergrund durch Lücken und Transparenz sichtbar bleibt.
+        // Pause the live wallpaper while windows are open on the active workspace (saves battery).
+        // mpvpaper -p doesn't help here, because the background stays visible through gaps and transparency.
         Process {
             id: wallPauseCheck
             command: ["bash", "-c", "n=$(hyprctl activeworkspace -j | jq .windows); if [ \"$n\" -gt 0 ]; then pkill -STOP -x mpvpaper; else pkill -CONT -x mpvpaper; fi"]
         }
-        // Kurz warten, damit mehrere Ereignisse auf einmal (Fenster zu + Workspace-Wechsel) nur eine Prüfung auslösen
+        // Wait briefly so several events at once (window closed + workspace switch) trigger only one check
         Timer {
             id: wallPauseTimer
             interval: 150
@@ -766,7 +766,7 @@ ShellRoot {
             }
         }
 
-        // --- Lautstärke ---
+        // --- Volume ---
         PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
         property var sink: Pipewire.defaultAudioSink
         property real volumePct: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
@@ -784,7 +784,7 @@ ShellRoot {
                      a.muted ? 0 : Math.min(1, a.volume), a.muted ? "Muted" : v + "%", "")
         }
 
-        // --- Mikrofon (nur fürs OSD beim Stummschalten) ---
+        // --- Microphone (only for the OSD when muting) ---
         PwObjectTracker { objects: [Pipewire.defaultAudioSource] }
         Connections {
             target: Pipewire.defaultAudioSource?.audio ?? null
@@ -794,7 +794,7 @@ ShellRoot {
             }
         }
 
-        // --- Akku ---
+        // --- Battery ---
         property var batteryDevice: UPower.displayDevice
         property real batteryPct: bar.batteryDevice ? Math.round(bar.batteryDevice.percentage * 100) : 0
         property bool batteryCharging: bar.batteryDevice ? bar.batteryDevice.state === UPowerDeviceState.Charging : false
@@ -803,8 +803,8 @@ ShellRoot {
                                       (bar.batteryPct <= 15 ? "#ff3b30" :
                                        bar.batteryPct <= 30 ? "#ff9500" : pal.fg)
 
-        // --- Akku-Warnung: einmal bei 15 %, kritisch bei 5 %. Wieder scharf erst ab 20 % –
-        // nicht beim Laden-Status, der springt bei manchen Akkus kurz hin und her (sonst Warnung pro Prozent).
+        // --- Battery warning: once at 15 %, critical at 5 %. Re-armed only above 20 % –
+        // not on the charging status, which flips back and forth briefly on some batteries (otherwise one warning per percent).
         property int warnedLevel: 100
         onBatteryPctChanged: checkBattery()
         function checkBattery() {
@@ -830,9 +830,9 @@ ShellRoot {
         property bool wifiConnected: false
         property bool wifiPowered: true
         property string wifiSsid: ""
-        property int wifiStrength: 0   // 0-100, aus RSSI umgerechnet
+        property int wifiStrength: 0   // 0-100, converted from RSSI
 
-        // HINWEIS: Interface "wlan0" ist hart kodiert (auf dem Laptop pruefen: ip link)
+        // NOTE: interface "wlan0" is hard-coded (check on the laptop: ip link)
         Process {
             id: wifiCheck
             command: ["bash", "-c", "iwctl device wlan0 show; iwctl station wlan0 show"]
@@ -867,26 +867,26 @@ ShellRoot {
         Process { id: audioCmd; command: ["kitty", "-e", "wiremix"]; running: false }
         Process { id: calcureCmd; command: ["kitty", "-e", "calcure"]; running: false }
 
-        // --- Updates (offizielle Pakete per checkupdates, AUR per yay) ---
+        // --- Updates (official packages via checkupdates, AUR via yay) ---
         property int updates: 0
         Process {
             id: updCheck
             command: ["bash", "-c", "{ checkupdates 2>/dev/null; yay -Qua 2>/dev/null; } | grep -c ."]
             stdout: StdioCollector { onStreamFinished: bar.updates = parseInt(text) || 0 }
         }
-        // erste Prüfung kurz nach dem Start (Netz), dann stündlich
+        // first check shortly after start (network), then hourly
         Timer { interval: 90000; running: true; onTriggered: updCheck.running = true }
         Timer { interval: 3600000; running: true; repeat: true; onTriggered: updCheck.running = true }
-        // Terminal mit yay; danach neu zählen
+        // Terminal with yay; recount afterwards
         Process {
             id: updRun
-            command: ["kitty", "--title", "Updates", "-e", "bash", "-c", "yay; echo; read -n1 -rsp 'Fertig – Taste drücken zum Schließen'"]
+            command: ["kitty", "--title", "Updates", "-e", "bash", "-c", "yay; echo; read -n1 -rsp 'Done – press any key to close'"]
             onExited: updCheck.running = true
         }
 
         SystemClock { id: clock; precision: SystemClock.Minutes }
 
-        // --- Hintergrund: Streifen + nach außen gewölbte Ecken ---
+        // --- Background: strip + corners curving outward ---
         Shape {
             id: background
             anchors.fill: parent
@@ -895,8 +895,8 @@ ShellRoot {
             readonly property real h: pal.height
             readonly property real r: pal.radius
 
-            // Punkte einer Squircle-Viertelkurve (|x|^p + |y|^p = r^p) um den Mittelpunkt (cx, cy),
-            // von Winkel a0 nach a1 (in Grad, 0 = rechts, 90 = unten)
+            // Points of a squircle quarter curve (|x|^p + |y|^p = r^p) around the center (cx, cy),
+            // from angle a0 to a1 (in degrees, 0 = right, 90 = down)
             function corner(cx, cy, a0, a1) {
                 const p = pal.roundingPower, n = 24, pts = []
                 for (let i = 0; i <= n; i++) {
@@ -907,22 +907,22 @@ ShellRoot {
                 }
                 return pts
             }
-            // linke Ecke: von unten-links (180°) nach oben (270°), rechte Ecke: von oben (270°) nach rechts (360°)
+            // left corner: from bottom-left (180°) to top (270°), right corner: from top (270°) to right (360°)
             readonly property var leftCurve: corner(r, h + r, 180, 270)
             readonly property var rightCurve: corner(w - r, h + r, 270, 360)
             function svg(pts) { return pts.map(q => "L" + q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" ") }
 
-            // Schubladen: Kalender mittig unter der Uhr, Kontrollzentrum rechts unter den Status-Icons
+            // Drawers: calendar centered below the clock, control center on the right below the status icons
             readonly property real calH: calendar.drawerH + launch.drawerH + osd.drawerH
-            // Breite der mittleren Schublade: Dashboard oder Launcher, gleitet beim Umschalten
+            // Width of the center drawer: dashboard or launcher, glides when switching
             property real centerW: osd.drawerH > 0.5 ? osd.width : (launch.open ? launch.width : calendar.width)
-            // Nur gleiten, wenn zwischen zwei offenen Schubladen gewechselt wird. Aus dem Nichts heraus
-            // gleich in der richtigen Breite aufgehen (sonst startet z. B. das OSD 640 px breit).
+            // Only glide when switching between two open drawers. Coming from nothing,
+            // open at the right width straight away (otherwise e.g. the OSD starts 640 px wide).
             Behavior on centerW {
                 enabled: osd.drawerH <= 0.5 && calendar.drawerH + launch.drawerH > 0.5
                 NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
             }
-            // 0 = alles zu, 1 = eine Schublade ganz offen
+            // 0 = all closed, 1 = one drawer fully open
             readonly property real openness: Math.max(calendar.drawerH / Math.max(1, calendar.fullH),
                                                       control.drawerH / Math.max(1, control.fullH),
                                                       launch.drawerH / Math.max(1, launch.fullH),
@@ -931,7 +931,7 @@ ShellRoot {
             readonly property real calX: (w - centerW) / 2
             readonly property real ccX: pal.ccFlush ? w - control.width : w - 40 - control.width
             function f(v) { return v.toFixed(2) }
-            // Eine Schublade: am Übergang nach außen gewölbt (16), unten runde Ecken (18)
+            // One drawer: curved outward at the joint (16), rounded corners at the bottom (18)
             function drawerPath(xl, dw, dh) {
                 if (dh <= 0.5) return ""
                 const xr = xl + dw
@@ -946,8 +946,8 @@ ShellRoot {
                      + "L" + f(xr) + "," + f(h + jr) + " "
                      + "A" + f(jr) + "," + f(jr) + " 0 0 1 " + f(xr + jr) + "," + f(h) + " "
             }
-            // Bündige Schublade am rechten Rand: links wie sonst, unten-rechts geht sie wie die Bar
-            // mit nach außen gewölbter Squircle-Ecke in den Bildschirmrand über
+            // Flush drawer on the right edge: left side as usual, bottom-right blends into the screen edge
+            // like the bar, with an outward-curving squircle corner
             function flushRightPath(xl, dh) {
                 const jr = Math.min(16, dh)
                 const pr = Math.min(18, Math.max(0, dh - jr))
@@ -957,7 +957,7 @@ ShellRoot {
                      + "A" + f(pr) + "," + f(pr) + " 0 0 0 " + f(xl + pr) + "," + f(h + dh) + " "
                      + svg(corner(w - r, h + dh + r, 270, 360))
             }
-            // Unterkante von links nach rechts, Schubladen in Reihenfolge von links
+            // Bottom edge from left to right, drawers in order from the left
             function bottomEdge() {
                 const ccOut = ccH > 0.5
                 return svg(leftCurve) + " "
@@ -966,10 +966,10 @@ ShellRoot {
                                              : drawerPath(ccX, control.width, ccH) + svg(rightCurve))
             }
 
-            // Fläche: ein geschlossener Umriss
+            // Surface: one closed outline
             ShapePath {
                 strokeWidth: -1
-                // offen dunkler (35 % -> 65 %), damit Text auch über hellen Fenstern lesbar bleibt
+                // darker when open (35 % -> 65 %) so text stays readable over bright windows
                 fillColor: Qt.rgba(pal.glass.r, pal.glass.g, pal.glass.b,
                                    pal.glass.a + (pal.glassOpen - pal.glass.a) * background.openness)
                 PathSvg {
@@ -977,7 +977,7 @@ ShellRoot {
                           + " L" + background.w + ",0 L0,0 Z"
                 }
             }
-            // Feine Kante entlang der Unterseite, der Bögen und der Schublade
+            // Thin edge along the bottom, the arcs and the drawer
             ShapePath {
                 strokeWidth: 1
                 strokeColor: pal.line
@@ -988,8 +988,8 @@ ShellRoot {
             }
         }
 
-        // --- OSD-Inhalt: Icon, Balken in der Theme-Farbe, Prozent – oder Icon + Text ---
-        // Nicht in der Klick-Maske: Klicks gehen durch, das OSD fängt nichts ab.
+        // --- OSD content: icon, bar in the theme color, percentage – or icon + text ---
+        // Not part of the click mask: clicks pass through, the OSD catches nothing.
         Item {
             id: osdDrawer
             x: (parent.width - osd.width) / 2
@@ -1002,7 +1002,7 @@ ShellRoot {
             Item {
                 width: parent.width
                 height: 36
-                // klebt an der Unterkante -> gleitet mit der Kante heraus
+                // sticks to the bottom edge -> glides out with the edge
                 y: parent.height - height - 8
                 opacity: Math.min(1, osd.drawerH / osd.fullH * 1.5)
 
@@ -1014,12 +1014,12 @@ ShellRoot {
                         text: osd.icon
                         font.family: "Material Symbols Rounded"
                         font.variableAxes: ({ "FILL": 0, "wght": 500 })
-                        renderType: Text.NativeRendering   // Qt-Standard stanzt Löcher in überlappende Formen (Sonne, Lautsprecher)
+                        renderType: Text.NativeRendering   // the Qt default punches holes in overlapping shapes (sun, speaker)
                         font.pixelSize: 20
                         color: pal.fg
                         opacity: osd.dim ? 0.45 : 1
                     }
-                    // Balken (Lautstärke, Helligkeit)
+                    // Bar (volume, brightness)
                     Rectangle {
                         visible: osd.label === ""
                         anchors.verticalCenter: parent.verticalCenter
@@ -1044,7 +1044,7 @@ ShellRoot {
                         font.pixelSize: 12
                         font.weight: Font.Medium
                     }
-                    // Nur Text (Mikrofon, Feststelltaste)
+                    // Text only (microphone, caps lock)
                     Text {
                         visible: osd.label !== ""
                         anchors.verticalCenter: parent.verticalCenter
@@ -1058,7 +1058,7 @@ ShellRoot {
             }
         }
 
-        // --- Launcher / Theme-Picker: mittlere Schublade unter der Uhr ---
+        // --- Launcher / theme picker: center drawer below the clock ---
         Item {
             id: launchDrawer
             x: (parent.width - launch.width) / 2
@@ -1072,13 +1072,13 @@ ShellRoot {
                 id: launchContent
                 width: parent.width - 28
                 x: 14
-                // Beim Aus- und Einfahren hängt der Inhalt an der Kante (gleitet mit), offen bleibt er oben fest –
-                // sonst rutscht er beim Löschen eines Buchstabens (Liste wird länger) nach unten wie neu aufgeklappt
+                // While sliding in and out the content hangs on the edge (glides along); when open it stays fixed at the top –
+                // otherwise it slides down as if newly opened when a letter is deleted (list gets longer)
                 y: launch.open && !launch.opening ? 14 : Math.min(14, parent.height - implicitHeight - 14)
                 opacity: Math.min(1, launch.drawerH / launch.fullH * 1.5)
                 spacing: 10
 
-                // Suchzeile (filtert Apps bzw. Themes)
+                // Search field (filters apps or themes)
                 Rectangle {
                     width: parent.width
                     height: 38
@@ -1109,7 +1109,7 @@ ShellRoot {
                             Keys.onReturnPressed: bar.launchRun(launchList.currentIndex)
                             Keys.onEnterPressed: bar.launchRun(launchList.currentIndex)
                             Keys.onEscapePressed: launch.open = false
-                            // Entf löscht den gewählten Eintrag der Zwischenablage (wenn die Suche leer ist)
+                            // Delete removes the selected clipboard entry (when the search is empty)
                             Keys.onDeletePressed: (e) => { if (launch.mode === "clip" && launchInput.text === "") bar.clipDelete(launchList.currentIndex); else e.accepted = false }
                             onTextChanged: launchList.currentIndex = 0
                             Text {
@@ -1121,7 +1121,7 @@ ShellRoot {
                             }
                         }
                     }
-                    // Zwischenablage: ganzen Verlauf löschen (wie "Clear all" bei den Benachrichtigungen)
+                    // Clipboard: clear the whole history (like "Clear all" for notifications)
                     Rectangle {
                         visible: launch.mode === "clip" && bar.clips.length > 0
                         anchors.right: parent.right
@@ -1147,7 +1147,7 @@ ShellRoot {
                 ListView {
                     id: launchList
                     width: parent.width
-                    // höchstens 7 Zeilen, dann scrollen
+                    // at most 7 rows, then scroll
                     height: Math.min(count, 7) * 46 - (count > 0 ? 2 : 0)
                     clip: true
                     spacing: 2
@@ -1163,7 +1163,7 @@ ShellRoot {
                         radius: 12
                         color: launchList.currentIndex === index ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
 
-                        // App: Icon + Name
+                        // App: icon + name
                         Row {
                             visible: launch.mode === "apps"
                             anchors.left: parent.left
@@ -1192,7 +1192,7 @@ ShellRoot {
                             }
                         }
 
-                        // Theme: Farbfläche mit Punkten + Name, aktives mit Haken
+                        // Theme: color swatch with dots + name, active one with a check mark
                         Row {
                             visible: launch.mode === "theme"
                             anchors.left: parent.left
@@ -1227,7 +1227,7 @@ ShellRoot {
                                 font.weight: launchList.currentIndex === lrow.index ? Font.Medium : Font.Normal
                             }
                         }
-                        // Zwischenablage: Bild-Vorschau oder Text
+                        // Clipboard: image preview or text
                         Row {
                             visible: launch.mode === "clip"
                             anchors.left: parent.left
@@ -1271,13 +1271,13 @@ ShellRoot {
                             color: pal.accent
                         }
 
-                        // Auswahl folgt der Maus erst bei Bewegung
+                        // Selection follows the mouse only when it moves
                         MouseArea {
                             anchors.fill: parent
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onPositionChanged: launchList.currentIndex = lrow.index
-                            // Rechtsklick entfernt einen Eintrag aus der Zwischenablage
+                            // Right-click removes an entry from the clipboard
                             onClicked: (m) => {
                                 if (m.button === Qt.RightButton) { if (launch.mode === "clip") bar.clipDelete(lrow.index); return }
                                 bar.launchRun(lrow.index)
@@ -1288,7 +1288,7 @@ ShellRoot {
             }
         }
 
-        // --- Schublade: Inhalt fährt mit der Kante heraus ---
+        // --- Drawer: content slides out with the edge ---
         Item {
             id: drawer
             x: (parent.width - calendar.width) / 2
@@ -1307,7 +1307,7 @@ ShellRoot {
                 width: parent.width
                 implicitHeight: Math.max(calColumn.implicitHeight, dashRight.implicitHeight)
                 height: implicitHeight
-                // klebt an der Unterkante der Schublade -> gleitet beim Ausfahren mit heraus
+                // sticks to the bottom edge of the drawer -> glides out with it
                 y: parent.height - height - 12
                 opacity: Math.min(1, calendar.drawerH / calendar.fullH * 1.5)
 
@@ -1317,7 +1317,7 @@ ShellRoot {
                     width: 232
                     spacing: 6
 
-                    // Mausrad blättert durch die Monate (nur über dem Kalender)
+                    // Mouse wheel scrolls through the months (only over the calendar)
                     WheelHandler {
                         property real acc: 0
                         onWheel: (e) => {
@@ -1327,7 +1327,7 @@ ShellRoot {
                         }
                     }
 
-                    // Kopf: Monat + Jahr, Pfeile zum Blättern
+                    // Header: month + year, arrows to navigate
                     Item {
                         width: parent.width
                         height: 26
@@ -1340,7 +1340,7 @@ ShellRoot {
                             font.family: "sans-serif"
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
-                            // Klick auf den Titel springt zurück zu heute
+                            // Clicking the title jumps back to today
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
@@ -1375,7 +1375,7 @@ ShellRoot {
                         }
                     }
 
-                    // Wochentage, Montag zuerst
+                    // Weekdays, Monday first
                     Row {
                         Repeater {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
@@ -1392,7 +1392,7 @@ ShellRoot {
                         }
                     }
 
-                    // 6 Wochen x 7 Tage
+                    // 6 weeks x 7 days
                     Grid {
                         columns: 7
                         Repeater {
@@ -1416,7 +1416,7 @@ ShellRoot {
                                 Text {
                                     anchors.centerIn: parent
                                     text: parent.day.getDate()
-                                    // auf hellen Akzentfarben dunkle Zahl, sonst weiße
+                                    // dark number on light accent colors, white otherwise
                                     color: parent.isToday ? (pal.accent.hslLightness > 0.65 ? "#1c1c1e" : "white")
                                                           : (parent.inMonth ? pal.fg : pal.fgFaint)
                                     font.family: "sans-serif"
@@ -1429,14 +1429,14 @@ ShellRoot {
                     }
                 }
 
-                // --- Dashboard rechts: Begrüßung, Wetter, System, Musik ---
+                // --- Dashboard on the right: greeting, weather, system, music ---
                 Column {
                     id: dashRight
                     x: calColumn.x + calColumn.width + 16
                     width: parent.width - x - 14
                     spacing: 8
 
-                    // Begrüßung + Laufzeit
+                    // Greeting + uptime
                     Item {
                         width: parent.width
                         height: 26
@@ -1469,7 +1469,7 @@ ShellRoot {
                         spacing: 8
                         readonly property real cardW: (width - spacing) / 2
 
-                        // Wetter
+                        // Weather
                         Rectangle {
                             width: parent.cardW
                             height: 92
@@ -1515,7 +1515,7 @@ ShellRoot {
                             }
                         }
 
-                        // System: CPU, RAM, Speicher als schmale Balken
+                        // System: CPU, RAM, storage as thin bars
                         Rectangle {
                             width: parent.cardW
                             height: 92
@@ -1577,7 +1577,7 @@ ShellRoot {
                         }
                     }
 
-                    // Musik
+                    // Music
                     Rectangle {
                         width: parent.width
                         height: 104
@@ -1631,7 +1631,7 @@ ShellRoot {
                                 font.family: "sans-serif"
                                 font.pixelSize: 11
                             }
-                            // Fortschritt
+                            // Progress
                             Item {
                                 width: parent.width
                                 height: 14
@@ -1647,7 +1647,7 @@ ShellRoot {
                                     }
                                 }
                             }
-                            // Steuerung
+                            // Controls
                             Row {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 spacing: 6
@@ -1691,7 +1691,7 @@ ShellRoot {
         }
 
 
-        // --- Kontrollzentrum-Schublade ---
+        // --- Control center drawer ---
         Item {
             id: ccDrawer
             x: pal.ccFlush ? parent.width - control.width : parent.width - 40 - control.width
@@ -1707,13 +1707,13 @@ ShellRoot {
                 id: ccContent
                 width: parent.width - 28
                 x: 14
-                // Beim Ausfahren klebt der Inhalt an der Unterkante (gleitet mit heraus), offen bleibt er
-                // oben fest – sonst springt alles, wenn der Verlauf kürzer wird
+                // While sliding out the content sticks to the bottom edge (glides out with it); when open it stays
+                // fixed at the top – otherwise everything jumps when the history gets shorter
                 y: Math.min(14, parent.height - implicitHeight - 14)
                 opacity: Math.min(1, control.drawerH / control.fullH * 1.5)
                 spacing: 8
 
-                // Kopfzeile: Akku links, Sperren + Ausschalten rechts
+                // Header: battery on the left, lock + power off on the right
                 Item {
                     width: parent.width
                     height: 32
@@ -1743,7 +1743,7 @@ ShellRoot {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
-                        // Updates verfügbar: kleine Pille, Klick öffnet yay im Terminal
+                        // Updates available: small pill, click opens yay in a terminal
                         Rectangle {
                             visible: bar.updates > 0
                             height: 30
@@ -1781,7 +1781,7 @@ ShellRoot {
                             }
                         }
                         Repeater {
-                            // Material Symbols: lock / power – Power klappt darunter die Reihe mit den Aktionen auf
+                            // Material Symbols: lock / power – power expands the row of actions below
                             model: [{ icon: "lock", power: false }, { icon: "power_settings_new", power: true }]
                             delegate: Rectangle {
                                 id: hdrBtn
@@ -1814,7 +1814,7 @@ ShellRoot {
                     }
                 }
 
-                // Power-Reihe: klappt unter der Kopfzeile auf (statt eigenem Power-Menü)
+                // Power row: expands below the header (instead of a separate power menu)
                 Item {
                     id: powerRow
                     width: parent.width
@@ -1826,11 +1826,11 @@ ShellRoot {
                         id: powerBtns
                         width: parent.width
                         spacing: 6
-                        // hängt an der Unterkante der Reihe -> gleitet wie die Schubladen heraus
+                        // hangs on the bottom edge of the row -> glides out like the drawers
                         y: parent.height - 62
                         opacity: Math.min(1, parent.height / 62 * 1.5)
                         Repeater {
-                            // Wie GNOME: Sperren hat seinen eigenen Knopf in der Kopfzeile, hier nur der Rest.
+                            // Like GNOME: lock has its own button in the header, the rest goes here.
                             // Material Symbols: moon / rotate-ccw / power / log-out
                             model: [{ icon: "bedtime", label: "Sleep",    cmd: "systemctl suspend" },
                                     { icon: "restart_alt", label: "Restart",  cmd: "systemctl reboot" },
@@ -1876,7 +1876,7 @@ ShellRoot {
                     }
                 }
 
-                // Schnellschalter 2 x 2
+                // Quick toggles 2 x 2
                 Grid {
                     columns: 2
                     spacing: 8
@@ -1929,7 +1929,7 @@ ShellRoot {
                     }
                 }
 
-                // Energieprofil (power-profiles-daemon)
+                // Power profile (power-profiles-daemon)
                 Row {
                     id: profileRow
                     width: parent.width
@@ -1980,7 +1980,7 @@ ShellRoot {
                     }
                 }
 
-                // Regler
+                // Sliders
                 CcSlider {
                     width: parent.width
                     fg: pal.fg; accent: pal.accent
@@ -1999,7 +1999,7 @@ ShellRoot {
                     onMoved: (v) => bar.setBrightness(v)
                 }
 
-                // --- Verlauf der Benachrichtigungen ---
+                // --- Notification history ---
                 Item {
                     width: parent.width
                     height: 24
@@ -2048,10 +2048,10 @@ ShellRoot {
                     id: histList
                     visible: bar.history.length > 0
                     width: parent.width
-                    // höchstens 4 sichtbar, der Rest per Mausrad
+                    // at most 4 visible, the rest via mouse wheel
                     height: Math.min(bar.history.length, 4) * 60 - (bar.history.length > 0 ? 6 : 0)
                     clip: true
-                    // Höhe gleitet, wenn ein Eintrag verschwindet – kein Sprung
+                    // Height glides when an entry disappears – no jump
                     Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                     spacing: 6
                     boundsBehavior: Flickable.StopAtBounds
@@ -2133,7 +2133,7 @@ ShellRoot {
                                 font.pixelSize: 11
                             }
                         }
-                        // Klick (links oder rechts) entfernt den Eintrag – wie bei den Benachrichtigungen
+                        // Click (left or right) removes the entry – like for notifications
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -2145,13 +2145,13 @@ ShellRoot {
             }
         }
 
-        // Helligkeit nachlesen, solange das Kontrollzentrum offen ist (Tasten, hypridle)
+        // Re-read brightness while the control center is open (keys, hypridle)
         Timer { interval: 500; repeat: true; running: control.open; onTriggered: brightnessRead.running = true }
 
-        // WLAN-Status kurz nach dem Umschalten neu lesen
+        // Re-read Wi-Fi status shortly after toggling
         Timer { id: wifiCheckLater; interval: 1500; onTriggered: wifiCheck.running = true }
 
-        // Inhalt sitzt nur im Streifen
+        // Content sits only in the strip
         Item {
             id: strip
             anchors.top: parent.top
@@ -2159,9 +2159,9 @@ ShellRoot {
             anchors.right: parent.right
             height: pal.height
 
-            // --- Links: Workspaces als Zahlen ---
-            // Immer 10 feste Plätze. Sichtbar sind die von 1 bis zum höchsten benutzten bzw.
-            // aktuellen Workspace, leere dazwischen ganz schwach. Beim Wechseln wird nichts neu aufgebaut.
+            // --- Left: workspaces as numbers ---
+            // Always 10 fixed slots. Visible are 1 up to the highest used or current
+            // workspace, empty ones in between very faint. Nothing gets rebuilt when switching.
             property int maxWorkspace: Math.min(10, Math.max(1,
                 Hyprland.focusedWorkspace?.id ?? 1,
                 ...Hyprland.workspaces.values.filter(w => w.id > 0 && w.id <= 10).map(w => w.id)))
@@ -2183,7 +2183,7 @@ ShellRoot {
                         property bool isActive: Hyprland.focusedWorkspace?.id === wsId
                         property bool isUrgent: (ws?.urgent ?? false) && !isActive
 
-                        // reveal: 0 = eingeklappt, 1 = sichtbar – nur das wird animiert
+                        // reveal: 0 = collapsed, 1 = visible – only this is animated
                         property real reveal: shown ? 1 : 0
                         Behavior on reveal { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
 
@@ -2192,7 +2192,7 @@ ShellRoot {
                         opacity: reveal
                         clip: true
 
-                        // Aktiver Workspace: runde Fläche hinter der Zahl
+                        // Active workspace: round surface behind the number
                         Rectangle {
                             anchors.centerIn: parent
                             width: 20
@@ -2215,7 +2215,7 @@ ShellRoot {
                                    slot.ws ? pal.fgDim : pal.fgFaint
                             Behavior on color { ColorAnimation { duration: 150 } }
 
-                            // Dringender Workspace pulsiert leicht, bis du hinwechselst
+                            // An urgent workspace pulses gently until you switch to it
                             SequentialAnimation on opacity {
                                 running: slot.isUrgent
                                 loops: Animation.Infinite
@@ -2227,14 +2227,14 @@ ShellRoot {
 
                         MouseArea {
                             anchors.fill: parent
-                            // Hyprland 0.56 mit Lua-Config: Befehle in Lua-Schreibweise
+                            // Hyprland 0.56 with Lua config: commands in Lua syntax
                             onClicked: Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "' + slot.wsId + '" })'])
                         }
                     }
                 }
             }
 
-            // --- Mitte (nur wenn pal.clockRight false): Uhrzeit, Datum beim Drüberfahren, Klick = Kalender ---
+            // --- Center (only when pal.clockRight is false): time, date on hover, click = calendar ---
             Item {
                 id: clockCenter
                 visible: !pal.clockRight
@@ -2274,7 +2274,7 @@ ShellRoot {
                         text: Qt.formatDateTime(clock.date, "hh:mm")
                         font.family: "sans-serif"
                         font.pixelSize: 13
-                        font.weight: Font.DemiBold   // Uhr als Blickfang, ohne tnum (sonst 1 mit Fuß)
+                        font.weight: Font.DemiBold   // clock as an eye-catcher, without tnum (otherwise a 1 with a foot)
                         color: pal.fg
                     }
                 }
@@ -2283,12 +2283,12 @@ ShellRoot {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    // Links: Monatskalender, rechts: calcure
+                    // Left: month calendar, right: calcure
                     onClicked: (mouse) => { if (mouse.button === Qt.RightButton) calcureCmd.running = true; else calendar.toggle() }
                 }
             }
 
-            // --- Rechts: WLAN, Bluetooth, Lautstärke, Akku, Power ---
+            // --- Right: Wi-Fi, Bluetooth, volume, battery, power ---
             Row {
                 id: statusRow
                 anchors.right: parent.right
@@ -2296,7 +2296,7 @@ ShellRoot {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
 
-                // Aufnahme läuft: roter Punkt + Zeit, Klick stoppt
+                // Recording in progress: red dot + time, click stops
                 Rectangle {
                     visible: bar.recording
                     anchors.verticalCenter: parent.verticalCenter
@@ -2312,7 +2312,7 @@ ShellRoot {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 7; height: 7; radius: 3.5
                             color: "#ff453a"
-                            // langsames Pulsieren
+                            // slow pulse
                             SequentialAnimation on opacity {
                                 running: bar.recording; loops: Animation.Infinite
                                 NumberAnimation { to: 0.35; duration: 800; easing.type: Easing.InOutSine }
@@ -2339,7 +2339,7 @@ ShellRoot {
                 }
                 Item { width: bar.recording ? 6 : 0; height: 1 }
 
-                // Punkt: ungelesene Benachrichtigungen im Verlauf
+                // Dot: unread notifications in the history
                 Item {
                     width: bar.histUnread ? 12 : 0
                     height: pal.height
@@ -2351,12 +2351,12 @@ ShellRoot {
                     }
                 }
 
-                // WLAN: Balken je nach Signalstärke, Netzwerkname beim Drüberfahren
+                // Wi-Fi: bars depending on signal strength, network name on hover
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
-                    // Material Symbols: wifi_off / wifi / wifi_2_bar / wifi_1_bar (immer Bogen-Stil)
-                    iconSize: 14   // WLAN-Glyphe ist sehr breit
+                    // Material Symbols: wifi_off / wifi / wifi_2_bar / wifi_1_bar (always arc style)
+                    iconSize: 14   // the Wi-Fi glyph is very wide
                     icon: !bar.wifiConnected ? "wifi_off" :
                           bar.wifiStrength > 66 ? "wifi" :
                           bar.wifiStrength > 33 ? "wifi_2_bar" : "wifi_1_bar"
@@ -2365,7 +2365,7 @@ ShellRoot {
                     onClicked: control.toggle()
                 }
 
-                // Bluetooth: verbundenes Gerät beim Drüberfahren
+                // Bluetooth: connected device on hover
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
@@ -2377,12 +2377,12 @@ ShellRoot {
                     onClicked: control.toggle()
                 }
 
-                // Lautstärke: Prozent beim Drüberfahren
+                // Volume: percentage on hover
                 StatusItem {
                     fg: pal.fg
                     hoverColor: pal.hover
                     // Material Symbols: volume-x / volume / volume-1 / volume-2
-                    iconSize: 17   // Lautstärke-Glyphe ist klein
+                    iconSize: 17   // the volume glyph is small
                     icon: bar.muted ? "volume_off" :
                           bar.volumePct === 0 ? "volume_mute" :
                           bar.volumePct < 50 ? "volume_down" : "volume_up"
@@ -2391,7 +2391,7 @@ ShellRoot {
                     onClicked: control.toggle()
                 }
 
-                // Akku: selbst gezeichnet, Prozent beim Drüberfahren
+                // Battery: drawn by hand, percentage on hover
                 Item {
                     id: batteryItem
                     visible: bar.batteryPresent
@@ -2434,7 +2434,7 @@ ShellRoot {
                                 color: bar.batteryColor
                                 Behavior on width { NumberAnimation { duration: 200 } }
 
-                                // Beim Laden atmet die Füllung langsam
+                                // While charging the fill breathes slowly
                                 SequentialAnimation on opacity {
                                     running: bar.batteryCharging
                                     loops: Animation.Infinite
@@ -2470,9 +2470,9 @@ ShellRoot {
                     MouseArea { id: batteryHover; anchors.fill: parent; hoverEnabled: true; onClicked: control.toggle() }
                 }
 
-                // Power steckt im Kontrollzentrum (wie bei macOS / GNOME / caelestia)
+                // Power lives in the control center (like macOS / GNOME / caelestia)
 
-                // Datum und Uhr ganz rechts wie bei macOS (wenn pal.clockRight), Klick öffnet den Kalender
+                // Date and clock on the far right like macOS (when pal.clockRight), click opens the calendar
                 Item {
                     id: clockRightItem
                     visible: pal.clockRight
@@ -2505,7 +2505,7 @@ ShellRoot {
                             text: Qt.formatDateTime(clock.date, "hh:mm")
                             font.family: "sans-serif"
                             font.pixelSize: 13
-                            font.weight: Font.DemiBold   // Uhr als Blickfang, ohne tnum (sonst 1 mit Fuß)
+                            font.weight: Font.DemiBold   // clock as an eye-catcher, without tnum (otherwise a 1 with a foot)
                             color: pal.fg
                         }
                     }
@@ -2514,7 +2514,7 @@ ShellRoot {
                         anchors.fill: parent
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        // Links: Monatskalender, rechts: calcure
+                        // Left: month calendar, right: calcure
                         onClicked: (mouse) => { if (mouse.button === Qt.RightButton) calcureCmd.running = true; else calendar.toggle() }
                     }
                 }
