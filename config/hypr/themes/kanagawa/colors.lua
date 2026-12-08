@@ -1,4 +1,4 @@
--- Farben für hyprland.lua (Palette aus Omarchy: kanagawa)
+-- Colors for hyprland.lua (palette from Omarchy: kanagawa)
 return {
     primary = "rgba(dcd7baff)",
     active_border = "rgba(dcd7baff)",
