@@ -1,3 +1,4 @@
+# Geheimnisse: nie committen
 *.psk
 *.key
 *.pem
@@ -8,13 +9,21 @@ id_*
 *secret*
 *password*
 *Password*
+
+# Caches und erzeugte Dateien
 .cache/
 generated/
 
-# OS/Editor-Kram
+# Persönliche Daten und Logs (calcure speichert hier Termine und Aufgaben)
+config/calcure/*.csv
+*.log
+
+# LazyVim-Beispieldatei (wird nicht benutzt)
+config/nvim/lua/plugins/example.lua
+
+# Backups und Editor-Kram
 .DS_Store
 *.swp
 *~
-*.bak
 *.bak*
-*.bak*
+*.reference
