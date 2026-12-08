@@ -3,9 +3,9 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 
-// Tastenkürzel-Übersicht (SUPER+H), gleicher Glas-Stil wie Launcher und Picker.
-// Die Liste ist bewusst von Hand gepflegt: Bei neuen Kürzeln in hyprland.lua hier ergänzen.
-// Esc, SUPER+H oder Klick daneben schließt.
+// Keybind overview (SUPER+H), same glass style as the launcher and pickers.
+// The list is maintained by hand on purpose: add new shortcuts from hyprland.lua here.
+// Esc, SUPER+H or a click outside closes it.
 
     PanelWindow {
         id: root
@@ -33,7 +33,7 @@ import Quickshell.Io
             }
         }
 
-        // Zwei Spalten mit je mehreren Gruppen. keys: einzelne Tasten, werden als Tastenkappen gezeichnet
+        // Two columns with several groups each. keys: individual keys, drawn as keycaps
         readonly property var columns: [
             [
                 { title: "Apps", items: [
@@ -92,7 +92,7 @@ import Quickshell.Io
                 color: Qt.rgba(parseInt(adapter.glass.substr(0, 2), 16) / 255, parseInt(adapter.glass.substr(2, 2), 16) / 255, parseInt(adapter.glass.substr(4, 2), 16) / 255, 0.65)
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.12)
-                // Klicks auf die Box selbst schließen nicht
+                // Clicks on the box itself don't close it
                 MouseArea { anchors.fill: parent }
 
                 Row {
@@ -120,7 +120,7 @@ import Quickshell.Io
                                         model: modelData.items
                                         Row {
                                             spacing: 12
-                                            // Tastenkappen, feste Breite, damit die Beschreibungen bündig stehen
+                                            // Keycaps, fixed width so the descriptions line up
                                             Row {
                                                 width: 150
                                                 spacing: 4
