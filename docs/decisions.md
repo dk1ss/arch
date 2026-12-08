@@ -1,464 +1,450 @@
-# Entscheidungen und warum
+# Decisions and why
 
 ## System
 
-**Linux nur auf dem Laptop** – Desktop und externe SSD spielen keine Rolle mehr. Laptop: Acer,
-Intel-CPU mit Intel-Iris-Grafik, Dual-Boot mit Windows 11.
+**Linux only on the laptop** – the desktop and the external SSD don't matter anymore. Laptop: Acer,
+Intel CPU with Intel Iris graphics, dual boot with Windows 11.
 
-**Bootloader GRUB** – ursprünglich systemd-boot (UKI via mkinitcpio, Windows-Bootdateien in
-die Arch-ESP kopiert, siehe fixes.md). Inzwischen bootet der Laptop über GRUB 2.14; der alte
-UEFI-Eintrag „Linux Boot Manager“ (systemd-boot) wurde entfernt.
+**GRUB as the bootloader** – originally systemd-boot (UKI via mkinitcpio, Windows boot files copied into
+the Arch ESP, see fixes.md). The laptop now boots via GRUB 2.14; the old
+UEFI entry "Linux Boot Manager" (systemd-boot) was removed.
 
-**Eigene EFI-Partition für Arch auf dem Laptop** – Windows-ESP hat nur 200 MB, zu klein für
-UKIs; Vollschreiben könnte Windows-Updates blockieren.
+**Separate EFI partition for Arch on the laptop** – the Windows ESP only has 200 MB, too small for
+UKIs; filling it up could block Windows updates.
 
-**Laptop als Klon statt Neuinstallation** – `rsync` vom externen System auf neue Partition,
-danach fstab, `/etc/kernel/cmdline`, `bootctl install`, `efibootmgr`. Spart kompletten Neuaufbau.
+**Laptop as a clone instead of a fresh install** – `rsync` from the external system to a new partition,
+then fstab, `/etc/kernel/cmdline`, `bootctl install`, `efibootmgr`. Saves a complete rebuild.
 
-**iwd + impala statt NetworkManager + nmtui** – impala ist die populärste WLAN-TUI, braucht iwd.
-dhcpcd nur für Ethernet.
+**iwd + impala instead of NetworkManager + nmtui** – impala is the most popular Wi-Fi TUI and needs iwd.
+dhcpcd only for Ethernet.
 
-**awww statt swww** – swww ist eingestellt, awww ist der offizielle Nachfolger.
+**awww instead of swww** – swww is discontinued, awww is the official successor.
 
 ## Quickshell
 
-**Quickshell statt Waybar/Rofi/Fuzzel/dunst** – ein Stil für alles, live Theme-Wechsel über
-`colors.json` (FileView mit `watchChanges` + `onFileChanged: reload()`).
-Eigene Instanzen: Bar (`quickshell`), Lautstärke/Helligkeit-Popup (`quickshell-osd`) und
-Benachrichtigungen (`quickshell-notify`) laufen dauerhaft; Launcher, Theme-Picker, Wallpaper-
-Picker und Power-Menü starten per `toggle-*`-Wrapper bei Bedarf.
+**Quickshell instead of Waybar/Rofi/Fuzzel/dunst** – one style for everything, live theme switching via
+`colors.json` (FileView with `watchChanges` + `onFileChanged: reload()`).
+Separate instances: the bar (`quickshell`), the volume/brightness popup (`quickshell-osd`) and
+notifications (`quickshell-notify`) run permanently; the launcher, theme picker, wallpaper
+picker and power menu start on demand via `toggle-*` wrappers.
 
-**Toggle-Wrapper** – ohne sie öffnet jeder Tastendruck eine weitere Quickshell-Instanz.
+**Toggle wrappers** – without them every key press opens another Quickshell instance.
 
-**Bar neu laden mit `pkill -xf quickshell`** – `pkill -x quickshell` beendet auch OSD und
-Benachrichtigungen, weil alle Instanzen `quickshell` heißen.
+**Reload the bar with `pkill -xf quickshell`** – `pkill -x quickshell` also kills the OSD and
+notifications, because all instances are called `quickshell`.
 
-**Glasmorphism, dunkel, farblos** – Hintergrund `Qt.rgba(0,0,0,0.35)`, Rand 1px weiß 18 %,
-Radius 18, Theme-Farbe nur für Text/Akzente. Blur kommt aus Hyprland-Layer-Regeln pro
-Namespace; jede neue Instanz braucht ihre eigene Regel.
+**Glassmorphism, dark, colorless** – background `Qt.rgba(0,0,0,0.35)`, border 1px white 18 %,
+radius 18, theme color only for text/accents. Blur comes from Hyprland layer rules per
+namespace; every new instance needs its own rule.
 
-**Kontrollzentrum als Schublade** – Klick auf WLAN, Bluetooth, Lautstärke oder Akku in der Bar lässt
-rechts eine Schublade aus der Bar fahren (gleiche Form wie der Kalender, nur eine ist offen). Aufbau
-wie bei macOS/GNOME/caelestia: Kopfzeile mit Akku, Sperren, Ausschalten; Kacheln WLAN (iwd
-`Powered`), Bluetooth (Quickshell), Nicht stören (Datei `~/.local/state/dnd`, beobachtet von
-quickshell-notify), Nachtlicht (`hyprsunset -t 4500`); Regler Lautstärke (Pipewire) und Helligkeit
-(gleiche Kurve wie Tasten/OSD); Musik liegt im Dashboard. Pfeil in den
-Kacheln öffnet impala bzw. bluetui. wiremix wird nicht mehr aus der Bar geöffnet. Bündig am rechten
-Bildschirmrand (wie caelestia; `pal.ccFlush`), unten-rechts mit derselben gewölbten Ecke wie die Bar.
-Power-Icon aus der Bar entfernt – Ausschalten steckt im Kontrollzentrum (wie macOS/GNOME).
+**Control center as a drawer** – clicking Wi-Fi, Bluetooth, volume or battery in the bar slides
+a drawer out of the bar on the right (same shape as the calendar, only one is open at a time). Layout
+like macOS/GNOME/caelestia: header with battery, lock, power off; tiles for Wi-Fi (iwd
+`Powered`), Bluetooth (Quickshell), Do Not Disturb (file `~/.local/state/dnd`, watched by
+quickshell-notify), night light (`hyprsunset -t 4500`); sliders for volume (PipeWire) and brightness
+(same curve as keys/OSD); music lives in the dashboard. The arrow in the
+tiles opens impala or bluetui. wiremix is no longer opened from the bar. Flush with the right
+screen edge (like caelestia; `pal.ccFlush`), bottom-right with the same curved corner as the bar.
+Power icon removed from the bar – powering off lives in the control center (like macOS/GNOME).
 
 ## Bar
 
-**Layout** – durchgehende Bar oben (wie die macOS-Menüleiste), unten mit nach außen gewölbten
-Ecken, die in den Bildschirmrand übergehen. Links Workspaces als Zahlen, Mitte nur die Uhrzeit (Datum klappt beim Drüberfahren aus,
-wie bei den meisten Hyprland-Rices; Datum + Uhr dauerhaft wirkte zu voll), rechts WLAN, Bluetooth,
-Lautstärke, Akku, Power. Schalter `pal.clockRight` = true: Datum + Uhr ganz rechts wie macOS. Höhe 28 px. Vorher einzelne Inseln (Workspaces, Uhr,
-Status, Power-Kreis) – wirkten in den Ecken verloren und unausgewogen.
-Ecken parallel zu den Fenstern: Radius 22 = Fenster-Rundung 14 + `gaps_out` 8, gleiche
-Squircle-Form (`rounding_power` 3) – überall 8 px Abstand. Fläche schwarzes Glas 35 % mit Blur (wie alle Oberflächen; 40 % kurz ausprobiert). Theme-Farbe `surface` (grau, 78 %)
-probiert – hob sich von dunklen Wallpapern ab, gefiel aber nicht; dass die Bar auf sehr dunklen
-Wallpapern kaum auffällt, ist gewollt. Feine Kante
-unten. Das Bar-Fenster ist 50 px hoch (Streifen + Rundung), reserviert aber nur 28 px; Klicks nur auf
-dem Streifen (`mask`). Alle Farben im Objekt `pal` – Grundlage für einen späteren hellen Modus.
+**Layout** – full-width bar at the top (like the macOS menu bar), with corners curving outward at the bottom
+that blend into the screen edge. Workspaces as numbers on the left, only the time in the middle (the date slides out on hover,
+like most Hyprland rices; date + time permanently looked too busy), Wi-Fi, Bluetooth,
+volume, battery, power on the right. Switch `pal.clockRight` = true: date + time on the far right like macOS. Height 28 px. Previously separate islands (workspaces, clock,
+status, power circle) – they looked lost and unbalanced in the corners.
+Corners parallel to the windows: radius 22 = window rounding 14 + `gaps_out` 8, same
+squircle shape (`rounding_power` 3) – 8 px gap everywhere. Surface black glass 35 % with blur (like all surfaces; briefly tried 40 %). Tried the theme color `surface` (gray, 78 %)
+– it stood out against dark wallpapers but I didn't like it; that the bar barely stands out on very dark
+wallpapers is intended. Thin edge
+at the bottom. The bar window is 50 px tall (strip + rounding) but only reserves 28 px; clicks only on
+the strip (`mask`). All colors in the `pal` object – the basis for a later light mode.
 
-**Workspaces bis zum höchsten benutzten** – nur benutzte anzeigen verliert die Position
-(1–3 belegt + 9 aktiv sah aus wie 4). Deshalb Punkte von 1 bis zum höchsten benutzten/aktuellen,
-leere dazwischen schwach. 10 feste Slots, die nur auf-/zuklappen (kein Neuaufbau → kein
-Ruckeln). Dringende Workspaces pulsieren orange. Kein Scrollen zum Wechseln
-(Drei-Finger-Wischen reicht).
+**Workspaces up to the highest used one** – showing only used ones loses the position
+(1–3 occupied + 9 active looked like 4). So dots from 1 to the highest used/current one,
+empty ones in between faint. 10 fixed slots that only expand/collapse (no rebuild → no
+stutter). Urgent workspaces pulse orange. No scrolling to switch
+(three-finger swipe is enough).
 
-**Glasfarbe pro Theme, überall 65 %** – Bar, Schubladen, schwebende Fenster (Launcher, Picker, Power,
-Keybinds, Benachrichtigungen, OSD) und kitty nutzen dieselbe Fläche: die dunkelste Farbe des Themes
+**Glass color per theme, 65 % everywhere** – the bar, drawers, floating windows (launcher, pickers, power,
+keybinds, notifications, OSD) and kitty all use the same surface: the darkest color of the theme
 (`colors.json` → `glass`; midnight 000000, catppuccin 11111b, tokyo-night 16161e, gruvbox 1d2021,
-nord 242933, kanagawa 16161d, everforest 1e2326) mit 65 %. Vorher 35 % Schwarz – über weißen Fenstern
-unlesbar; Theme-Farbe `surface` (grau) gefiel nicht, die dunkelsten Töne bleiben fast schwarz.
-kitty: `background_opacity 0.65` + `include glass.conf`, die `theme-switch` schreibt (SIGUSR1 lädt
-offene Fenster neu). Ausnahmen mit 35 % Schwarz: Abdunklung im Wallpaper-Picker, hyprlock, SDDM.
+nord 242933, kanagawa 16161d, everforest 1e2326) at 65 %. Previously 35 % black – unreadable over white
+windows; the theme color `surface` (gray) didn't look good, the darkest tones stay almost black.
+kitty: `background_opacity 0.65` + `include glass.conf`, which `theme-switch` writes (SIGUSR1 reloads
+open windows). Exceptions with 35 % black: the dimming in the wallpaper picker, hyprlock, SDDM.
 
-**Offene Schubladen dunkler** – solange Dashboard oder Kontrollzentrum offen ist, wird die ganze
-Fläche weich von 35 auf 65 % abgedunkelt (`pal.glassOpen`): über hellen Fenstern war weiße Schrift auf
-35 % kaum lesbar. Die Bar allein bleibt luftig. Helligkeitsregler liest bei offenem Kontrollzentrum
-alle 0,5 s nach, damit er Tasten und hypridle folgt.
+**Open drawers are darker** – while the dashboard or control center is open, the whole
+surface darkens smoothly from 35 to 65 % (`pal.glassOpen`): over bright windows white text on
+35 % was hard to read. The bar on its own stays airy. With the control center open the brightness slider
+re-reads every 0.5 s so it follows the keys and hypridle.
 
-**Dashboard fährt aus der Bar** (Klick auf die Uhr, wie caelestia) – 640 px breite Schublade unter
-der Uhr: links Monatskalender (blättern per Pfeil, Mausrad, Pfeiltasten; Klick auf den Monat = heute;
-heute in der Akzentfarbe), rechts Begrüßung mit Laufzeit, Wetter für Wien (Open-Meteo, ohne Konto,
-alle 15 min per curl), CPU/RAM/Speicher (alle 2 s, nur solange offen) und Musik groß mit Cover,
-Fortschritt und Steuerung (MPRIS). Teil der Bar-Form, gleiche Glas-Fläche, nach außen gewölbte
-Übergänge; Bar-Fenster immer in voller Höhe (sonst wackelt die Bar). Esc oder Klick außerhalb schließt.
-Rechtsklick auf die Uhr öffnet calcure. Aufteilung: Mitte = Infos zum Anschauen, rechts
-(Kontrollzentrum) = Schalter und Regler; Musik deshalb vom Kontrollzentrum ins Dashboard verschoben.
+**Dashboard slides out of the bar** (click on the clock, like caelestia) – a 640 px wide drawer below
+the clock: a month calendar on the left (navigate with arrows, mouse wheel, arrow keys; click on the month = today;
+today in the accent color), on the right a greeting with uptime, weather for Vienna (Open-Meteo, no account,
+every 15 min via curl), CPU/RAM/storage (every 2 s, only while open) and large music with cover,
+progress and controls (MPRIS). Part of the bar shape, same glass surface, outward-curving
+joints; the bar window is always full height (otherwise the bar wobbles). Esc or a click outside closes it.
+Right-clicking the clock opens calcure. Split: center = info to look at, right
+(control center) = toggles and sliders; that's why music moved from the control center to the dashboard.
 
-**Datum immer sichtbar** – früher nur beim Drüberfahren; allein stehende Uhr wirkte wie ein Platzhalter.
-Musikanzeige in der Mitte ausprobiert und verworfen.
+**Date always visible** – previously only on hover; a lone clock looked like a placeholder.
+Tried a music display in the middle and dropped it.
 
-**Status-Pille: Details nur beim Drüberfahren** – Netzwerkname, Bluetooth-Gerät, Lautstärke,
-Akku-Prozent klappen aus. Normalzustand nur Icons. Lautstärke-Wert steht im OSD-Popup,
-deshalb keine Zahl in der Bar.
+**Status pill: details only on hover** – network name, Bluetooth device, volume,
+battery percentage slide out. Normally only icons. The volume value is shown in the OSD popup,
+so no number in the bar.
 
-**Akku selbst gezeichnet** – Umriss + Füllung nach Ladestand. Farben fest und theme-unabhängig:
-grün beim Laden, orange ≤ 30 %, rot ≤ 15 %. Beim Laden „atmet“ die Füllung statt Blitz-Symbol
-(Blitz war auf dem kleinen Akku zu fummelig).
+**Battery drawn by hand** – outline + fill by charge level. Fixed colors, independent of the theme:
+green while charging, orange ≤ 30 %, red ≤ 15 %. While charging the fill "breathes" instead of a lightning bolt
+(the bolt was too fiddly on the small battery).
 
-**WLAN-Signalstärke aus `iwctl`-RSSI** – 0–4 Balken, Umrechnung `2 * (RSSI + 100)`.
+**Wi-Fi signal strength from `iwctl` RSSI** – 0–4 bars, conversion `2 * (RSSI + 100)`.
 
-## Icons und Schrift
+## Icons and font
 
-**Lucide als Icon-Set (abgelöst → Material Symbols, siehe unten)** – dünne Linien passend zum gezeichneten Akku. Vorher Font Awesome
-(klobig, fehlende Glyphen wie das Mute-Icon), dann Material Symbols (zu Android-Look).
-SF Symbols darf auf Linux nicht verwendet werden. Lucide gibt es nicht als Arch-Paket →
-`fonts/lucide.ttf` (v1.48.0) liegt im Repo; die Codepoints ändern sich zwischen Versionen,
-deshalb genau diese Datei verwenden.
+**Lucide as the icon set (replaced → Material Symbols, see below)** – thin lines matching the hand-drawn battery. Previously Font Awesome
+(clunky, missing glyphs like the mute icon), then Material Symbols (too Android-looking).
+SF Symbols may not be used on Linux. Lucide isn't available as an Arch package →
+`fonts/lucide.ttf` (v1.48.0) is in the repo; the code points change between versions,
+so use exactly this file.
 
-**Inter als Systemschrift** – über `~/.config/fontconfig/fonts.conf` als `sans-serif`.
-Alle Quickshell-Oberflächen nutzen `font.family: "sans-serif"`, damit die Schrift an einer
-Stelle geändert werden kann. Maple Mono NF nur noch im Terminal.
+**Inter as the system font** – via `~/.config/fontconfig/fonts.conf` as `sans-serif`.
+All Quickshell UIs use `font.family: "sans-serif"` so the font can be changed in one
+place. Maple Mono NF only in the terminal now.
 
-**Gleich breite Ziffern** – Inter hat proportionale Ziffern. Bei Uhr und OSD-Zahl
-`font.features: { "tnum": 1 }`, Auffüllen mit Ziffern-Leerzeichen ` `.
+**Tabular digits** – Inter has proportional digits. For the clock and the OSD number
+`font.features: { "tnum": 1 }`, padded with figure spaces ` `.
 
-**Schriftstärken** – Uhr fett; Hover-Texte, Suchfeld und ausgewählte Listeneinträge Medium;
-normale Listeneinträge Normal.
+**Font weights** – clock bold; hover text, search field and selected list entries medium;
+normal list entries regular.
 
 ## Popups
 
-**OSD nur per Taste** (wie macOS und swayosd) – Lautstärke- und Helligkeitstasten rufen nach
-`wpctl` bzw. `brightnessctl` `qs ipc -p ~/.config/quickshell-osd call osd volume|brightness`.
-Änderungen durch Apps, wiremix oder hypridle zeigen kein Popup. Helligkeit: die Hyprland-Binds rufen nach `brightnessctl` `qs ipc -p ~/.config/quickshell-osd
-call osd brightness` auf (wie bei den meisten Setups). Vorher wurde `/sys/class/backlight` alle
-50 ms abgefragt – dann erschien das Popup auch beim Dimmen durch hypridle.
+**OSD only via keys** (like macOS and swayosd) – after `wpctl` or `brightnessctl`, the volume and brightness keys call
+`qs ipc -p ~/.config/quickshell-osd call osd volume|brightness`.
+Changes made by apps, wiremix or hypridle don't show a popup. Brightness: after `brightnessctl` the Hyprland binds call `qs ipc -p ~/.config/quickshell-osd
+call osd brightness` (like most setups). Previously `/sys/class/backlight` was polled every
+50 ms – then the popup also appeared when hypridle dimmed the screen.
 
-**Helligkeit wahrnehmungsgerecht** – `brightnessctl -e4 -n150`: gleichmäßig wirkende Schritte,
-Untergrenze 150 (darunter zeigt das Panel keinen Unterschied). Das Popup rechnet mit derselben
-Kurve und Untergrenze (`minRaw` muss zu `-n` passen).
+**Perceptual brightness** – `brightnessctl -e4 -n150`: evenly perceived steps,
+minimum 150 (below that the panel shows no difference). The popup uses the same
+curve and minimum (`minRaw` has to match `-n`).
 
-**OSD bleibt unten mittig** – wie GNOME und swayosd (am häufigsten); als Schublade aus der Bar
-überlegt, kein echter Gewinn, und so kommt es Kontrollzentrum und Benachrichtigungen nie in die Quere.
+**The OSD stays at the bottom center** – like GNOME and swayosd (the most common choice); a drawer out of the bar
+was considered, no real gain, and this way it never gets in the way of the control center and notifications.
 
-**Verlauf der Benachrichtigungen im Kontrollzentrum** – wie bei swaync und end-4 (rechts, wo sie
-auch erscheinen). quickshell-notify schreibt jede Meldung nach `~/.local/state/notifications.json`
-(neueste zuerst, höchstens 50) – auch die von „Nicht stören“ unterdrückten. Die Bar zeigt sie unter
-den Reglern (4 sichtbar, Rest per Mausrad), × entfernt einen Eintrag, „Clear all“ alle. Punkt in der
-Akzentfarbe vor den Status-Icons = ungelesen, verschwindet beim Öffnen. Kein „Klick öffnet App“: nach
-dem Verschwinden gibt es keine Verbindung zur App mehr (wie bei swaync). Bar-Fenster fest 680 px hoch
-(Platz für das größte Kontrollzentrum), damit es beim Öffnen nicht wackelt.
+**Notification history in the control center** – like swaync and end-4 (on the right, where they
+also appear). quickshell-notify writes every notification to `~/.local/state/notifications.json`
+(newest first, at most 50) – including the ones suppressed by "Do Not Disturb". The bar shows them below
+the sliders (4 visible, the rest via mouse wheel), × removes an entry, "Clear all" removes all. A dot in the
+accent color in front of the status icons = unread, disappears on open. No "click opens the app": after
+it disappears there's no connection to the app anymore (like swaync). The bar window is a fixed 680 px tall
+(room for the largest control center) so it doesn't wobble on open.
 
-**Benachrichtigungen weichen dem Kontrollzentrum aus** – solange es offen ist, gleiten die Karten
-356 px nach links daneben (Bar schreibt `$XDG_RUNTIME_DIR/cc-open`, quickshell-notify beobachtet es).
-Das Fenster ist dafür fest breiter (ändert sich nie, sonst ruckelt es), Klicks nur auf den Karten.
+**Notifications move out of the control center's way** – while it's open, the cards glide
+356 px to the left next to it (the bar writes `$XDG_RUNTIME_DIR/cc-open`, quickshell-notify watches it).
+The window is permanently wider for this (it never changes, otherwise it stutters), clicks only on the cards.
 
-**Nicht stören** – Kachel im Kontrollzentrum schreibt `~/.local/state/dnd` (1/0); quickshell-notify
-beobachtet die Datei und verwirft normale Meldungen, kritische (Akku) kommen trotzdem. Kein Verlauf.
+**Do Not Disturb** – the tile in the control center writes `~/.local/state/dnd` (1/0); quickshell-notify
+watches the file and discards normal notifications, critical ones (battery) still come through. No history.
 
-**Eigene Benachrichtigungen statt dunst** – Aufbau wie macOS (Icon, Titel + Zeit, Text),
-dazu eine ablaufende Leiste in der Theme-Farbe (rot und voll bei kritischen). Kein X,
-Rechtsklick schließt. Fenster fest groß mit Maske (`mask: Region`), damit beim Verschwinden
-keine Blur-Reste bleiben. Karten gleiten raus und klappen zusammen.
+**Custom notifications instead of dunst** – layout like macOS (icon, title + time, text),
+plus a countdown bar in the theme color (red and full for critical ones). No X,
+right-click closes. Fixed-size window with a mask (`mask: Region`) so no blur leftovers
+remain when one disappears. Cards slide out and collapse.
 
 ## Themes
 
-**Theme-Auswahl** – nur populäre Schemata mit offiziellen GTK- und btop-Themes. Das eigene
-Apple-Farben-Theme heißt `midnight` (früher `dark`, dann `whitesur`) und nutzt das GTK-Theme WhiteSur-Dark statt
-Adwaita (Adwaita gefiel nicht; Orchis getestet, verworfen).
+**Theme selection** – only popular schemes with official GTK and btop themes. The custom
+Apple-colors theme is called `midnight` (formerly `dark`, then `whitesur`) and uses the GTK theme WhiteSur-Dark instead of
+Adwaita (didn't like Adwaita; tested Orchis, dropped it).
 
-**Kanagawa und Everforest dazu** – aus den Omarchy-Themes ausgesucht. Bedingung: es gibt ein
-fertiges GTK-Theme (`Kanagawa-Dark`, `Everforest-Dark`), selbst gebaut wird nichts. Fehlt das
-GTK-Theme, nimmt `theme-switch` WhiteSur-Dark als neutralen Rückfall.
+**Kanagawa and Everforest added** – picked from the Omarchy themes. Condition: there has to be a
+ready-made GTK theme (`Kanagawa-Dark`, `Everforest-Dark`), nothing gets built by hand. If the
+GTK theme is missing, `theme-switch` uses WhiteSur-Dark as a neutral fallback.
 
-**Cursor bleibt für alle Themes gleich** – Bibata in den Akzentfarben der Themes gebaut und
-ausprobiert, gefiel in der Vorschau nicht. Bleibt beim schwarzen Bibata-Modern-Classic.
+**The cursor stays the same for all themes** – built and tried Bibata in the themes' accent colors,
+didn't like it in the preview. Staying with the black Bibata-Modern-Classic.
 
-**Kein matugen mehr** – Farben aus dem Wallpaper ausprobiert und entfernt: oft kaum
-unterscheidbare Farben, kein btop-/GTK-Theme dazu. Die meisten Ricer nutzen feste Schemata mit
-fertigen Themes für jedes Programm.
+**No more matugen** – tried colors from the wallpaper and removed it: often barely
+distinguishable colors, no btop/GTK theme to go with it. Most ricers use fixed schemes with
+ready-made themes for every program.
 
-**yazi ohne Theme-Flavors** – Flavors pro Theme (catppuccin, tokyo-night, gruvbox, nord, kanagawa,
-everforest) ausprobiert, die Standardfarben gefielen besser.
+**yazi without theme flavors** – tried flavors per theme (catppuccin, tokyo-night, gruvbox, nord, kanagawa,
+everforest), liked the default colors better.
 
-**TUIs vor GTK-Programmen** – wo es geht, TUI im kitty (impala, bluetui, wiremix, calcure, yazi, btop).
+**TUIs before GTK programs** – wherever possible, a TUI in kitty (impala, bluetui, wiremix, calcure, yazi, btop).
 
-**Theme-Picker ohne Suche** – bei 5–6 Themes unnötig. Gleicher Stil wie der Launcher,
-schöne Namen („Tokyo Night“), startet auf dem aktiven Theme.
+**Theme picker without search** – unnecessary with 5–6 themes. Same style as the launcher,
+nice names ("Tokyo Night"), starts on the active theme.
 
-**`theme-switch` merkt sich das Theme zuerst** – wegen `set -euo pipefail` bricht das Script
-beim ersten Fehler ab; das Merken steht deshalb vor allen Kopien.
+**`theme-switch` saves the theme first** – because of `set -euo pipefail` the script aborts
+at the first error; that's why saving comes before all the copies.
 
-## Leerlauf
+## Idle
 
-**hypridle nach dem Wiki-Beispiel** – 5 min auf 1 % dimmen, 6 min sperren (hyprlock), 6,5 min
-Bildschirm aus, 15 min Standby (Wiki: 2,5 / 5 / 5,5 – auf dem Laptop zu früh). `general`-Block wie im Wiki, aber **ohne `after_sleep_cmd`**:
-das empfohlene `dpms on` nach dem Aufwachen schaltete den (schon laufenden) Bildschirm neu, danach
-blieb er schwarz bis zur nächsten Eingabe. Die frühere Sonderlösung (`dpms off` vor dem Standby,
-`inhibit_sleep = 3`) war nur fürs langsame Qylock nötig. Dass man hyprlock vor dem Standby kurz sieht, ist bewusst so gelassen (normal
-beim Wiki-Setup). `s2idle` bleibt – aus `deep` wacht der Laptop nicht
-auf (Neustart). `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland als Absicherung. Standby nur im Akkubetrieb: `grep -qsx 1
-/sys/class/power_supply/*/online || systemctl suspend` prüft alle Stromquellen (`ACAD` und
-USB-C), damit Laden per USB-C auch zählt.
+**hypridle based on the wiki example** – dim to 1 % after 5 min, lock after 6 min (hyprlock), screen off after 6.5 min,
+suspend after 15 min (wiki: 2.5 / 5 / 5.5 – too early on the laptop). `general` block as in the wiki, but **without `after_sleep_cmd`**:
+the recommended `dpms on` after waking up re-switched the (already running) screen, after which
+it stayed black until the next input. The earlier workaround (`dpms off` before suspend,
+`inhibit_sleep = 3`) was only needed for the slow Qylock. Briefly seeing hyprlock before suspend is left as is on purpose (normal
+with the wiki setup). `s2idle` stays – the laptop doesn't wake up from `deep`
+(it reboots). `key_press_enables_dpms`/`mouse_move_enables_dpms` in Hyprland as a safety net. Suspend only on battery: `grep -qsx 1
+/sys/class/power_supply/*/online || systemctl suspend` checks all power sources (`ACAD` and
+USB-C), so charging via USB-C counts too.
 
-**Akku-Warnung in der Bar** – Benachrichtigung bei 15 % und kritisch bei 5 %, jeweils nur
-einmal; wieder scharf erst, wenn der Akku über 20 % ist.
+**Battery warning in the bar** – a notification at 15 % and a critical one at 5 %, each only
+once; re-armed only when the battery is above 20 %.
 
-**Power-Knopf = Standby** – wie bei Windows. `/etc/systemd/logind.conf.d/power-key.conf`:
-`HandlePowerKey=suspend`, `HandlePowerKeyLongPress=poweroff` (Kopie unter `system/`).
+**Power button = suspend** – like on Windows. `/etc/systemd/logind.conf.d/power-key.conf`:
+`HandlePowerKey=suspend`, `HandlePowerKeyLongPress=poweroff` (copy under `system/`).
 
-**Lua-Config: `hyprctl dispatch` braucht Lua** – Anleitungen aus dem Netz nutzen meist die
-alte Schreibweise (`hyprctl dispatch dpms off`). Bei der Lua-Config:
-`hyprctl dispatch 'hl.dsp.dpms("off")'`. Optionen live testen mit `hyprctl eval '<lua>'`.
+**Lua config: `hyprctl dispatch` needs Lua** – guides on the web mostly use the
+old syntax (`hyprctl dispatch dpms off`). With the Lua config:
+`hyprctl dispatch 'hl.dsp.dpms("off")'`. Test options live with `hyprctl eval '<lua>'`.
 
-## Look & Feel (Hyprland)
+## Look & feel (Hyprland)
 
-**Squircle-Ecken, Schatten, Milchglas** – `rounding = 14`, `rounding_power = 3` (macOS-artige
-Ecken), Schatten `range = 24`, Blur 3 Durchgänge mit `xray = false` (Bar/Popups zeigen die
-Fenster dahinter verschwommen). Animationen bewusst auf dem Hyprland-Standard gelassen –
-eigene Kurven (popin mit Bezier, slide) wirkten beim Öffnen von Fenstern nicht besser.
+**Squircle corners, shadows, frosted glass** – `rounding = 14`, `rounding_power = 3` (macOS-like
+corners), shadow `range = 24`, blur with 3 passes and `xray = false` (the bar/popups show the
+windows behind them blurred). Animations deliberately left at the Hyprland defaults –
+custom curves (popin with bezier, slide) didn't look better when opening windows.
 
-**Trackpad** – `natural_scroll`, `clickfinger_behavior` (2-Finger-Klick = Rechtsklick),
-`scroll_factor = 0.5` für langsameres Scrollen. `ELECTRON_OZONE_PLATFORM_HINT=auto`,
-damit Electron-Apps nativ unter Wayland laufen und pixelgenau scrollen. In Zen:
-`general.smoothScroll.msdPhysics.enabled = true` für macOS-artige Scroll-Physik.
+**Trackpad** – `natural_scroll`, `clickfinger_behavior` (2-finger click = right-click),
+`scroll_factor = 0.5` for slower scrolling. `ELECTRON_OZONE_PLATFORM_HINT=auto`
+so Electron apps run natively on Wayland and scroll pixel-precisely. In Zen:
+`general.smoothScroll.msdPhysics.enabled = true` for macOS-like scroll physics.
 
-## Tastenkürzel
+## Keybinds
 
-**Nah am Hyprland-Standard** – Grundlage ist die offizielle Beispiel-Config (SUPER+Q Terminal,
-SUPER+C schließen, SUPER+V schwebend, SUPER+R Launcher). Ergänzt, wo Ricer eine klare Mehrheit
-haben: SUPER+F Vollbild, Print für Screenshots. Ohne Standard frei gewählt: SUPER+H
-Kürzel-Übersicht (H wie Hilfe, SUPER+/ ist auf deutscher Tastatur umständlich),
-SUPER+Shift+Leertaste Bar aus/ein (wie Omarchy).
+**Close to the Hyprland defaults** – based on the official example config (SUPER+Q terminal,
+SUPER+C close, SUPER+V floating, SUPER+R launcher). Added where ricers have a clear majority:
+SUPER+F fullscreen, Print for screenshots. Chosen freely where there's no standard: SUPER+H
+keybind overview (H for help, SUPER+/ is awkward on a German keyboard),
+SUPER+Shift+Space bar on/off (like Omarchy).
 
-**Kürzel-Übersicht von Hand gepflegt** – `quickshell-keybinds/shell.qml` enthält eine feste
-Liste; bei neuen Binds in `hyprland.lua` dort ergänzen. Texte auf Englisch wie Bar und
-Benachrichtigungen.
+**Keybind overview maintained by hand** – `quickshell-keybinds/shell.qml` contains a fixed
+list; add new binds from `hyprland.lua` there. Texts in English like the bar and
+notifications.
 
-**Kein Zwischenablage-Verlauf** – cliphist ausprobiert und wieder entfernt: dauerhafter
-Hintergrundprozess, und alles Kopierte (auch Passwörter) landet auf der Festplatte.
+**No clipboard history** – tried cliphist and removed it again: a permanent
+background process, and everything copied (including passwords) ends up on disk.
 
-**Kein Dropdown-Terminal, keine Workspace-Übersicht** – das Scratchpad (SUPER+S) reicht;
-Übersicht bräuchte das Plugin hyprexpo, Plugins brechen oft bei Hyprland-Updates.
+**No dropdown terminal, no workspace overview** – the scratchpad (SUPER+S) is enough;
+an overview would need the hyprexpo plugin, and plugins often break with Hyprland updates.
 
-**Bar per Kürzel statt Auto-Hide** – Auto-Hide verworfen, weil die Bar beim Griff zu den
-Browser-Tabs ständig hereinfahren würde. Ausblenden per `qs ipc call bar toggle`; nach
-Neustart der Bar wieder sichtbar.
+**Bar via shortcut instead of auto-hide** – auto-hide dropped because the bar would keep sliding in when reaching for the
+browser tabs. Hide via `qs ipc call bar toggle`; visible again after
+restarting the bar.
 
 ## Screenshots
 
-**grim + slurp + satty** – `local/bin/screenshot` (`--full` für den ganzen Bildschirm):
-speichert nach `~/Pictures/screenshots`, kopiert in die Zwischenablage, Benachrichtigung mit
-Vorschau. Klick darauf öffnet satty (Pfeile, Text, Unschärfe, Zuschneiden), Speichern
-überschreibt die Datei.
+**grim + slurp + satty** – `local/bin/screenshot` (`--full` for the whole screen):
+saves to `~/Pictures/screenshots`, copies to the clipboard, notification with a
+preview. Clicking it opens satty (arrows, text, blur, crop), saving
+overwrites the file.
 
-## Wallpaper-Picker
+## Wallpaper picker
 
-**Karussell wie bei den meisten Quickshell-Setups** – Hochformat-Karten (bewusst, zeigen einen
-Ausschnitt), Auswahl größer, andere abgedunkelt, runde Ecken wie der Rest. Hintergrund
-abgedunkelt und weichgezeichnet über den ganzen Bildschirm inkl. Bar
-(`exclusionMode: ExclusionMode.Ignore`, Layer-Regel `glass-wallpaper`). Übergang `grow` aus der
-Mitte mit 60 fps.
+**Carousel like most Quickshell setups** – portrait cards (on purpose, they show a
+crop), the selection is larger, the others dimmed, rounded corners like everything else. The background is
+dimmed and blurred across the whole screen including the bar
+(`exclusionMode: ExclusionMode.Ignore`, layer rule `glass-wallpaper`). `grow` transition from the
+center at 60 fps.
 
-## Live-Wallpaper
+## Live wallpapers
 
-**Bilder und Videos in einem Picker** – `~/Pictures/wallpapers` darf `.mp4/.webm/.mkv/.mov`
-enthalten; Karten mit „Live“-Schild. `local/bin/set-wallpaper` setzt Bilder mit awww
-(„grow“-Übergang) und Videos mit mpvpaper (ohne Ton, Endlosschleife, `hwdec=auto`). Bei Videos
-liegt das erste Bild sofort als normales Wallpaper darunter (kein schwarzes Aufblitzen) und
-wird unter `~/.cache/wallpaper-picker/frames/` zwischengespeichert. Video-Vorschaubilder heißen
-`<name>.mp4.jpg`. Meist Standbild (Akku), Videos für zwischendurch.
+**Images and videos in one picker** – `~/Pictures/wallpapers` may contain `.mp4/.webm/.mkv/.mov`;
+cards with a "Live" badge. `local/bin/set-wallpaper` sets images with awww
+("grow" transition) and videos with mpvpaper (no sound, endless loop, `hwdec=auto`). For videos
+the first frame is placed below right away as a normal wallpaper (no black flash) and
+cached under `~/.cache/wallpaper-picker/frames/`. Video thumbnails are called
+`<name>.mp4.jpg`. Mostly a still image (battery), videos every now and then.
 
-**Pausieren über die Bar** – `mpvpaper -p` greift nicht, weil der Hintergrund durch Lücken und
-transparente Fenster immer sichtbar bleibt. Die Bar hört auf Hyprland-Ereignisse und hält
-mpvpaper per `SIGSTOP` an, sobald auf dem aktiven Workspace ein Fenster offen ist (`SIGCONT`
-auf leerem Workspace). hypridle hält es zusätzlich bei ausgeschaltetem Bildschirm an.
+**Pausing via the bar** – `mpvpaper -p` doesn't help, because the background always stays visible through gaps and
+transparent windows. The bar listens to Hyprland events and pauses
+mpvpaper with `SIGSTOP` as soon as a window is open on the active workspace (`SIGCONT`
+on an empty workspace). hypridle also pauses it while the screen is off.
 
-**1080p statt 4K** – der Bildschirm hat 1080p; 4K-Videos verlängern den Start und kosten Akku.
-Umwandeln: `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 20 -preset slow -an out.mp4`.
+**1080p instead of 4K** – the screen is 1080p; 4K videos slow down the start and cost battery.
+Convert: `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 20 -preset slow -an out.mp4`.
 
-## Lockscreen
+## Lock screen
 
-**SDDM-Theme `glass` selbst gebaut** – gleicher Aufbau wie hyprlock (weichgezeichnetes Wallpaper,
-Datum, große Uhr, Glas-Passwortfeld), damit Login und Sperre wieder gleich aussehen. Dazu, was die
-meisten Themes haben: Profilbild + Name, Sitzungsauswahl und Tastaturlayout unten links,
-Feststelltaste-Warnung, Sleep/Restart/Shut Down unten rechts. Profilbild rund per Canvas (ohne
-Shader). Bild: `/usr/share/sddm/faces/<benutzer>.face.icon` (SDDM darf nicht ins Home). Hintergrund wird beim Installieren aus dem aktuellen Wallpaper erzeugt (SDDM darf
-nicht ins Home); bei Wallpaper-Wechsel `sddm/install.sh` erneut ausführen.
+**Custom SDDM theme `glass`** – same layout as hyprlock (blurred wallpaper,
+date, large clock, glass password field), so login and lock look the same again. Plus what most
+themes have: profile picture + name, session picker and keyboard layout at the bottom left,
+caps lock warning, Sleep/Restart/Shut Down at the bottom right. Profile picture drawn round via Canvas (no
+shader). Image: `/usr/share/sddm/faces/<user>.face.icon` (SDDM isn't allowed into home). The background is generated from the current wallpaper at install time (SDDM isn't allowed
+into home); run `sddm/install.sh` again after changing the wallpaper.
 
-**hyprlock statt Qylock** – Qylock (gleiches Theme für SDDM und Lockscreen) wieder entfernt:
-Design gefiel nicht mehr, und es startete langsam. hyprlock ist der Standard unter Hyprland und
-sofort da. Design wie Bar/Popups: weichgezeichnetes Bildschirm-Foto, Datum über großer Uhr
-(Inter), Passwortfeld als Glasfläche – bewusst theme-unabhängig. SDDM vorerst ohne Theme
-(eingebautes Standard-Design); TTY-Login oder Autologin verworfen (keine Verschlüsselung).
+**hyprlock instead of Qylock** – removed Qylock (same theme for SDDM and the lock screen) again:
+I didn't like the design anymore, and it started slowly. hyprlock is the standard on Hyprland and
+instant. Design like the bar/popups: blurred screen capture, date above a large clock
+(Inter), password field as a glass surface – deliberately independent of the theme. SDDM without a theme for now
+(built-in default design); TTY login or autologin dropped (no encryption).
 
-## Spiele
+## Games
 
-**Split-Lock-Bremse aus** – der Kernel bremst Programme mit „split locks“ absichtlich aus
-(sichtbar als `split_lock trap` von Steam in `dmesg`), was Ruckler in Spielen verursachen kann.
-`/etc/sysctl.d/99-split-lock.conf`: `kernel.split_lock_mitigate=0` (wie auf dem Steam Deck).
+**Split-lock slowdown off** – the kernel deliberately slows down programs that use "split locks"
+(visible as `split_lock trap` from Steam in `dmesg`), which can cause stutter in games.
+`/etc/sysctl.d/99-split-lock.conf`: `kernel.split_lock_mitigate=0` (like on the Steam Deck).
 
 ## Icons, GTK, GRUB
 
-**Icons: Papirus-Dark** (vorher WhiteSur – zu sehr macOS, z. B. Finder-Icon bei Thunar). Papirus ist unter Ricern
-die häufigste Wahl (Caelestia nutzt es). Die Ordnerfarbe wechselt wie bei Caelestia mit dem Theme (`papirus-folders`
-in theme-switch, ohne Passwort per /etc/sudoers.d/papirus-folders): midnight blue, catppuccin violet,
+**Icons: Papirus-Dark** (previously WhiteSur – too much macOS, e.g. the Finder icon for Thunar). Papirus is the most common
+choice among ricers (Caelestia uses it). Like in Caelestia, the folder color changes with the theme (`papirus-folders`
+in theme-switch, without a password via /etc/sudoers.d/papirus-folders): midnight blue, catppuccin violet,
 tokyo-night indigo, gruvbox paleorange, nord nordic, kanagawa bluegrey, everforest green.
-GTK-Theme für `midnight`: adw-gtk3-dark (wie end-4) mit den Farben aus gtk-colors.css – neutraler GNOME-Look statt
-macOS, GTK3- und GTK4-Programme sehen gleich aus. Rückfall bei fehlendem GTK-Theme ebenfalls adw-gtk3-dark. Qt-Apps und Quickshell bekommen die Icons über
-`QT_QPA_PLATFORMTHEME=qt6ct`. Neuere libadwaita-Apps ignorieren GTK-Themes.
+GTK theme for `midnight`: adw-gtk3-dark (like end-4) with the colors from gtk-colors.css – a neutral GNOME look instead of
+macOS, GTK3 and GTK4 programs look the same. The fallback for a missing GTK theme is also adw-gtk3-dark. Qt apps and Quickshell get the icons via
+`QT_QPA_PLATFORMTHEME=qt6ct`. Newer libadwaita apps ignore GTK themes.
 
-**GRUB ohne Theme** – das WhiteSur-GRUB-Theme war installiert, die Schrift wirkte aber
-pixelig; Inter per `grub-mkfont` war zu viel Aufwand für etwas, das man nur beim Booten sieht.
-Zurück zum Standard-Menü: `GRUB_THEME` in `/etc/default/grub` auskommentiert,
-`GRUB_GFXMODE=1920x1080,auto` bleibt.
+**GRUB without a theme** – the WhiteSur GRUB theme was installed, but the font looked
+pixelated; Inter via `grub-mkfont` was too much effort for something you only see while booting.
+Back to the default menu: `GRUB_THEME` commented out in `/etc/default/grub`,
+`GRUB_GFXMODE=1920x1080,auto` stays.
 
-## Deckel
+## Lid
 
-**`HoldoffTimeoutSec=5s`** – systemd ignoriert den Deckel standardmäßig 30 s nach Start/Aufwachen.
-Kurz auf- und wieder zuklappen tat deshalb nichts (kein Standby, keine Sperre). Steht in
+**`HoldoffTimeoutSec=5s`** – by default systemd ignores the lid for 30 s after boot/wake-up.
+So briefly opening and closing it again did nothing (no suspend, no lock). Lives in
 `/etc/systemd/logind.conf.d/power-key.conf`.
 
-## Netzwerk und VPN
+## Network and VPN
 
-**Tailscale verwaltet `/etc/resolv.conf`** – hängt `tailscaled`, funktioniert kein DNS mehr
-(Seiten laden nicht, `ping 1.1.1.1` geht aber). Dann `sudo systemctl restart tailscaled`.
+**Tailscale manages `/etc/resolv.conf`** – if `tailscaled` hangs, DNS stops working
+(pages don't load, but `ping 1.1.1.1` works). Then `sudo systemctl restart tailscaled`.
 
-**Kein ProtonVPN** – die offizielle App braucht NetworkManager und einen Schlüsselbund;
-WireGuard mit Proton-Config kollidierte mit Tailscale beim DNS (resolvconf). Alles wieder
-entfernt. WireGuard-Configs enthalten den privaten Schlüssel und kommen nie ins Repo.
+**No ProtonVPN** – the official app needs NetworkManager and a keyring;
+WireGuard with a Proton config clashed with Tailscale over DNS (resolvconf). Removed everything
+again. WireGuard configs contain the private key and never go into the repo.
 
-## Bar
+## Wallpapers
 
+**Sources** – images from dharmx/walls (dark, calm: water, fog, cities at night),
+videos from moewalls. Large images scaled down to 2560 px when downloading.
 
-## Wallpaper
+## History in the control center: click removes, no ×
+- A click (left or right) on an entry removes it – like the notification popups. No separate × button.
+- Empty history: no separate field, just "None" on the right of the header.
+- When open, the content stays fixed at the top; when the history gets shorter, only the bottom edge glides up (list height animated). While sliding out, the content still glides out with it.
 
-**Quellen** – Bilder aus dharmx/walls (dunkel, ruhig: Wasser, Nebel, Stadt bei Nacht),
-Videos von moewalls. Große Bilder beim Herunterladen auf 2560 px verkleinert.
+## No notification on theme change
+- You see the change immediately; most ricers (Omarchy too) switch silently. Removed `notify-send "Theme changed"` from theme-switch.
 
-
-## Verlauf im Kontrollzentrum: Klick entfernt, kein ×
-- Ein Klick (links oder rechts) auf einen Eintrag entfernt ihn – wie bei den Benachrichtigungs-Popups. Kein eigener ×-Knopf.
-- Leerer Verlauf: kein eigenes Feld, nur „None“ rechts in der Kopfzeile.
-- Offen bleibt der Inhalt oben fest; wird der Verlauf kürzer, gleitet nur die Unterkante nach oben (Listenhöhe animiert). Beim Ausfahren gleitet der Inhalt weiter mit heraus.
-
-## Keine Benachrichtigung beim Theme-Wechsel
-- Den Wechsel sieht man sofort; die meisten Ricer (auch Omarchy) wechseln still. `notify-send "Theme changed"` aus theme-switch entfernt.
-
-## Kein TUI-Workspace, kein Systemmonitor-Kürzel
-- Showcase-Layouts (btop/cava/fastfetch gekachelt) ordnen die meisten nur für Screenshots von Hand an – kein eigenes Layout.
-- btop ohne Kürzel, wird über den Launcher geöffnet (SUPER+SHIFT+T wieder entfernt).
-- SUPER+S / SUPER+SHIFT+S bleiben der Scratchpad „magic“ aus der Standardconfig: SUPER+SHIFT+S schiebt das Fenster in den versteckten Workspace, SUPER+S blendet ihn ein/aus, SUPER+SHIFT+Zahl holt es wieder heraus.
+## No TUI workspace, no system monitor shortcut
+- Showcase layouts (btop/cava/fastfetch tiled) are something most people only arrange by hand for screenshots – no dedicated layout.
+- btop without a shortcut, opened via the launcher (removed SUPER+SHIFT+T again).
+- SUPER+S / SUPER+SHIFT+S stay the "magic" scratchpad from the default config: SUPER+SHIFT+S moves the window to the hidden workspace, SUPER+S shows/hides it, SUPER+SHIFT+number brings it back out.
 
 ## fastfetch
-- Häufigster unixporn-Stil: Arch-Logo links, rechts Kästen „System“ und „Hardware“ mit Nerd-Icons, Farbpunkte.
-- Alles in ANSI-Blau → wechselt mit dem Theme (kitty-Farben). CPU-Name per /proc/cpuinfo gekürzt, damit nichts umbricht.
+- The most common unixporn style: Arch logo on the left, boxes "System" and "Hardware" with Nerd icons on the right, color dots.
+- Everything in ANSI blue → changes with the theme (kitty colors). CPU name shortened via /proc/cpuinfo so nothing wraps.
 
-
-## Neovim (LazyVim): Farbschema wechselt mit dem Theme, deckender Hintergrund
-- Ricer-Standard: Editor-Farben = System-Theme. `~/.config/nvim/lua/plugins/theme.lua` liest
-  `~/.local/state/current-theme` und beobachtet den Ordner → offene Neovim-Fenster wechseln live.
-- Schemata: midnight/tokyo-night → tokyonight-night, catppuccin → catppuccin-mocha, gruvbox (hard),
+## Neovim (LazyVim): color scheme changes with the theme, opaque background
+- Ricer standard: editor colors = system theme. `~/.config/nvim/lua/plugins/theme.lua` reads
+  `~/.local/state/current-theme` and watches the folder → open Neovim windows switch live.
+- Schemes: midnight/tokyo-night → tokyonight-night, catppuccin → catppuccin-mocha, gruvbox (hard),
   nord (gbprod), kanagawa-wave, everforest (medium).
-- Kein transparenter Hintergrund: Glas-kitty bleibt, Neovim deckend in der Theme-Farbe – beim Programmieren
-  besser lesbar (häufiger Kompromiss). Rechtschreibprüfung in Markdown bleibt an (Englisch).
-- gruvbox mit Standard-Kontrast: Bei „hard“ ist der Hintergrund exakt die kitty-Glasfarbe (#1d2021) –
-  kitty behandelt diese Farbe wie den Standard-Hintergrund und macht sie durchsichtig.
-- Keine abgerundeten Ecken für die Neovim-Fläche: Terminals zeichnen nur eckige Zellen (Padding-Trick per kitty-Fernsteuerung verworfen).
+- No transparent background: kitty stays glass, Neovim is opaque in the theme color – easier to read
+  while coding (a common compromise). Spell checking in Markdown stays on (English).
+- gruvbox with default contrast: with "hard" the background is exactly kitty's glass color (#1d2021) –
+  kitty treats that color like the default background and makes it transparent.
+- No rounded corners for the Neovim surface: terminals only draw square cells (padding trick via kitty remote control dropped).
 
-## Kontrollzentrum: Energieprofil + Updates
-- Energieprofil als Dreier-Schalter (Saver / Balanced / Performance) über power-profiles-daemon
-  (Quickshell `PowerProfiles`). Kein tlp – beide vertragen sich nicht.
-- Updates nicht in der Bar (dort ist schon der Nachrichten-Punkt), sondern als Pille in der Kopfzeile des
-  Kontrollzentrums, nur wenn welche da sind. Zählt `checkupdates` (pacman-contrib) + `yay -Qua`, 90 s nach
-  dem Start und dann stündlich; Klick öffnet yay im kitty, danach wird neu gezählt.
+## Control center: power profile + updates
+- Power profile as a three-way switch (Saver / Balanced / Performance) via power-profiles-daemon
+  (Quickshell `PowerProfiles`). No tlp – the two don't get along.
+- Updates not in the bar (the notification dot is already there), but as a pill in the header of the
+  control center, only when there are any. Counts `checkupdates` (pacman-contrib) + `yay -Qua`, 90 s after
+  startup and then hourly; a click opens yay in kitty, then it recounts.
 
-## Animationen
-- Eigener Block am Ende von hyprland.lua: Fenster ploppen mit leichtem Überschwingen auf, Workspaces
-  gleiten seitlich (passt zur 3-Finger-Geste), Scratchpad gleitet von oben. Zurück: Block löschen.
+## Animations
+- Custom block at the end of hyprland.lua: windows pop in with a slight overshoot, workspaces
+  slide sideways (matches the 3-finger gesture), the scratchpad slides in from the top. To undo: delete the block.
 
 ## Screenshots
-- Ablauf wie bei den meisten: Auswahl → Datei + Zwischenablage → Benachrichtigung (6 s) mit „Edit“ → satty.
-  Bleibt so; die Meldung landet danach im Verlauf.
+- Flow like most setups: selection → file + clipboard → notification (6 s) with "Edit" → satty.
+  Stays like this; the notification ends up in the history afterwards.
 
-## Launcher (SUPER+R) und Theme-Picker (SUPER+T) als Schublade der Bar
-- Wie bei Caelestia/end-4: fahren mittig unter der Uhr aus der Bar heraus, gleiche gewölbte Übergänge wie
-  Dashboard und Kontrollzentrum (mittlere Schublade, Breite gleitet zwischen Dashboard 640 und Launcher 460).
-- Launcher: Suchzeile + Apps (höchstens 7 Zeilen, dann scrollen). Theme-Picker: dieselbe Schublade, jede Zeile mit
-  Glasfarbe und den sechs Terminal-Farben (color1–6 aus kitty-colors.conf), aktives Theme mit Haken; tippen filtert.
-- Gesteuert per `qs ipc call bar launcher|theme`; `overlay` schließt vorher die Schubladen (`closeDrawers`),
-  die toggle-Skripte schließen vorher offene Overlays → immer nur eins offen.
-- Nur Apps, keine `/`-Befehle oder Rechner (ausprobiert, gefiel nicht).
+## Launcher (SUPER+R) and theme picker (SUPER+T) as bar drawers
+- Like Caelestia/end-4: they slide out of the bar centered below the clock, with the same curved joints as
+  the dashboard and control center (center drawer, the width glides between dashboard 640 and launcher 460).
+- Launcher: search field + apps (at most 7 rows, then scroll). Theme picker: the same drawer, each row with the
+  glass color and the six terminal colors (color1–6 from kitty-colors.conf), active theme with a check mark; typing filters.
+- Controlled via `qs ipc call bar launcher|theme`; `overlay` closes the drawers first (`closeDrawers`),
+  the toggle scripts close open overlays first → only one thing is ever open.
+- Apps only, no `/` commands or calculator (tried it, didn't like it).
 
-## Overlays in einem Quickshell (schnell)
-- Wie end-4/Caelestia: Wallpaper-Picker, Keybinds, Power-Menü und Übersicht laufen als
-  Module in **einem** Quickshell (`~/.config/quickshell-overlays`, Autostart in hyprland.lua). Die toggle-Skripte
-  rufen nur `overlay <name>` → `qs ipc … overlay toggle <name>`. Kein Programmstart pro Tastendruck mehr.
-- Immer höchstens eines offen; ein anderes Kürzel schaltet direkt um. Geschlossen wird ein Modul entladen
-  (LazyLoader) → beim nächsten Öffnen frisch (Suche leer, Übersicht neu, Picker beim aktuellen Wallpaper).
-- Die Module sind aus den alten Einzel-Configs erzeugt (`convert.py`: ShellRoot weg, Qt.quit() → closeRequested).
-  Änderungen ab jetzt in `quickshell-overlays/*.qml`; die alten Ordner `quickshell-launcher` usw. sind nur Sicherung.
-- Zurück: `undo.sh` (stellt die toggle-Skripte aus `*.bak-overlays` wieder her).
+## Overlays in one Quickshell instance (fast)
+- Like end-4/Caelestia: the wallpaper picker, keybinds, power menu and overview run as
+  modules in **one** Quickshell instance (`~/.config/quickshell-overlays`, autostart in hyprland.lua). The toggle scripts
+  only call `overlay <name>` → `qs ipc … overlay toggle <name>`. No more program start per key press.
+- At most one is open at a time; another shortcut switches directly. When closed, a module is unloaded
+  (LazyLoader) → fresh the next time it opens (empty search, new overview, picker at the current wallpaper).
+- The modules were generated from the old separate configs (`convert.py`: ShellRoot removed, Qt.quit() → closeRequested).
+  Changes from now on go into `quickshell-overlays/*.qml`; the old folders `quickshell-launcher` etc. are only a backup.
+- To undo: `undo.sh` (restores the toggle scripts from `*.bak-overlays`).
 
-## Benachrichtigungen
-- Normale Meldungen höchstens 8 s sichtbar (Screenshots usw.), danach im Verlauf.
-- „Über Overlays heben“ (kurz aus-/einblenden) ausprobiert – flackert, wieder entfernt.
+## Notifications
+- Normal notifications are visible for at most 8 s (screenshots etc.), then they go to the history.
+- Tried "raise above overlays" (briefly hide/show) – flickers, removed again.
 
-## Power-Menü im Kontrollzentrum
-- Kein eigenes Overlay mehr: Der Power-Knopf in der Kopfzeile klappt darunter eine Reihe auf
-  (Sleep, Restart, Shut down, Log out) – wie bei GNOME; Sperren hat seinen eigenen Knopf daneben.
-- Das Kontrollzentrum animiert seine Höhe nur beim Öffnen/Schließen; ändert sich drinnen etwas (Power-Reihe,
-  Verlauf), folgt die Kante direkt – sonst jagen sich zwei Animationen und es ruckelt.
-  `toggle-power` → `qs ipc call bar power` öffnet das Kontrollzentrum mit aufgeklappter Reihe.
+## Power menu in the control center
+- No separate overlay anymore: the power button in the header expands a row below it
+  (Sleep, Restart, Shut down, Log out) – like GNOME; lock has its own button next to it.
+- The control center only animates its height on open/close; if something changes inside (power row,
+  history), the edge follows directly – otherwise two animations chase each other and it stutters.
+  `toggle-power` → `qs ipc call bar power` opens the control center with the row expanded.
 
-## Zwischenablage (SUPER+V)
-- cliphist wie bei den meisten: dauerhaft, bis 750 Einträge (Standard), Doppelte wandern nach oben.
-  Übersichtlich durch Suchen (durchsucht alle), neueste oben, „Clear“ löscht alles. Vorschaubilder nur für die 30 neuesten Bilder.
-- Dritter Modus der mittleren Schublade (wie Launcher/Theme): Suchzeile filtert, Bilder als kleine Vorschau.
-  Enter/Klick legt den Eintrag in die Zwischenablage (danach Strg+V), Rechtsklick oder Entf löscht ihn.
-- SUPER+V wie bei den meisten (end-4, Caelestia, Windows); Floating dafür auf SUPER+SHIFT+V.
+## Clipboard (SUPER+V)
+- cliphist like most setups: persistent, up to 750 entries (default), duplicates move to the top.
+  Kept manageable by searching (searches everything), newest first, "Clear" deletes everything. Thumbnails only for the 30 newest images.
+- Third mode of the center drawer (like launcher/theme): the search field filters, images as small previews.
+  Enter/click puts the entry on the clipboard (then Ctrl+V), right-click or Delete removes it.
+- SUPER+V like most setups (end-4, Caelestia, Windows); floating moved to SUPER+SHIFT+V for that.
 
-## Bildschirmaufnahme
-- gpu-screen-recorder (wie end-4/Caelestia): nimmt über die Grafikkarte auf (Intel Iris Xe, VA-API) → kaum CPU-Last.
-- `~/.local/bin/record`: SUPER+Print = Bereich (slurp), SUPER+SHIFT+Print = ganzer Bildschirm; nochmal drücken
-  oder Klick auf den roten Punkt in der Bar = stoppen. 60 fps, Systemton (kein Mikrofon), ~/Videos/recordings.
-- Bar: roter, pulsierender Punkt mit Laufzeit rechts vor den Status-Icons (per `qs ipc call bar recStart/recStop`).
-- Danach Benachrichtigung „Recording saved“ mit „Open“ (wie beim Screenshot).
+## Screen recording
+- gpu-screen-recorder (like end-4/Caelestia): records on the GPU (Intel Iris Xe, VA-API) → hardly any CPU load.
+- `~/.local/bin/record`: SUPER+Print = area (slurp), SUPER+SHIFT+Print = full screen; press again
+  or click the red dot in the bar = stop. 60 fps, system audio (no microphone), ~/Videos/recordings.
+- Bar: a red, pulsing dot with the elapsed time on the right before the status icons (via `qs ipc call bar recStart/recStop`).
+- Afterwards a "Recording saved" notification with "Open" (like for screenshots).
 
-## Schriften einheitlich
-- Oberfläche überall Inter (Bar, Overlays, GTK 11 pt, Qt 10 pt), Monospace überall Maple Mono NF (kitty, Neovim,
-  GTK/Qt-Mono, fontconfig-Alias `monospace`). Vorher: GTK Adwaita Sans/Mono, Qt-Mono = Inter, monospace = FreeMono.
-- Bar: WLAN-Glyphe etwas größer (17 statt 15) und 1 px höher – wirkt sonst neben Bluetooth/Ton kleiner.
+## Consistent fonts
+- UI everywhere Inter (bar, overlays, GTK 11 pt, Qt 10 pt), monospace everywhere Maple Mono NF (kitty, Neovim,
+  GTK/Qt mono, fontconfig alias `monospace`). Previously: GTK Adwaita Sans/Mono, Qt mono = Inter, monospace = FreeMono.
+- Bar: Wi-Fi glyph slightly larger (17 instead of 15) and 1 px higher – otherwise it looks smaller next to Bluetooth/sound.
 
-## Kein OSD
-- Lautstärke-/Helligkeits-OSD (quickshell-osd) entfernt: erschien zu verzögert. Auch die schnellere Variante
-  (Trigger-Datei statt qs ipc) und Mikrofon/Caps-Lock-Anzeigen ausprobiert und verworfen. Lautstärke und
-  Helligkeit sieht man im Kontrollzentrum; viele Setups verzichten ebenfalls auf ein OSD.
+## No OSD
+- Removed the volume/brightness OSD (quickshell-osd): it appeared too late. Also tried and dropped the faster variant
+  (trigger file instead of qs ipc) and mic/caps lock indicators. Volume and
+  brightness are visible in the control center; many setups skip an OSD too.
 
-## Oberflächen-Icons: Material Symbols Rounded
-- Statt Lucide wie bei end-4 und Caelestia (unter Quickshell-Ricern am verbreitetsten). Schrift aus dem AUR:
-  ttf-material-symbols-variable-git. Icons per Name (Ligatur), z. B. `text: "wifi"`, Strichstärke 400.
-- Aktive Kacheln (WLAN, Bluetooth, Nicht stören, Nachtlicht) und das gewählte Energieprofil zeigen das Icon
-  gefüllt (`font.variableAxes: { "FILL": 1 }`), inaktiv nur als Umriss.
-- Material-Glyphen haben mehr Innenabstand → Icon-Größen ca. 25 % größer als vorher bei Lucide.
-  Die WLAN-Sonderbehandlung (größer, 1 px höher) entfällt.
-- App-/Ordner-Icons bleiben Papirus-Dark.
+## UI icons: Material Symbols Rounded
+- Instead of Lucide, like end-4 and Caelestia (the most common choice among Quickshell ricers). Font from the AUR:
+  ttf-material-symbols-variable-git. Icons by name (ligature), e.g. `text: "wifi"`, stroke weight 400.
+- Active tiles (Wi-Fi, Bluetooth, Do Not Disturb, night light) and the selected power profile show the icon
+  filled (`font.variableAxes: { "FILL": 1 }`), inactive ones only as an outline.
+- Material glyphs have more internal padding → icon sizes about 25 % larger than before with Lucide.
+  The special treatment for Wi-Fi (larger, 1 px higher) is gone.
+- App/folder icons stay Papirus-Dark.
 
-## Oberflächen-Icons: Material Symbols Rounded
-- Statt Lucide wie bei end-4 und Caelestia (unter Quickshell-Ricern am verbreitetsten). Schrift aus dem AUR:
-  ttf-material-symbols-variable-git. Icons per Name (Ligatur), z. B. `text: "wifi"`, Strichstärke 400.
-- Aktive Kacheln (WLAN, Bluetooth, Nicht stören, Nachtlicht) und das gewählte Energieprofil zeigen das Icon
-  gefüllt (`font.variableAxes: { "FILL": 1 }`), inaktiv nur als Umriss.
-- Material-Glyphen haben mehr Innenabstand → Icon-Größen ca. 25 % größer als vorher bei Lucide.
-  Die WLAN-Sonderbehandlung (größer, 1 px höher) entfällt.
-- App-/Ordner-Icons bleiben Papirus-Dark.
+## Lock screen: song with cover
+- hyprlock shows the cover, title and artist at the bottom center (via `playerctl`), invisible when nothing is playing – like most hyprlock rices.
+- Helper script `~/.local/bin/lock-media` (title | artist | cover). Online covers are stored in `~/.cache/lock-media/`.
+- So the cover is there immediately when locking: the script remembers the current cover as `current`, hyprlock loads that file directly,
+  and hypridle fetches the cover before locking (`timeout 1`, so locking never hangs).
 
-## Lockscreen: Song mit Cover
-- hyprlock zeigt unten mittig Cover, Titel und Künstler (über `playerctl`), unsichtbar wenn nichts läuft – so wie die meisten hyprlock-Rices.
-- Hilfsskript `~/.local/bin/lock-media` (title | artist | cover). Online-Cover werden in `~/.cache/lock-media/` gespeichert.
-- Damit das Cover beim Sperren sofort da ist: Das Skript merkt sich das aktuelle Cover als `current`, hyprlock lädt diese Datei direkt,
-  und hypridle holt das Cover vor dem Sperren (`timeout 1`, damit Sperren nie hängt).
-
-## SDDM: eigenes Theme "glass" nachgezogen
-- Gleicher Aufbau wie hyprlock (Uhr, Datum, Passwortfeld), jetzt ohne Tabellenziffern (wie die Bar).
-- Sleep / Restart / Shut Down mit Material-Icons wie in der Power-Reihe des Kontrollzentrums
-  (Material Symbols liegt systemweit unter /usr/share/fonts, darum sieht SDDM sie).
-- Hintergrund = aktuelles Wallpaper, weichgezeichnet und abgedunkelt wie hyprlock: `set-wallpaper` schreibt
-  `/usr/share/sddm/themes/glass/background.jpg` per ffmpeg (bei Videos das erste Bild).
-  Die Datei gehört root:david mit 664 → kein sudo und keine sudoers-Regel nötig.
-- Neuinstallation: nach dem Kopieren des Themes einmal
+## SDDM: custom "glass" theme updated
+- Same layout as hyprlock (clock, date, password field), now without tabular digits (like the bar).
+- Sleep / Restart / Shut Down with Material icons like in the control center's power row
+  (Material Symbols is installed system-wide under /usr/share/fonts, so SDDM can see it).
+- Background = the current wallpaper, blurred and dimmed like hyprlock: `set-wallpaper` writes
+  `/usr/share/sddm/themes/glass/background.jpg` via ffmpeg (the first frame for videos).
+  The file is owned by root:david with 664 → no sudo and no sudoers rule needed.
+- Fresh install: after copying the theme, run once
   `sudo chown root:david …/background.jpg && sudo chmod 664 …/background.jpg`
