@@ -1,72 +1,72 @@
-# Offene Punkte
+# Open issues
 
-## Laptop (Klon) – wichtig
-- **Fingerabdruck**: EgisTec EH575 (`1c7a:0575`) wird von libfprint nicht unterstützt.
-  Gelegentlich prüfen (`fprintd-list $USER`), ob sich das ändert.
-- **WLAN-Interface**: Bar fragt fest `wlan0` ab. Mit `ip link` prüfen, ggf. in
-  `quickshell/shell.qml` anpassen.
-- **NVIDIA-Reste prüfen**: `lspci | grep -iE 'vga|3d'` sollte nur Intel zeigen,
-  `pacman -Qs nvidia` sollte leer sein, sonst die Pakete entfernen.
-- **Monitor-Config** in `hyprland.lua` evtl. noch an das alte Setup angepasst, für den
-  Laptop-Bildschirm prüfen/anpassen.
-- **BIOS-Passwort** gesperrt (Acer, Unlock-Key angezeigt). Freischalten via Acer-Support
-  oder Master-Code-Generator. Nach Reset prüft/stellt sich die Boot-Reihenfolge ggf. zurück:
-  `efibootmgr -v` → Geister-Eintrag löschen, `efibootmgr -o <Linux>,<Windows>,...`
+## Laptop (clone) – important
+- **Fingerprint**: EgisTec EH575 (`1c7a:0575`) isn't supported by libfprint.
+  Check occasionally (`fprintd-list $USER`) whether that changes.
+- **Wi-Fi interface**: the bar queries `wlan0` directly. Check with `ip link` and adjust in
+  `quickshell/shell.qml` if needed.
+- **Check for NVIDIA leftovers**: `lspci | grep -iE 'vga|3d'` should only show Intel,
+  `pacman -Qs nvidia` should be empty, otherwise remove the packages.
+- **Monitor config** in `hyprland.lua` may still be tuned for the old setup; check/adjust it for the
+  laptop screen.
+- **BIOS password** locked (Acer, unlock key shown). Unlock via Acer support
+  or a master code generator. After a reset the boot order may need checking/restoring:
+  `efibootmgr -v` → delete the ghost entry, `efibootmgr -o <Linux>,<Windows>,...`
 
 ## Themes
-- **Dracula/Rose Pine löschen**: Ordner + GTK-Paket entfernen, Einträge in `theme-switch`.
-- **colors.lua des Themes `midnight`** liefert `active_border`/`inactive_border`,
-  `hyprland.lua` nutzt aber evtl. `colors.primary`. Wegen `border_size = 0` unsichtbar,
-  aber prüfen, ob `hyprctl reload` Fehler wirft.
-- Workspace-Punkte: primary/secondary bei manchen Themes schwer unterscheidbar (bewusst gelassen).
+- **Delete Dracula/Rose Pine**: remove the folder + GTK package, and the entries in `theme-switch`.
+- **colors.lua of the `midnight` theme** provides `active_border`/`inactive_border`,
+  but `hyprland.lua` may use `colors.primary`. Invisible because of `border_size = 0`,
+  but check whether `hyprctl reload` throws errors.
+- Workspace dots: primary/secondary are hard to tell apart in some themes (left as is on purpose).
 
 ## Quickshell
-- **README mit Screenshots** (später).
-- **Workspaces über 10** werden in der Bar nicht angezeigt.
+- **README with screenshots** (later).
+- **Workspaces above 10** aren't shown in the bar.
 
 ## System
-- **WLAN immer wieder „soft blocked“**: systemd-rfkill stellt den gespeicherten Zustand beim
-  Start wieder her. Falls es weiter passiert:
-  `sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket`, dann `rfkill unblock wifi`.
-- **Uhrzeit nach Windows falsch** (Dual-Boot): in Windows als Admin
+- **Wi-Fi keeps getting "soft blocked"**: systemd-rfkill restores the saved state at
+  boot. If it keeps happening:
+  `sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket`, then `rfkill unblock wifi`.
+- **Wrong time after Windows** (dual boot): in Windows as admin run
   `reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f`
-  und Schnellstart abschalten.
-- **Datei-Dialoge (Portal) ohne Theme**: Zen/Electron-Downloads zeigen Adwaita-Icons trotz
-  `hyprland-portals.conf` (`FileChooser=gtk`). Akzeptiert.
-- **GTK-Theme-Namen für kanagawa/everforest prüfen**:
-  `ls /usr/share/themes ~/.themes 2>/dev/null | grep -iE "kanagawa|everforest"`, sonst Rückfall WhiteSur-Dark.
+  and turn off Fast Startup.
+- **File dialogs (portal) without a theme**: Zen/Electron downloads show Adwaita icons despite
+  `hyprland-portals.conf` (`FileChooser=gtk`). Accepted.
+- **Check the GTK theme names for kanagawa/everforest**:
+  `ls /usr/share/themes ~/.themes 2>/dev/null | grep -iE "kanagawa|everforest"`, otherwise fall back to WhiteSur-Dark.
 
-## Kleinkram
-- **Spotify stockt kurz beim Weiterspringen/Play**: passiert auch mit `playerctl` im Terminal,
-  also nicht die Tasten. WirePlumber-Suspend abschalten half nicht. Vermutlich Spotify selbst
-  bzw. langsames Netz (Schul-WLAN) – zuhause testen, sonst Überblenden in Spotify aktivieren.
-- `~/go` (Go-Modulcache, schreibgeschützt): löschbar mit `go clean -modcache`.
-- Arduino IDE (`arduino-ide-bin`) Installation abgebrochen (AUR-Git-Fehler), nicht installiert.
-- Sicherheit: dein WLAN-Passwort war in einem Chat-Screenshot sichtbar – nie ins Repo,
-  ggf. am Router ändern.
+## Small stuff
+- **Spotify stutters briefly when skipping/playing**: also happens with `playerctl` in the terminal,
+  so it's not the keys. Disabling WirePlumber suspend didn't help. Probably Spotify itself
+  or a slow network (school Wi-Fi) – test at home, otherwise enable crossfade in Spotify.
+- `~/go` (Go module cache, read-only): can be deleted with `go clean -modcache`.
+- Arduino IDE (`arduino-ide-bin`) installation aborted (AUR git error), not installed.
+- Security: my Wi-Fi password was visible in a chat screenshot – never put it in the repo,
+  change it on the router if needed.
 
-## Erledigt (September 2026)
-- Neue `machine-id` für den Laptop-Klon
+## Done (September 2026)
+- New `machine-id` for the laptop clone
 - dhcpcd `denyinterfaces wlan0`
-- `/boot` nur noch für root lesbar (`fmask=0077,dmask=0077`)
-- dunst-Reste entfernt (Theme-Dateien, matugen-Template)
-- Launcher und Power-Menü an den Theme-Picker angeglichen
-- Alter systemd-boot-Eintrag im UEFI entfernt
-- Sperren vor dem Standby (Qylock), Power-Knopf = Standby
-- Helligkeits-Popup erscheint nicht mehr beim Dimmen
-- Screenshots mit satty, Tastenkürzel-Übersicht (SUPER+H), Vollbild auf SUPER+F
-- Bar per SUPER+Shift+Leertaste ausblendbar
-- Wallpaper-Picker im neuen Glas-Stil
-- Live-Wallpaper mit mpvpaper, pausiert bei offenen Fenstern
-- Split-Lock-Bremse für Steam-Spiele abgeschaltet
-- Zuklappen kurz nach dem Aufwachen tat nichts → `HoldoffTimeoutSec=5s`
-- matugen entfernt, `dark` → `midnight` mit WhiteSur-GTK, WhiteSur-Icons über qt6ct
-- GRUB-Theme WhiteSur ausprobiert und wieder entfernt
-- Neue Themes kanagawa und everforest (Oktober 2026)
-- DNS-Ausfall durch hängendes tailscaled behoben, ProtonVPN/WireGuard wieder entfernt
-- Wallpaper aussortiert, neue aus dharmx/walls
-- Qylock entfernt, hyprlock als Lockscreen; Home-Ordner aufgeräumt (alte App-Configs, Caches, Rust/Go, Brave)
-- Standby/Aufwachen mit hyprlock nach Wiki; Freeze nach dem Aufwachen und Sleep-Taste unauffällig
-- Neue Bar (durchgehend, gewölbte Ecken), eigenes SDDM-Theme `glass`, Quickshell-Stil vereinheitlicht (35 % / 12 %)
-- **OSD wieder einbauen** – entfernt, weil es zu verzögert erschien. Beim nächsten Mal die schnelle Variante (Trigger-Datei statt qs ipc) mit Mikrofon stumm und Caps Lock nehmen; alter Stand in ~/rice-trash-osd bzw. im Git-Verlauf.
-- **OSD neu bauen** – altes entfernt (erschien zu verzögert). Beim Neubau: Tasten lösen über eine Trigger-Datei aus statt qs ipc, dazu Mikrofon stumm und Caps Lock.
+- `/boot` readable by root only (`fmask=0077,dmask=0077`)
+- Removed dunst leftovers (theme files, matugen template)
+- Launcher and power menu aligned with the theme picker
+- Removed the old systemd-boot entry from UEFI
+- Lock before suspend (Qylock), power button = suspend
+- Brightness popup no longer appears when dimming
+- Screenshots with satty, keybind overview (SUPER+H), fullscreen on SUPER+F
+- Bar can be hidden with SUPER+Shift+Space
+- Wallpaper picker in the new glass style
+- Live wallpapers with mpvpaper, paused while windows are open
+- Disabled the split-lock slowdown for Steam games
+- Closing the lid shortly after waking up did nothing → `HoldoffTimeoutSec=5s`
+- Removed matugen, `dark` → `midnight` with WhiteSur GTK, WhiteSur icons via qt6ct
+- Tried the WhiteSur GRUB theme and removed it again
+- New themes kanagawa and everforest (October 2026)
+- Fixed DNS outage caused by a hanging tailscaled, removed ProtonVPN/WireGuard again
+- Sorted out wallpapers, new ones from dharmx/walls
+- Removed Qylock, hyprlock as the lock screen; cleaned up the home folder (old app configs, caches, Rust/Go, Brave)
+- Suspend/wake with hyprlock following the wiki; freeze after waking and the sleep key no longer an issue
+- New bar (full width, curved corners), custom SDDM theme `glass`, unified Quickshell style (35 % / 12 %)
+- **Bring the OSD back** – removed because it felt laggy. Next time use the fast approach (trigger file instead of qs ipc) with mic mute and Caps Lock; old version in ~/rice-trash-osd or in the Git history.
+- **Rebuild the OSD** – old one removed (felt laggy). For the rebuild: keys trigger via a file instead of qs ipc, plus mic mute and Caps Lock.
