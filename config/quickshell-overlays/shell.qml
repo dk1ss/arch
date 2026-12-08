@@ -2,10 +2,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Alle Overlays in einem Quickshell, das im Hintergrund läuft (Autostart in hyprland.lua).
-// Die Kürzel schicken nur noch "qs ipc … overlay toggle <name>" → öffnet sofort, statt jedes Mal
-// ein neues Programm zu starten. Es ist immer höchstens eines offen; ein anderes Kürzel schaltet direkt um.
-// Geschlossen wird ein Overlay ganz entladen, beim nächsten Öffnen startet es frisch (Suche leer usw.).
+// All overlays in one Quickshell instance running in the background (autostart in hyprland.lua).
+// The shortcuts only send "qs ipc … overlay toggle <name>" → opens instantly instead of
+// starting a new program every time. At most one is open; another shortcut switches directly.
+// When closed, an overlay is fully unloaded; it starts fresh the next time (empty search etc.).
 
 ShellRoot {
     id: shell
