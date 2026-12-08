@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Setzt ein Wallpaper – Bild (awww) oder Video/Live-Wallpaper (mpvpaper).
-#   set-wallpaper <datei>          mit Übergang, erneuert die matugen-Farben, falls matugen aktiv ist
-#   set-wallpaper --init <datei>   beim Login: ohne Übergang, ohne Theme-Neuberechnung
+# Sets a wallpaper – image (awww) or video/live wallpaper (mpvpaper).
+#   set-wallpaper <file>          with a transition, refreshes the matugen colors if matugen is active
+#   set-wallpaper --init <file>   at login: no transition, no theme recalculation
 set -u
 init=0
 [ "${1:-}" = "--init" ] && { init=1; shift; }
 wall="${1:-}"
-[ -f "$wall" ] || { echo "Datei nicht gefunden: $wall" >&2; exit 1; }
+[ -f "$wall" ] || { echo "File not found: $wall" >&2; exit 1; }
 
 frames="$HOME/.cache/wallpaper-picker/frames"
 mkdir -p "$frames" "$HOME/.local/state"
@@ -18,20 +18,20 @@ else
     transition=(--transition-type grow --transition-pos center --transition-duration 0.8 --transition-fps 60)
 fi
 
-# Ein laufendes Video immer zuerst beenden
+# Always stop a running video first
 pkill -x mpvpaper
 
 case "${wall,,}" in
     *.mp4|*.webm|*.mkv|*.mov)
-        # Erstes Bild des Videos: liegt als normales Wallpaper darunter (kein schwarzes Aufblitzen)
-        # und dient matugen als Farbquelle
+        # First frame of the video: sits below as a normal wallpaper (no black flash)
+        # and serves as the color source for matugen
         frame="$frames/$(basename "$wall").png"
         if [ ! -f "$frame" ] || [ "$wall" -nt "$frame" ]; then
             ffmpeg -loglevel error -y -i "$wall" -frames:v 1 "$frame"
         fi
         awww img "$frame" --transition-type none
-        # -p: pausiert, solange Fenster den Hintergrund verdecken (spart Akku)
-        # ohne Ton, Endlosschleife, Hardware-Dekodierung, füllt den Bildschirm
+        # -p: pauses while windows cover the background (saves battery)
+        # no sound, endless loop, hardware decoding, fills the screen
         setsid -f mpvpaper -p -o "no-audio loop hwdec=auto panscan=1.0" '*' "$wall" >/dev/null 2>&1
         ;;
     *)
@@ -40,8 +40,8 @@ case "${wall,,}" in
 esac
 
 
-# Login-Bildschirm (SDDM) bekommt dasselbe Bild – weichgezeichnet und abgedunkelt wie bei hyprlock.
-# background.jpg gehört root:david mit 664, darum geht das ohne sudo. Läuft im Hintergrund (~1 s).
+# The login screen (SDDM) gets the same image – blurred and dimmed like hyprlock.
+# background.jpg is owned by root:david with 664, so this works without sudo. Runs in the background (~1 s).
 if [ "$init" = 0 ]; then
     case "${wall,,}" in *.mp4|*.webm|*.mkv|*.mov) src="$frame" ;; *) src="$wall" ;; esac
     sddm_bg=/usr/share/sddm/themes/glass/background.jpg
