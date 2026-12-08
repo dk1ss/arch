@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Bildschirmaufnahme mit gpu-screen-recorder (über die Grafikkarte, kaum CPU-Last).
-#   record          Bereich auswählen (SUPER+Print)
-#   record --full   ganzer Bildschirm (SUPER+SHIFT+Print)
-# Läuft schon eine Aufnahme, stoppt jeder Aufruf sie (auch Klick auf den roten Punkt in der Bar).
-# Ton: was der Laptop abspielt, kein Mikrofon. Videos: ~/Videos/recordings
+# Screen recording with gpu-screen-recorder (on the GPU, hardly any CPU load).
+#   record          select an area (SUPER+Print)
+#   record --full   full screen (SUPER+SHIFT+Print)
+# If a recording is already running, any call stops it (also a click on the red dot in the bar).
+# Audio: what the laptop plays, no microphone. Videos: ~/Videos/recordings
 set -u
 state="${XDG_RUNTIME_DIR:-/tmp}/recording"
 dir="$HOME/Videos/recordings"
 
-# --- Stoppen ---
+# --- Stop ---
 if pgrep -x gpu-screen-reco >/dev/null; then
     pkill -INT -x gpu-screen-reco
     for _ in $(seq 50); do pgrep -x gpu-screen-reco >/dev/null || break; sleep 0.1; done
@@ -22,7 +22,7 @@ if pgrep -x gpu-screen-reco >/dev/null; then
     exit 0
 fi
 
-# --- Starten ---
+# --- Start ---
 mkdir -p "$dir"
 file="$dir/recording-$(date +%Y%m%d-%H%M%S).mp4"
 if [ "${1:-}" = "--full" ]; then
