@@ -5,13 +5,13 @@ import Quickshell.Wayland
 import Quickshell.Io
 import Quickshell.Widgets
 
-// Wallpaper-Picker (SUPER+W): Karussell, Auswahl in der Mitte größer.
-// Bilder und Videos (Live-Wallpaper) aus ~/Pictures/wallpapers; Videos tragen ein "Live"-Schild.
-// Das eigentliche Setzen übernimmt ~/.local/bin/set-wallpaper (awww bzw. mpvpaper).
-//  - Pfeiltasten, Mausrad oder Trackpad: blättern
-//  - Enter oder Klick auf die Mitte: übernehmen
-//  - Esc oder Klick daneben: schließen
-// Hintergrund wird abgedunkelt und weichgezeichnet (Layer-Regel "glass-wallpaper" in hyprland.lua).
+// Wallpaper picker (SUPER+W): carousel, the selection in the middle is larger.
+// Images and videos (live wallpapers) from ~/Pictures/wallpapers; videos carry a "Live" badge.
+// The actual setting is done by ~/.local/bin/set-wallpaper (awww or mpvpaper).
+//  - Arrow keys, mouse wheel or trackpad: browse
+//  - Enter or click on the middle: apply
+//  - Esc or click outside: close
+// The background is dimmed and blurred (layer rule "glass-wallpaper" in hyprland.lua).
 
     PanelWindow {
         id: root
@@ -61,7 +61,7 @@ import Quickshell.Widgets
             return /\.(mp4|webm|mkv|mov)\.jpg$/i.test(name)
         }
 
-        // Vorschaubild -> Original. Bei Videos hängt am Vorschaubild ein ".jpg" (foo.mp4.jpg)
+        // Thumbnail -> original. For videos the thumbnail has ".jpg" appended (foo.mp4.jpg)
         function thumbUrlToOriginalPath(url) {
             let p = String(url).replace("file://", "").replace(root.thumbsPath, root.wallpapersPath)
             if (root.isVideoThumb(p)) p = p.slice(0, -4)
@@ -73,12 +73,12 @@ import Quickshell.Widgets
         }
 
         function applyWallpaper(path) {
-            // Pfad als Argument übergeben, damit Leer- und Sonderzeichen keine Rolle spielen
+            // Pass the path as an argument so spaces and special characters don't matter
             Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/set-wallpaper\" \"$1\"", "_", path])
             root.closeRequested()
         }
 
-        // Abgedunkelter Hintergrund, blendet beim Öffnen weich ein
+        // Dimmed background, fades in softly on open
         Rectangle {
             id: scrim
             anchors.fill: parent
@@ -127,8 +127,8 @@ import Quickshell.Widgets
                 header: Item { width: Math.max(0, (view.width - root.itemWidth) / 2) }
                 footer: Item { width: Math.max(0, (view.width - root.itemWidth) / 2) }
 
-                // Mausrad und Trackpad blättern bildweise (Bewegung wird gesammelt, damit ein
-                // Trackpad-Wisch nicht zehn Bilder auf einmal überspringt)
+                // Mouse wheel and trackpad move one image at a time (movement is accumulated so a
+                // trackpad swipe doesn't skip ten images at once)
                 property real wheelAcc: 0
                 WheelHandler {
                     target: null
@@ -148,14 +148,14 @@ import Quickshell.Widgets
                     height: root.itemHeight
                     anchors.verticalCenter: parent.verticalCenter
                     z: isCurrent ? 10 : 1
-                    // scale statt width/height-Animation: kein Neu-Layout, kein Ruckeln
+                    // scale instead of a width/height animation: no relayout, no stutter
                     scale: isCurrent ? 1.12 : 1.0
-                    // Nicht ausgewählte Karten treten zurück
+                    // Cards that aren't selected step back
                     opacity: isCurrent ? 1.0 : 0.55
                     Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
                     Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
-                    // Abgerundete Karte im gleichen Glas-Stil wie der Rest
+                    // Rounded card in the same glass style as everything else
                     ClippingRectangle {
                         anchors.fill: parent
                         radius: 18
@@ -169,7 +169,7 @@ import Quickshell.Widgets
                         }
                     }
 
-                    // "Live"-Schild bei Videos
+                    // "Live" badge on videos
                     Rectangle {
                         visible: root.isVideoThumb(fileName)
                         anchors.top: parent.top
