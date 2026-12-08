@@ -1,7 +1,7 @@
-// SDDM-Theme "Glass" – gleicher Aufbau wie ~/.config/hypr/hyprlock.conf
-// Fläche 35 % schwarz, Rand 1 px weiß 18 %, Radius 18, Schrift Inter
-// Dazu wie bei den meisten Themes: Profilbild + Name, Sitzungsauswahl, Tastaturlayout,
-// Feststelltaste-Warnung, Standby / Neustart / Ausschalten
+// SDDM theme "Glass" – same layout as ~/.config/hypr/hyprlock.conf
+// Surface 35 % black, border 1 px white 18 %, radius 18, font Inter
+// Plus, like most themes: profile picture + name, session picker, keyboard layout,
+// caps lock warning, suspend / restart / shut down
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Shapes
@@ -20,7 +20,7 @@ Rectangle {
     readonly property var en: Qt.locale("en_US")
     property date now: new Date()
 
-    // gemeinsame Farben
+    // shared colors
     readonly property color glass: Qt.rgba(0, 0, 0, 0.35)
     readonly property color edge: Qt.rgba(1, 1, 1, 0.18)
     readonly property color hoverGlass: Qt.rgba(1, 1, 1, 0.12)
@@ -30,21 +30,21 @@ Rectangle {
         onTriggered: root.now = new Date()
     }
 
-    // Name und Profilbild des letzten Benutzers aus dem Benutzer-Modell holen
+    // Get name and profile picture of the last user from the user model
     Repeater {
         model: userModel
         delegate: Item {
             required property string name
             required property string realName
             required property string icon
-            // SDDMs Standard-Gesicht ignorieren, dann lieber den Anfangsbuchstaben zeigen
+            // Ignore SDDM's default face and show the initial instead
             Component.onCompleted: if (name === root.userName) {
                 root.realName = realName
                 root.userIcon = icon.endsWith("/faces/.face.icon") ? "" : icon
             }
         }
     }
-    // Namen der gewählten Sitzung holen
+    // Get the name of the selected session
     Repeater {
         id: sessionNames
         model: sessionModel
@@ -55,7 +55,7 @@ Rectangle {
         }
     }
 
-    // Hintergrund: schon beim Installieren weichgezeichnet und abgedunkelt
+    // Background: already blurred and dimmed at install time
     Image {
         anchors.fill: parent
         source: config.background
@@ -63,13 +63,13 @@ Rectangle {
         asynchronous: false
     }
 
-    // Klick ins Leere schließt die Sitzungsliste
+    // A click on empty space closes the session list
     MouseArea {
         anchors.fill: parent
         onClicked: { sessionList.visible = false; password.forceActiveFocus() }
     }
 
-    // Datum über der Uhr
+    // Date above the clock
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -92,7 +92,7 @@ Rectangle {
         font.pixelSize: 128
     }
 
-    // Profilbild: /usr/share/sddm/faces/<benutzer>.face.icon (oder AccountsService), sonst Anfangsbuchstabe
+    // Profile picture: /usr/share/sddm/faces/<user>.face.icon (or AccountsService), otherwise the initial
     Item {
         id: avatar
         visible: root.userName !== ""
@@ -117,7 +117,7 @@ Rectangle {
                 font.weight: Font.DemiBold
             }
         }
-        // Profilbild rund gezeichnet (Canvas statt Shader-Maske, läuft überall)
+        // Profile picture drawn round (Canvas instead of a shader mask, works everywhere)
         Canvas {
             id: face
             anchors.fill: parent
@@ -154,7 +154,7 @@ Rectangle {
         font.weight: Font.Medium
     }
 
-    // Benutzername nur, wenn SDDM keinen letzten Benutzer kennt
+    // Username only if SDDM doesn't know a last user
     TextField {
         id: userField
         visible: root.userName === ""
@@ -182,7 +182,7 @@ Rectangle {
         Keys.onReturnPressed: password.forceActiveFocus()
     }
 
-    // Passwortfeld
+    // Password field
     TextField {
         id: password
         width: 280; height: 48
@@ -218,7 +218,7 @@ Rectangle {
             sddm.login(user, text, root.session)
         }
 
-        // Kopfschütteln bei falschem Passwort (wie macOS)
+        // Head shake on a wrong password (like macOS)
         SequentialAnimation {
             id: shake
             NumberAnimation { target: password; property: "anchors.horizontalCenterOffset"; to: -12; duration: 50 }
@@ -228,7 +228,7 @@ Rectangle {
         }
     }
 
-    // Feststelltaste-Warnung unter dem Passwortfeld
+    // Caps lock warning below the password field
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: password.bottom
@@ -253,11 +253,11 @@ Rectangle {
         }
     }
 
-    // Glas-Knopf für die unteren Ecken
+    // Glass button for the bottom corners
     component GlassButton: Rectangle {
         id: btn
         property string label: ""
-        property string icon: ""     // Material Symbols, leer = kein Icon
+        property string icon: ""     // Material Symbols, empty = no icon
         property bool chevron: false
         signal clicked()
         width: btnRow.implicitWidth + 32
@@ -286,7 +286,7 @@ Rectangle {
                 font.pixelSize: 14
                 font.weight: Font.Medium
             }
-            // kleiner Pfeil nach oben (Liste öffnet sich nach oben)
+            // small arrow pointing up (the list opens upward)
             Shape {
                 visible: btn.chevron
                 width: 9; height: 6
@@ -313,7 +313,7 @@ Rectangle {
         }
     }
 
-    // Unten links: Sitzung und Tastaturlayout
+    // Bottom left: session and keyboard layout
     Row {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
@@ -330,13 +330,13 @@ Rectangle {
             id: layoutButton
             visible: keyboard.layouts.length > 0
             label: keyboard.layouts.length > 0 ? keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase() : ""
-            // Klick wechselt zum nächsten Layout (falls mehrere eingerichtet sind)
+            // Click switches to the next layout (if several are configured)
             onClicked: if (keyboard.layouts.length > 1)
                 keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
         }
     }
 
-    // Liste der Sitzungen, öffnet sich über dem Knopf
+    // List of sessions, opens above the button
     Rectangle {
         id: sessionList
         visible: false
@@ -401,7 +401,7 @@ Rectangle {
         }
     }
 
-    // Unten rechts: Standby / Neustart / Ausschalten
+    // Bottom right: suspend / restart / shut down
     Row {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
