@@ -1,6 +1,6 @@
--- Farbschema passend zum System-Theme (theme-switch schreibt ~/.local/state/current-theme).
--- Deckender Hintergrund in der Theme-Farbe: kitty bleibt Glas, Neovim selbst ist gut lesbar.
--- Offene Neovim-Fenster wechseln live mit, sobald theme-switch läuft.
+-- Color scheme matching the system theme (theme-switch writes ~/.local/state/current-theme).
+-- Opaque background in the theme color: kitty stays glass, Neovim itself is easy to read.
+-- Open Neovim windows switch live as soon as theme-switch runs.
 
 local SCHEME = {
   ["midnight"]         = "tokyonight-night",
@@ -29,7 +29,7 @@ local function apply()
   end
 end
 
--- Ordner beobachten (robuster als die Datei selbst); kurz warten, falls mehrfach geschrieben wird
+-- Watch the folder (more robust than the file itself); wait briefly in case it's written several times
 local function watch()
   if vim.g.theme_watch then return end
   vim.g.theme_watch = true
@@ -44,11 +44,11 @@ local function watch()
 end
 
 return {
-  { "ellisonleao/gruvbox.nvim", lazy = true },   -- Standard-Kontrast: "hard" hätte exakt die kitty-Glasfarbe, die kitty durchsichtig macht
+  { "ellisonleao/gruvbox.nvim", lazy = true },   -- default contrast: "hard" would match kitty's glass color exactly, which kitty makes transparent
   { "gbprod/nord.nvim", lazy = true },
   { "rebelot/kanagawa.nvim", lazy = true },
   { "neanias/everforest-nvim", lazy = true, main = "everforest", opts = { background = "medium" } },
-  -- catppuccin und tokyonight bringt LazyVim schon mit
+  -- LazyVim already ships catppuccin and tokyonight
   {
     "LazyVim/LazyVim",
     opts = {
