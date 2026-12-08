@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Kopiert die ECHTEN, aktuellen Configs von diesem System ins Repo.
-# Die echten Dateien sind maßgeblich (enthalten deine manuellen Anpassungen).
-# Aufruf aus dem Repo-Root: ./collect.sh
+# Copies the REAL, current configs from this system into the repo.
+# The live files are the source of truth (they contain your manual tweaks).
+# Run from the repo root: ./collect.sh
 set -u
 REPO="$(cd "$(dirname "$0")" && pwd)"
 
-copy() {  # copy <quelle> <ziel-relativ-im-repo>
+copy() {  # copy <source> <target-relative-to-repo>
   local src="$1" dst="$REPO/$2"
   if [ -e "$src" ]; then
     mkdir -p "$(dirname "$dst")"
     cp -r "$src" "$dst" && echo "  ok   $src"
   else
-    echo "  --   fehlt: $src"
+    echo "  --   missing: $src"
   fi
 }
 
 echo "== ~/.config =="
-# alle Quickshell-Instanzen (Bar, OSD, Benachrichtigungen, Launcher, Picker, Keybinds …)
+# all Quickshell instances (bar, OSD, notifications, launcher, pickers, keybinds …)
 for d in "$HOME"/.config/quickshell*; do
   copy "$d" "config/"
 done
@@ -39,7 +39,7 @@ copy "$HOME/.config/fontconfig/fonts.conf"  "config/fontconfig/fonts.conf"
 copy "$HOME/.config/qt6ct/qt6ct.conf"       "config/qt6ct/qt6ct.conf"
 copy "$HOME/.config/Code/User/settings.json" "config/Code/User/settings.json"
 for n in init.lua lazy-lock.json lazyvim.json; do copy "$HOME/.config/nvim/$n" "config/nvim/$n"; done
-rm -rf "$REPO/config/nvim/lua"; copy "$HOME/.config/nvim/lua" "config/nvim/"   # nach init.lua, damit config/nvim schon existiert
+rm -rf "$REPO/config/nvim/lua"; copy "$HOME/.config/nvim/lua" "config/nvim/"   # after init.lua so config/nvim already exists
 copy "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" "config/xdg-desktop-portal/hyprland-portals.conf"
 copy "$HOME/.config/wireplumber"            "config/"
 
@@ -54,7 +54,7 @@ echo "== Shell =="
 copy "$HOME/.bashrc" "home/.bashrc"
 copy "$HOME/.zshrc"  "home/.zshrc"
 
-echo "== System (sudo, nur lesen) =="
+echo "== System (sudo, read only) =="
 for f in /etc/iwd/main.conf /etc/sddm.conf.d/theme.conf /etc/default/grub \
          /etc/systemd/logind.conf.d/power-key.conf /etc/sysctl.d/99-split-lock.conf; do
   if sudo test -e "$f"; then
@@ -64,16 +64,16 @@ for f in /etc/iwd/main.conf /etc/sddm.conf.d/theme.conf /etc/default/grub \
 done
 sudo grep -v '^#' /etc/dhcpcd.conf | grep -E 'denyinterfaces' > "$REPO/system/etc/dhcpcd.denyinterfaces" 2>/dev/null
 
-# SDDM-Theme "glass" (ohne background.jpg – das erzeugt set-wallpaper aus dem Wallpaper)
+# SDDM theme "glass" (without background.jpg – set-wallpaper generates that from the wallpaper)
 mkdir -p "$REPO/sddm/glass"
 for f in Main.qml theme.conf metadata.desktop; do
     cp "/usr/share/sddm/themes/glass/$f" "$REPO/sddm/glass/" && echo "  ok   /usr/share/sddm/themes/glass/$f"
 done
 
-echo "== Paketlisten =="
+echo "== Package lists =="
 pacman -Qqen > "$REPO/pkglist-repo.txt"
 pacman -Qqem > "$REPO/pkglist-aur.txt"
 
 echo
-echo "NICHT committen: /var/lib/iwd/*.psk (WLAN-Passwoerter), WireGuard-.conf, SSH-Keys, Tokens."
-echo "Fertig. Mit 'git status' und 'git diff' pruefen."
+echo "DO NOT commit: /var/lib/iwd/*.psk (Wi-Fi passwords), WireGuard .conf, SSH keys, tokens."
+echo "Done. Check with 'git status' and 'git diff'."
