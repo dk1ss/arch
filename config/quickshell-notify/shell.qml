@@ -5,15 +5,15 @@ import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
 
-// Eigener Benachrichtigungs-Dienst (ersetzt dunst).
-// Aufbau wie macOS (Icon, Titel + Zeit, Text), dazu eine ablaufende Leiste in der Theme-Farbe.
-// Schrift: Systemschrift (keine feste Angabe, Qt nimmt die Standard-Sans von fontconfig).
-//  - Klick: Standard-Aktion der App (z. B. Chat öffnen), sonst schließen
-//  - Rechtsklick: schließen
-//  - Maus drauf: Timer pausiert, Aktions-Knöpfe und ganzer Text erscheinen
-//  - Kritische Meldungen bleiben, bis du sie schließt (rote Leiste)
-//  - Nicht stören (Kachel im Kontrollzentrum, Datei ~/.local/state/dnd): normale Meldungen werden
-//    nicht angezeigt, kritische (z. B. Akku fast leer) kommen trotzdem
+// Custom notification daemon (replaces dunst).
+// Layout like macOS (icon, title + time, text), plus a countdown bar in the theme color.
+// Font: system font (no fixed value, Qt uses the default sans from fontconfig).
+//  - Click: the app's default action (e.g. open the chat), otherwise close
+//  - Right-click: close
+//  - Hover: timer pauses, action buttons and the full text appear
+//  - Critical notifications stay until you close them (red bar)
+//  - Do Not Disturb (tile in the control center, file ~/.local/state/dnd): normal notifications are
+//    not shown, critical ones (e.g. battery almost empty) still come through
 
 ShellRoot {
     id: root
@@ -31,7 +31,7 @@ ShellRoot {
         }
     }
 
-    // Nicht stören: "1" = an. Schreibt das Kontrollzentrum in der Bar.
+    // Do Not Disturb: "1" = on. Written by the control center in the bar.
     FileView {
         id: dndFile
         path: Quickshell.env("HOME") + "/.local/state/dnd"
@@ -40,8 +40,8 @@ ShellRoot {
     }
     readonly property bool dnd: dndFile.text().trim() === "1"
 
-    // --- Verlauf: ~/.local/state/notifications.json, neueste zuerst, höchstens 50.
-    // Die Bar zeigt ihn im Kontrollzentrum an, löscht Einträge und setzt "unread" zurück.
+    // --- History: ~/.local/state/notifications.json, newest first, at most 50.
+    // The bar shows it in the control center, deletes entries and resets "unread".
     FileView {
         id: histFile
         path: Quickshell.env("HOME") + "/.local/state/notifications.json"
@@ -74,7 +74,7 @@ ShellRoot {
         histFile.setText(JSON.stringify(h))
     }
 
-    // Kontrollzentrum offen? (schreibt die Bar) -> Karten rücken nach links daneben
+    // Control center open? (written by the bar) -> cards move to the left next to it
     FileView {
         id: ccFile
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/cc-open"
@@ -82,7 +82,7 @@ ShellRoot {
         onFileChanged: reload()
     }
     readonly property bool ccOpen: ccFile.text().trim() === "1"
-    // so weit rücken die Karten: Breite Kontrollzentrum (340) + Übergang (16)
+    // how far the cards move: control center width (340) + joint (16)
     readonly property int ccShift: 356
 
     NotificationServer {
@@ -91,8 +91,8 @@ ShellRoot {
         bodySupported: true
         actionsSupported: true
         imageSupported: true
-        // Jede Meldung kommt in den Verlauf (auch bei "Nicht stören").
-        // Bei "Nicht stören" nur kritische Meldungen anzeigen, die anderen gleich verwerfen.
+        // Every notification goes into the history (also with "Do Not Disturb").
+        // With "Do Not Disturb" only show critical notifications, discard the others right away.
         onNotification: n => {
             root.addHistory(n)
             if (root.dnd && n.urgency !== NotificationUrgency.Critical) n.expire()
@@ -100,7 +100,7 @@ ShellRoot {
         }
     }
 
-    // Für die Zeitangabe ("now", "2m ago") – tickt alle 30 Sekunden
+    // For the time label ("now", "2m ago") – ticks every 30 seconds
     property real now: Date.now()
     Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = Date.now() }
 
@@ -108,13 +108,13 @@ ShellRoot {
         id: popupWindow
         anchors.top: true
         anchors.right: true
-        margins.top: 36        // unter der Bar (28) + Abstand wie bei den Fenstern (8)
+        margins.top: 36        // below the bar (28) + gap like the windows (8)
         margins.right: 8
-        // Feste Größe: das Fenster springt nie in der Höhe, dadurch keine Blur-Reste.
-        // Durchsichtige Bereiche werden nicht weichgezeichnet (ignore_alpha in Hyprland)
-        // und sind dank der Maske auch durchklickbar.
-        // Breiter als eine Karte, damit die Karten bei offenem Kontrollzentrum nach links
-        // gleiten können, ohne dass sich das Fenster bewegt (sonst ruckelt es)
+        // Fixed size: the window never jumps in height, so no blur leftovers.
+        // Transparent areas aren't blurred (ignore_alpha in Hyprland)
+        // and thanks to the mask they can be clicked through.
+        // Wider than one card so the cards can glide to the left when the control center is open
+        // without the window moving (otherwise it stutters)
         implicitWidth: 350 + root.ccShift
         implicitHeight: 720
         color: "transparent"
@@ -129,7 +129,7 @@ ShellRoot {
             width: 350
             x: root.ccOpen ? 0 : root.ccShift
             Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-            spacing: 0   // Abstand steckt in jedem Eintrag, damit er beim Verschwinden mit zusammenklappt
+            spacing: 0   // spacing lives in each entry so it collapses along with it when it disappears
 
             Repeater {
                 model: server.trackedNotifications
@@ -144,19 +144,19 @@ ShellRoot {
                     readonly property bool hovered: hoverH.hovered
                     readonly property var buttons: Array.from(n.actions ?? []).filter(a => a.identifier !== "default" && a.text !== "")
 
-                    property real life: 1        // 1 = gerade gekommen, 0 = läuft ab
-                    property real collapse: 1    // 1 = offen, 0 = zusammengeklappt
+                    property real life: 1        // 1 = just arrived, 0 = expiring
+                    property real collapse: 1    // 1 = open, 0 = collapsed
                     property bool leaving: false
                     property var pendingAction: null
                     property string closeKind: "dismiss"
 
-                    // Höchstens 4 gleichzeitig, ältere warten unsichtbar
+                    // At most 4 at once, older ones wait invisibly
                     visible: index >= server.trackedNotifications.values.length - 4
                     width: stack.width
                     height: (card.height + 10) * collapse
                     clip: true
 
-                    // Schließen mit Animation: rausgleiten, dann zusammenklappen, dann wirklich entfernen
+                    // Close with animation: slide out, then collapse, then actually remove
                     function close(kind, action) {
                         if (leaving) return
                         leaving = true
@@ -176,7 +176,7 @@ ShellRoot {
                         target: entry
                         property: "life"
                         from: 1; to: 0
-                        duration: entry.n.expireTimeout > 0 ? Math.min(entry.n.expireTimeout, 8) * 1000 : 5000   // Sekunden; höchstens 8 s, der Verlauf hebt sie auf
+                        duration: entry.n.expireTimeout > 0 ? Math.min(entry.n.expireTimeout, 8) * 1000 : 5000   // seconds; at most 8 s, the history keeps them
                         paused: running && entry.hovered
                         onFinished: if (!entry.leaving) entry.close("expire")
                     }
@@ -199,7 +199,7 @@ ShellRoot {
                                 const n = entry.n
                                 const a = entry.pendingAction
                                 if (a) {
-                                    // "resident"-Meldungen bleiben nach einer Aktion bestehen – dann selbst schließen
+                                    // "resident" notifications stay after an action – then close them ourselves
                                     const keep = n.resident
                                     a.invoke()
                                     if (keep) n.dismiss()
@@ -240,7 +240,7 @@ ShellRoot {
                             width: parent.width - 28
                             implicitHeight: Math.max(icon.visible ? 38 : 0, textCol.implicitHeight)
 
-                            // App-Icon oder Bild der Nachricht (z. B. Profilbild), leicht abgerundet
+                            // App icon or the notification's image (e.g. profile picture), slightly rounded
                             ClippingRectangle {
                                 id: icon
                                 readonly property string src: {
@@ -269,7 +269,7 @@ ShellRoot {
                                 width: parent.width - x
                                 spacing: 2
 
-                                // Titel + Zeit in einer Zeile
+                                // Title + time on one line
                                 Item {
                                     width: parent.width
                                     height: title.implicitHeight
@@ -309,7 +309,7 @@ ShellRoot {
                                     opacity: 0.8
                                 }
 
-                                // Aktionen nur beim Drüberfahren
+                                // Actions only on hover
                                 Row {
                                     visible: entry.hovered && entry.buttons.length > 0
                                     topPadding: 8
@@ -342,7 +342,7 @@ ShellRoot {
                             }
                         }
 
-                        // Ablaufende Leiste unten: Theme-Farbe, bei kritischen Meldungen rot und voll
+                        // Countdown bar at the bottom: theme color, red and full for critical notifications
                         Rectangle {
                             x: 18
                             y: parent.height - 7
