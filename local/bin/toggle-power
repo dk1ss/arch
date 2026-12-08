@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# Schublade der Bar; offene Overlays (Wallpaper, Übersicht …) vorher schließen
+# Bar drawer; close open overlays (wallpaper, overview …) first
 qs ipc -p "$HOME/.config/quickshell-overlays" call overlay close >/dev/null 2>&1
 exec qs ipc call bar power
