@@ -1,5 +1,5 @@
-# Starship – Variante A: minimal, eine Zeile (Arch, Ordner, Git, Dauer, Pfeil)
-# Farben = Terminal-Farben aus dem Kitty-Theme -> wechseln mit theme-switch automatisch mit
+# Starship – variant A: minimal, one line (Arch, folder, Git, duration, arrow)
+# Colors = terminal colors from the kitty theme -> switch automatically with theme-switch
 add_newline = true
 
 format = """
@@ -27,7 +27,7 @@ Arch = "󰣇"
 format = "[ $path ]($style)"
 style = "bold blue"
 truncation_length = 3
-truncate_to_repo = true      # im Git-Ordner nur den Ordnernamen zeigen
+truncate_to_repo = true      # inside a Git folder only show the folder name
 
 [directory.substitutions]
 "Documents" = "󰈙 "
@@ -43,11 +43,11 @@ style = "bold purple"
 [git_status]
 format = "[($all_status$ahead_behind )]($style)"
 style = "bold yellow"
-modified = "!${count}"      # z. B. !1 = eine geänderte Datei
+modified = "!${count}"      # e.g. !1 = one modified file
 untracked = "?${count}"
 staged = "+${count}"
 
-# Dauer nur bei langsamen Befehlen (ab 2 s)
+# Duration only for slow commands (from 2 s)
 [cmd_duration]
 min_time = 2000
 format = "[took $duration ]($style)"
