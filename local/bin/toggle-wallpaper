@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# Vorschaubilder im Hintergrund aktualisieren, Picker sofort öffnen
+# Refresh thumbnails in the background, open the picker immediately
 "$HOME/.local/bin/wallpaper-thumbs" >/dev/null 2>&1 &
 exec "$HOME/.local/bin/overlay" wallpaper
