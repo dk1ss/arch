@@ -103,15 +103,15 @@ hl.config({
 	},
 
 	decoration = {
-		-- Apple-Ecken: rounding_power > 2 macht aus dem Kreisbogen eine "Squircle"-Ecke wie bei macOS/iOS.
-		-- Wirkt dadurch kleiner, deshalb etwas größerer Radius.
+		-- Apple corners: rounding_power > 2 turns the circular arc into a "squircle" corner like macOS/iOS.
+		-- That makes it look smaller, hence a slightly larger radius.
 		rounding = 14,
 		rounding_power = 3,
 
 		active_opacity = 1.0,
 		inactive_opacity = 0.92,
 
-		-- Weicher, großer Schatten wie bei macOS-Fenstern; inaktive Fenster schwächer
+		-- Soft, large shadow like macOS windows; weaker for inactive windows
 		shadow = {
 			enabled = true,
 			range = 24,
@@ -120,9 +120,9 @@ hl.config({
 			color_inactive = 0x28000000,
 		},
 
-		-- Milchglas: mehr Durchgänge = weicher, etwas Rauschen gegen Farbstreifen.
-		-- xray = false: Bar und Popups zeigen die Fenster dahinter verschwommen (echtes Glas),
-		-- nicht nur das Wallpaper.
+		-- Frosted glass: more passes = softer, a bit of noise against color banding.
+		-- xray = false: the bar and popups show the windows behind them blurred (real glass),
+		-- not just the wallpaper.
 		blur = {
 			enabled = true,
 			size = 8,
@@ -216,7 +216,7 @@ hl.config({
 	misc = {
 		force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
-		-- Jede Taste / Mausbewegung weckt einen ausgeschalteten Bildschirm (Absicherung zu hypridle)
+		-- Any key / mouse movement wakes a screen that is off (safety net for hypridle)
 		key_press_enables_dpms = true,
 		mouse_move_enables_dpms = true,
 	},
@@ -406,9 +406,9 @@ hl.layer_rule({ name = "glass-wallpaper", match = { namespace = "wallpaper-picke
 hl.layer_rule({ name = "glass-calendar", match = { namespace = "quickshell-calendar" }, blur = true, ignore_alpha = 0.05 })
 
 
--- ---- Eigene Animationen (überschreiben die Standardwerte oben) ----
--- Fenster ploppen weich auf, Workspaces gleiten seitlich (passt zur 3-Finger-Geste),
--- der Scratchpad gleitet von oben herein.
+-- ---- Custom animations (override the defaults above) ----
+-- Windows pop in softly, workspaces slide sideways (matches the 3-finger gesture),
+-- the scratchpad slides in from the top.
 hl.curve("emphasized", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("overshot", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
@@ -421,12 +421,12 @@ hl.animation({ leaf = "workspacesOut", enabled = true, speed = 4.5, bezier = "em
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "emphasized", style = "slidevert" })
 
 
--- Zwischenablage (Schublade der Bar)
+-- Clipboard (bar drawer)
 
--- Bildschirmaufnahme (nochmal drücken = stoppen)
+-- Screen recording (press again = stop)
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/record"))
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/record --full"))
 
--- OSD für die Feststelltaste: Taste wird nicht abgefangen (non_consuming), nach dem Loslassen
--- landet der Zustand in einer Datei, die die Bar beobachtet
+-- OSD for caps lock: the key isn't intercepted (non_consuming); after release
+-- the state ends up in a file the bar watches
 hl.bind("Caps_Lock", hl.dsp.exec_cmd([[hyprctl devices -j | jq -r '.keyboards[] | select(.main) | .capsLock' > "$XDG_RUNTIME_DIR/osd-caps"]]), { non_consuming = true, release = true, ignore_mods = true })
