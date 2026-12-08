@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Für hyprlock: aktueller Song. Aufruf: lock-media title | artist | cover
-# Läuft nichts (oder kein Player offen), kommt leerer Text bzw. ein durchsichtiges Bild.
+# For hyprlock: the current song. Usage: lock-media title | artist | cover
+# If nothing is playing (or no player is open), returns empty text or a transparent image.
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/lock-media"
 empty="$cache/empty.png"
 mkdir -p "$cache"
 [[ -s "$empty" ]] || echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg==' | base64 -d > "$empty"
 
-# Cover ausgeben und als "current" merken: hyprlock zeigt das beim Sperren sofort an
-zeige() { ln -sfn "$1" "$cache/current"; echo "$1"; }
+# Output the cover and remember it as "current": hyprlock shows it instantly when locking
+show() { ln -sfn "$1" "$cache/current"; echo "$1"; }
 
 status=$(playerctl status 2>/dev/null)
 if [[ "$status" != "Playing" && "$status" != "Paused" ]]; then
-    [[ "$1" == cover ]] && zeige "$empty"
+    [[ "$1" == cover ]] && show "$empty"
     exit 0
 fi
 
-# Lange Titel kürzen (bash zählt Zeichen, nicht Bytes -> Umlaute bleiben heil)
+# Shorten long titles (bash counts characters, not bytes -> umlauts stay intact)
 kurz() { local t="$1"; (( ${#t} > 40 )) && t="${t:0:39}…"; printf '%s\n' "$t"; }
 
 case "$1" in
@@ -26,12 +26,12 @@ case "$1" in
         case "$url" in
             file://*)
                 p="${url#file://}"
-                zeige "$(printf '%b' "${p//%/\\x}")" ;;   # %20 usw. zurückwandeln
+                show "$(printf '%b' "${p//%/\\x}")" ;;   # decode %20 etc.
             http*)
-                # Online-Cover (z. B. Spotify, Browser) einmal herunterladen und merken
+                # Download online covers (e.g. Spotify, browser) once and remember them
                 f="$cache/$(printf '%s' "$url" | md5sum | cut -c1-12).img"
                 [[ -s "$f" ]] || curl -sfL --max-time 3 -o "$f" "$url"
-                [[ -s "$f" ]] && zeige "$f" || zeige "$empty" ;;
-            *)  zeige "$empty" ;;
+                [[ -s "$f" ]] && show "$f" || show "$empty" ;;
+            *)  show "$empty" ;;
         esac ;;
 esac
