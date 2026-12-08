@@ -1,90 +1,90 @@
 # dotfiles – Arch + Hyprland + Quickshell
 
-Acer-Laptop (Intel-CPU, Intel-Iris-Grafik), Dual-Boot mit Windows 11.
-Glas-Look im Apple-Stil: dunkle, halbdurchsichtige Flächen mit Blur, Inter als Schrift, Material Symbols als Icons.
+Acer laptop (Intel CPU, Intel Iris graphics), dual boot with Windows 11.
+Apple-style glass look: dark, translucent surfaces with blur, Inter as the font, Material Symbols as icons.
 
-## Aufbau
+## Layout
 
-| Pfad im Repo | Ziel auf dem System |
+| Path in repo | Target on the system |
 |---|---|
 | `config/*` | `~/.config/*` |
 | `local/bin/*` | `~/.local/bin/*` |
-| `system/*` | `/` – nur von Hand und einzeln übernehmen (UUIDs/Interfaces sind maschinenspezifisch) |
-| `sddm/glass/` + `sddm/install.sh` | SDDM-Theme, einmalig installieren (Hintergrund = aktuelles Wallpaper, weichgezeichnet) |
-| `docs/` | Pakete, Entscheidungen, gelöste Probleme, offene Punkte |
+| `system/*` | `/` – apply by hand, one file at a time (UUIDs/interfaces are machine-specific) |
+| `sddm/glass/` + `sddm/install.sh` | SDDM theme, install once (background = current wallpaper, blurred) |
+| `docs/` | Packages, decisions, solved problems, open issues |
 
-## Aktualisieren
+## Updating
 
 ```
 cd ~/dotfiles
-./collect.sh          # kopiert die echten Dateien ins Repo + erzeugt Paketlisten
+./collect.sh          # copies the live files into the repo + generates package lists
 git status && git diff
 git add -A && git commit -m "…" && git push
 ```
 
-`collect.sh` erfasst alle `~/.config/quickshell*`-Instanzen, alle `toggle-*`-Scripts sowie
-hypridle, fontconfig, qt6ct, Portal- und WirePlumber-Config. Neue Scripts in `~/.local/bin`
-in die Liste im Script eintragen. Gelöschte Dateien entfernt es nicht – die mit `git rm` löschen.
+`collect.sh` picks up every `~/.config/quickshell*` instance, all `toggle-*` scripts, plus
+the hypridle, fontconfig, qt6ct, portal and WirePlumber configs. New scripts in `~/.local/bin`
+need to be added to the list in the script. It doesn't remove deleted files – delete those with `git rm`.
 
-## Komponenten
+## Components
 
-| Zweck | Tool | Aufruf |
+| Purpose | Tool | How to open |
 |---|---|---|
-| Compositor | Hyprland (Config in Lua) | – |
-| Bar | Quickshell (`quickshell`), durchgehend mit gewölbten Ecken | Autostart, SUPER+Shift+Leertaste blendet sie aus/ein |
-| Benachrichtigungen | Quickshell (`quickshell-notify`, ersetzt dunst) | Autostart |
-| App-Launcher | Schublade der Bar (`quickshell/shell.qml`) | SUPER+R |
-| Theme-Picker | Schublade der Bar + `theme-switch` | SUPER+T |
-| Wallpaper-Picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww für Bilder, mpvpaper für Videos) | SUPER+W |
-| Power-Menü | Reihe im Kontrollzentrum (Power-Knopf) | – |
-| Zwischenablage | cliphist + Schublade der Bar | SUPER+V |
-| Tastenkürzel-Übersicht | Quickshell (`quickshell-keybinds`) | SUPER+H |
-| Lockscreen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatisch über hypridle |
-| Leerlauf | hypridle: 5 min dimmen, 6 min sperren, 6,5 min Bildschirm aus, 15 min Standby (nur im Akkubetrieb) | Autostart |
-| Login | SDDM, eigenes Theme `glass` im Stil von hyprlock (`sddm/`) | `sddm/install.sh` |
-| Terminal | kitty + starship, Schrift Maple Mono NF | – |
-| Dateimanager | yazi (Thunar als GUI-Fallback) | SUPER+E |
-| Systemmonitor | btop (Theme passend) | über den Launcher |
-| Systeminfo | fastfetch (Kästen, Nerd-Icons, Theme-Farbe) | `fastfetch` |
-| Kontrollzentrum | Quickshell (in der Bar): WLAN, Bluetooth, Nicht stören, Nachtlicht, Lautstärke, Helligkeit, Verlauf der Benachrichtigungen | Klick auf die Status-Icons |
-| WLAN / Bluetooth Details | impala / bluetui | Pfeil in der Kachel |
-| Dashboard | Kalender, Wetter, System, Musik (Quickshell, in der Bar) | Klick auf die Uhr (Rechtsklick: calcure) |
-| Screenshots | grim + slurp + wl-copy, Bearbeiten mit satty (`local/bin/screenshot`) | Print (Bereich) / Shift+Print (ganz) |
-| Netzwerk | iwd (WLAN) + dhcpcd (nur Ethernet) | – |
-| Bootloader | GRUB (Dual-Boot mit Windows) | – |
+| Compositor | Hyprland (config in Lua) | – |
+| Bar | Quickshell (`quickshell`), full width with curved corners | Autostart; SUPER+Shift+Space toggles it |
+| Notifications | Quickshell (`quickshell-notify`, replaces dunst) | Autostart |
+| App launcher | Bar drawer (`quickshell/shell.qml`) | SUPER+R |
+| Theme picker | Bar drawer + `theme-switch` | SUPER+T |
+| Wallpaper picker | Quickshell (`quickshell-wallpaper`) + `set-wallpaper` (awww for images, mpvpaper for videos) | SUPER+W |
+| Power menu | Row in the control center (power button) | – |
+| Clipboard | cliphist + bar drawer | SUPER+V |
+| Keybind overview | Quickshell (`quickshell-keybinds`) | SUPER+H |
+| Lock screen | hyprlock (`config/hypr/hyprlock.conf`) | SUPER+L (`loginctl lock-session`), automatically via hypridle |
+| Idle | hypridle: dim after 5 min, lock after 6 min, screen off after 6.5 min, suspend after 15 min (on battery only) | Autostart |
+| Login | SDDM, custom `glass` theme matching hyprlock (`sddm/`) | `sddm/install.sh` |
+| Terminal | kitty + starship, font Maple Mono NF | – |
+| File manager | yazi (Thunar as GUI fallback) | SUPER+E |
+| System monitor | btop (matching theme) | via the launcher |
+| System info | fastfetch (boxes, Nerd icons, theme color) | `fastfetch` |
+| Control center | Quickshell (in the bar): Wi-Fi, Bluetooth, Do Not Disturb, night light, volume, brightness, notification history | Click the status icons |
+| Wi-Fi / Bluetooth details | impala / bluetui | Arrow in the tile |
+| Dashboard | Calendar, weather, system, music (Quickshell, in the bar) | Click the clock (right-click: calcure) |
+| Screenshots | grim + slurp + wl-copy, editing with satty (`local/bin/screenshot`) | Print (area) / Shift+Print (full screen) |
+| Network | iwd (Wi-Fi) + dhcpcd (Ethernet only) | – |
+| Bootloader | GRUB (dual boot with Windows) | – |
 
-Quickshell-Instanzen, die bei Bedarf starten, laufen über `toggle-*`-Wrapper in `local/bin/`.
-Bar neu laden: `pkill -xf quickshell; quickshell &` (nicht `pkill -x`, das beendet auch Overlays und Benachrichtigungen).
+Quickshell instances that start on demand run through `toggle-*` wrappers in `local/bin/`.
+Reload the bar: `pkill -xf quickshell; quickshell &` (not `pkill -x`, which also kills the overlays and notifications).
 
 ## Themes
 
-`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `kanagawa`, `everforest` und `midnight`
-(eigenes, Apple-Farben, GTK-Theme WhiteSur-Dark). Ordner: `~/.config/hypr/themes/<name>/`. Jedes Theme hat ein echtes
-GTK-Theme (in `theme-switch` eingetragen) und ein btop-Theme.
+`catppuccin-mocha`, `tokyo-night`, `gruvbox`, `nord`, `kanagawa`, `everforest` and `midnight`
+(custom, Apple colors, GTK theme WhiteSur-Dark). Folder: `~/.config/hypr/themes/<name>/`. Every theme has a real
+GTK theme (registered in `theme-switch`) and a btop theme.
 
-Übergreifend: Icons **WhiteSur-dark** (für Qt/Quickshell über `qt6ct`), Cursor **Bibata-Modern-Classic**.
-GRUB ohne Theme (Standard-Menü).
+Shared across themes: **WhiteSur-dark** icons (for Qt/Quickshell via `qt6ct`), **Bibata-Modern-Classic** cursor.
+GRUB without a theme (default menu).
 
-Jedes Theme enthält `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty-colors.conf`,
-`cava-colors`, `gtk-colors.css`, ggf. ein btop-Theme. Umschalten: `theme-switch <name>`.
+Each theme contains `colors.json` (Quickshell), `colors.lua` (Hyprland), `kitty-colors.conf`,
+`cava-colors`, `gtk-colors.css`, and a btop theme where needed. Switch with `theme-switch <name>`.
 
-## Stil (überall gleich)
+## Style (consistent everywhere)
 
-- Fläche: Glasfarbe des Themes (`colors.json` → `glass`, midnight Schwarz) mit 65 % – Bar, Schubladen,
-  Launcher, Picker, Power, Keybinds, Benachrichtigungen und kitty
-- Rand 1 px `Qt.rgba(1, 1, 1, 0.12)`, Radius 18 (Popups); Bar nur feine Kante unten, Ecken Radius 22
-  Squircle (parallel zu den Fenstern: 14 + 8)
-- hyprlock, SDDM und die Abdunklung im Wallpaper-Picker: 35 % Schwarz (nur über dem Wallpaper)
-- Schrift `sans-serif` (= Inter über fontconfig); Uhr fett, Hover-Texte und Auswahl Medium, sonst Normal
-- Zahlen mit `font.features: { "tnum": 1 }`, damit nichts springt
-- Icons: Material Symbols Rounded (AUR: `ttf-material-symbols-variable-git`), App-Icons: Papirus
-- Blur über Hyprland-Layer-Regeln pro Namespace; jede neue Quickshell-Instanz braucht eine eigene Regel
+- Surface: the theme's glass color (`colors.json` → `glass`, black for midnight) at 65 % – bar, drawers,
+  launcher, pickers, power, keybinds, notifications and kitty
+- Border 1 px `Qt.rgba(1, 1, 1, 0.12)`, radius 18 (popups); the bar only has a thin bottom edge, corners radius 22
+  squircle (parallel to the windows: 14 + 8)
+- hyprlock, SDDM and the dimming in the wallpaper picker: 35 % black (only over the wallpaper)
+- Font `sans-serif` (= Inter via fontconfig); clock bold, hover text and selection medium, everything else regular
+- Numbers use `font.features: { "tnum": 1 }` so nothing jumps around
+- Icons: Material Symbols Rounded (AUR: `ttf-material-symbols-variable-git`), app icons: Papirus
+- Blur via Hyprland layer rules per namespace; every new Quickshell instance needs its own rule
 
-## Neues System aufsetzen
+## Setting up a new system
 
-1. Pakete aus `docs/packages.md` bzw. `pkglist-repo.txt` / `pkglist-aur.txt` installieren
+1. Install the packages from `docs/packages.md` or `pkglist-repo.txt` / `pkglist-aur.txt`
 2. `config/` → `~/.config/`, `local/bin/` → `~/.local/bin/` (`chmod +x`)
-3. `system/`-Dateien einzeln prüfen und übernehmen
-4. `theme-switch midnight`, in `qt6ct` Icon-Theme Papirus-Dark und Schrift Inter setzen
+3. Review and apply the `system/` files one by one
+4. `theme-switch midnight`, then set the icon theme Papirus-Dark and the font Inter in `qt6ct`
 
-Keine Passwörter, Schlüssel oder `.psk`-Dateien ins Repo – `.gitignore` schließt sie aus.
+No passwords, keys or `.psk` files in the repo – `.gitignore` excludes them.
