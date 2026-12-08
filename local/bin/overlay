@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# overlay <name>: Overlay ein-/ausblenden (wallpaper, keybinds, power, overview).
-# Alle laufen in einem Quickshell im Hintergrund – das geht praktisch sofort.
-# Launcher und Theme-Picker sind Schubladen der Bar (toggle-launcher / toggle-theme).
+# overlay <name>: show/hide an overlay (wallpaper, keybinds, power, overview).
+# They all run in one Quickshell instance in the background – practically instant.
+# The launcher and theme picker are drawers of the bar (toggle-launcher / toggle-theme).
 D="$HOME/.config/quickshell-overlays"
-qs ipc call bar closeDrawers >/dev/null 2>&1          # Schubladen der Bar zu, damit nur eins offen ist
+qs ipc call bar closeDrawers >/dev/null 2>&1          # close the bar's drawers so only one thing is open
 qs ipc -p "$D" call overlay toggle "${1:?}" >/dev/null 2>&1 && exit 0
-# Läuft noch nicht (z. B. abgestürzt) → starten und dann öffnen
+# Not running yet (e.g. crashed) → start it, then open
 quickshell -p "$D" >/dev/null 2>&1 & disown
 for _ in $(seq 30); do
     sleep 0.1
