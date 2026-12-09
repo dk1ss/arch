@@ -1585,13 +1585,12 @@ ShellRoot {
                         radius: 14
                         color: Qt.rgba(1, 1, 1, 0.07)
 
-                        Rectangle {
+                        ClippingRectangle {
                             id: dashArt
                             x: 12
                             anchors.verticalCenter: parent.verticalCenter
                             width: 80; height: 80; radius: 10
                             color: Qt.rgba(1, 1, 1, 0.10)
-                            clip: true
                             Text {
                                 anchors.centerIn: parent
                                 visible: dashArtImg.status !== Image.Ready
@@ -2095,13 +2094,12 @@ ShellRoot {
                         color: hHover.hovered ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(1, 1, 1, 0.07)
                         HoverHandler { id: hHover }
 
-                        Rectangle {
+                        ClippingRectangle {
                             id: hIcon
                             x: 10
                             anchors.verticalCenter: parent.verticalCenter
                             width: 30; height: 30; radius: 8
                             color: Qt.rgba(1, 1, 1, 0.10)
-                            clip: true
                             Text {
                                 anchors.centerIn: parent
                                 visible: hImg.status !== Image.Ready
