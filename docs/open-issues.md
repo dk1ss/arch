@@ -9,9 +9,6 @@
   `pacman -Qs nvidia` should be empty, otherwise remove the packages.
 - **Monitor config** in `hyprland.lua` may still be tuned for the old setup; check/adjust it for the
   laptop screen.
-- **BIOS password** locked (Acer, unlock key shown). Unlock via Acer support
-  or a master code generator. After a reset the boot order may need checking/restoring:
-  `efibootmgr -v` → delete the ghost entry, `efibootmgr -o <Linux>,<Windows>,...`
 
 ## Themes
 - **Delete Dracula/Rose Pine**: remove the folder + GTK package, and the entries in `theme-switch`.
@@ -42,8 +39,6 @@
   or a slow network (school Wi-Fi) – test at home, otherwise enable crossfade in Spotify.
 - `~/go` (Go module cache, read-only): can be deleted with `go clean -modcache`.
 - Arduino IDE (`arduino-ide-bin`) installation aborted (AUR git error), not installed.
-- Security: my Wi-Fi password was visible in a chat screenshot – never put it in the repo,
-  change it on the router if needed.
 
 ## Done (September 2026)
 - New `machine-id` for the laptop clone
