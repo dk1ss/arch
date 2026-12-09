@@ -4,7 +4,23 @@ My Arch Linux setup on an Acer laptop (Intel CPU, Intel Iris graphics), dual-boo
 Apple-style glass look: dark, translucent surfaces with blur, Inter as the font, Material Symbols as icons.
 The bar, launcher, notifications, pickers and menus are all custom Quickshell (QML) components.
 
-<!-- Screenshots go here, e.g.: ![Desktop](docs/screenshots/desktop.png) -->
+![Desktop](docs/screenshots/desktop.jpg)
+
+▶️ **[Watch the demo video](docs/screenshots/demo.mp4)** – dashboard, control center, launcher, wallpaper picker, keybinds and lock screen in motion.
+
+| Dashboard | Control center |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.jpg) | ![Control center](docs/screenshots/control-center.jpg) |
+| **Launcher** | **Wallpaper picker** |
+| ![Launcher](docs/screenshots/launcher.jpg) | ![Wallpaper picker](docs/screenshots/wallpaper-picker.jpg) |
+| **Keybind overview** | **Lock screen** |
+| ![Keybinds](docs/screenshots/keybinds.jpg) | ![Lock screen](docs/screenshots/lockscreen.jpg) |
+
+**One setup, several themes** – switched live with `theme-switch` (SUPER+T):
+
+| | | |
+|---|---|---|
+| ![Theme](docs/screenshots/theme-1.jpg) | ![Theme](docs/screenshots/theme-2.jpg) | ![Theme](docs/screenshots/theme-3.jpg) |
 
 More details: [decisions](docs/decisions.md) · [solved problems](docs/fixes.md) · [packages](docs/packages.md) · [open issues](docs/open-issues.md)
 
