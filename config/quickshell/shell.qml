@@ -700,7 +700,7 @@ ShellRoot {
             onFileChanged: reload()
             onLoaded: {
                 if (!bar.applyBrightness(text())) return
-                osd.show(bar.brightness < 0.5 ? "brightness_low" : "brightness_high",
+                osd.show("sunny",
                          bar.brightness, "", "")   // bar only, no percentage (like GNOME/macOS)
             }
         }
@@ -1819,58 +1819,65 @@ ShellRoot {
                 Item {
                     id: powerRow
                     width: parent.width
-                    height: control.powerOpen ? 62 : 0
+                    height: control.powerOpen ? 58 : 0
                     visible: height > 0.5
                     clip: true
                     Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-                    Row {
-                        id: powerBtns
+                    // One surface, four fields (fewer boxes, calmer)
+                    Rectangle {
                         width: parent.width
-                        spacing: 6
+                        height: 58
+                        radius: 14
+                        color: Qt.rgba(1, 1, 1, 0.07)
                         // hangs on the bottom edge of the row -> glides out like the drawers
-                        y: parent.height - 62
-                        opacity: Math.min(1, parent.height / 62 * 1.5)
-                        Repeater {
-                            // Like GNOME: lock has its own button in the header, the rest goes here.
-                            // Material Symbols: moon / rotate-ccw / power / log-out
-                            model: [{ icon: "bedtime", label: "Sleep",    cmd: "systemctl suspend" },
-                                    { icon: "restart_alt", label: "Restart",  cmd: "systemctl reboot" },
-                                    { icon: "power_settings_new", label: "Shut down", cmd: "systemctl poweroff" },
-                                    { icon: "logout", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" }]
-                            delegate: Rectangle {
-                                id: pBtn
-                                required property var modelData
-                                width: (powerBtns.width - 3 * powerBtns.spacing) / 4
-                                height: 62
-                                radius: 14
-                                color: pArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07)
-                                Behavior on color { ColorAnimation { duration: 120 } }
-                                Column {
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Text {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: pBtn.modelData.icon
-                                        font.family: "Material Symbols Rounded"
-                                        font.variableAxes: ({ "FILL": 0, "wght": 500 })
-                                        renderType: Text.NativeRendering
-                                        font.pixelSize: 20
-                                        color: pal.fg
+                        y: parent.height - 58
+                        opacity: Math.min(1, parent.height / 58 * 1.5)
+                        Row {
+                            id: powerBtns
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            Repeater {
+                                // Like GNOME: lock has its own button in the header, the rest goes here.
+                                // Material Symbols: moon / rotate-ccw / power / log-out
+                                model: [{ icon: "bedtime", label: "Sleep",    cmd: "systemctl suspend" },
+                                        { icon: "restart_alt", label: "Restart",  cmd: "systemctl reboot" },
+                                        { icon: "power_settings_new", label: "Shut down", cmd: "systemctl poweroff" },
+                                        { icon: "logout", label: "Log out",  cmd: "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" }]
+                                delegate: Rectangle {
+                                    id: pBtn
+                                    required property var modelData
+                                    width: powerBtns.width / 4
+                                    height: powerBtns.height
+                                    radius: 10
+                                    color: pArea.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: pBtn.modelData.icon
+                                            font.family: "Material Symbols Rounded"
+                                            font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                            renderType: Text.NativeRendering
+                                            font.pixelSize: 20
+                                            color: pal.fg
+                                        }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: pBtn.modelData.label
+                                            color: Qt.rgba(pal.fg.r, pal.fg.g, pal.fg.b, 0.8)
+                                            font.family: "sans-serif"
+                                            font.pixelSize: 11
+                                            font.weight: Font.Medium
+                                        }
                                     }
-                                    Text {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: pBtn.modelData.label
-                                        color: pal.fg
-                                        font.family: "sans-serif"
-                                        font.pixelSize: 12
-                                        font.weight: Font.Medium
+                                    MouseArea {
+                                        id: pArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: { control.open = false; Quickshell.execDetached(["bash", "-c", pBtn.modelData.cmd]) }
                                     }
-                                }
-                                MouseArea {
-                                    id: pArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: { control.open = false; Quickshell.execDetached(["bash", "-c", pBtn.modelData.cmd]) }
                                 }
                             }
                         }
@@ -1930,74 +1937,96 @@ ShellRoot {
                     }
                 }
 
-                // Power profile (power-profiles-daemon)
-                Row {
-                    id: profileRow
+                // Power profile (power-profiles-daemon): flat segmented switch, selection only subtly tinted
+                Rectangle {
                     width: parent.width
-                    spacing: 6
-                    Repeater {
-                        // Material Symbols: leaf / scale / zap
-                        model: [{ p: PowerProfile.PowerSaver, icon: "eco", name: "Saver" },
-                                { p: PowerProfile.Balanced, icon: "balance", name: "Balanced" },
-                                { p: PowerProfile.Performance, icon: "bolt", name: "Performance" }]
-                        delegate: Rectangle {
-                            id: seg
-                            required property var modelData
-                            readonly property bool sel: PowerProfiles.profile === modelData.p
-                            readonly property color ink: sel && pal.accent.hslLightness > 0.65 ? "#1c1c1e" : (sel ? "white" : pal.fg)
-                            width: (profileRow.width - 2 * profileRow.spacing) / 3
-                            height: 56
-                            radius: 14
-                            color: sel ? pal.accent : (segArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07))
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 4
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: seg.modelData.icon
-                                    font.family: "Material Symbols Rounded"
-                                    font.variableAxes: ({ "FILL": 0, "wght": 500 })
-                                    renderType: Text.NativeRendering
-                                    font.pixelSize: 20
-                                    color: seg.ink
+                    height: 44
+                    radius: 14
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                    Row {
+                        id: profileRow
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        Repeater {
+                            // Material Symbols: leaf / scale / zap
+                            model: [{ p: PowerProfile.PowerSaver, icon: "eco", name: "Saver" },
+                                    { p: PowerProfile.Balanced, icon: "balance", name: "Balanced" },
+                                    { p: PowerProfile.Performance, icon: "bolt", name: "Performance" }]
+                            delegate: Rectangle {
+                                id: seg
+                                required property var modelData
+                                readonly property bool sel: PowerProfiles.profile === modelData.p
+                                // selected: accent color on a faint accent surface; otherwise muted
+                                readonly property color ink: sel ? pal.accent : Qt.rgba(pal.fg.r, pal.fg.g, pal.fg.b, 0.8)
+                                width: profileRow.width / 3
+                                height: profileRow.height
+                                radius: 10
+                                color: sel ? Qt.rgba(pal.accent.r, pal.accent.g, pal.accent.b, 0.20)
+                                           : (segArea.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+                                Behavior on color { ColorAnimation { duration: 150 } }
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: seg.modelData.icon
+                                        font.family: "Material Symbols Rounded"
+                                        font.variableAxes: ({ "FILL": 0, "wght": 500 })
+                                        renderType: Text.NativeRendering
+                                        font.pixelSize: 16
+                                        color: seg.ink
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: seg.modelData.name
+                                        color: seg.ink
+                                        font.family: "sans-serif"
+                                        font.pixelSize: 12
+                                        font.weight: seg.sel ? Font.DemiBold : Font.Medium
+                                    }
                                 }
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: seg.modelData.name
-                                    color: seg.ink
-                                    font.family: "sans-serif"
-                                    font.pixelSize: 12
-                                    font.weight: seg.sel ? Font.DemiBold : Font.Medium
+                                MouseArea {
+                                    id: segArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: PowerProfiles.profile = seg.modelData.p
                                 }
-                            }
-                            MouseArea {
-                                id: segArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: PowerProfiles.profile = seg.modelData.p
                             }
                         }
                     }
                 }
 
-                // Sliders
-                CcSlider {
+                // Sliders: volume and brightness share one card
+                Rectangle {
                     width: parent.width
-                    fg: pal.fg; accent: pal.accent
-                    // Material Symbols: volume-x / volume-2
-                    icon: bar.muted ? "volume_off" : "volume_up"
-                    value: bar.muted ? 0 : bar.volumePct / 100
-                    onMoved: (v) => { if (bar.sink?.audio) { bar.sink.audio.muted = false; bar.sink.audio.volume = v } }
-                    onIconClicked: if (bar.sink?.audio) bar.sink.audio.muted = !bar.sink.audio.muted
-                }
-                CcSlider {
-                    width: parent.width
-                    fg: pal.fg; accent: pal.accent
-                    // Material Symbols: sun-dim / sun
-                    icon: bar.brightness < 0.5 ? "brightness_low" : "brightness_high"
-                    value: bar.brightness
-                    onMoved: (v) => bar.setBrightness(v)
+                    height: sliderCol.implicitHeight + 8
+                    radius: 14
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                    Column {
+                        id: sliderCol
+                        anchors.centerIn: parent
+                        width: parent.width
+                        CcSlider {
+                            width: parent.width
+                            height: 38
+                            color: "transparent"
+                            fg: pal.fg; accent: pal.accent
+                            // Material Symbols: volume-x / volume-2
+                            icon: bar.muted ? "volume_off" : "volume_up"
+                            value: bar.muted ? 0 : bar.volumePct / 100
+                            onMoved: (v) => { if (bar.sink?.audio) { bar.sink.audio.muted = false; bar.sink.audio.volume = v } }
+                            onIconClicked: if (bar.sink?.audio) bar.sink.audio.muted = !bar.sink.audio.muted
+                        }
+                        CcSlider {
+                            width: parent.width
+                            height: 38
+                            color: "transparent"
+                            fg: pal.fg; accent: pal.accent
+                            icon: "sunny"   // Material Symbols: classic sun with free-standing rays
+                            value: bar.brightness
+                            onMoved: (v) => bar.setBrightness(v)
+                        }
+                    }
                 }
 
                 // --- Notification history ---
