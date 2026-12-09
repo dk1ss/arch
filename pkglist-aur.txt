@@ -1,6 +1,5 @@
 ai.storyteller.artcraft-launcher
 bibata-cursor-theme
-brave-bin
 btop-theme-catppuccin
 calcure
 catppuccin-gtk-theme-mocha
@@ -19,3 +18,4 @@ visual-studio-code-bin
 whitesur-icon-theme
 wiremix-git
 yay
+zen-browser-bin
