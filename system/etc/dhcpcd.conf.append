@@ -1,3 +1,3 @@
-# An /etc/dhcpcd.conf anhaengen: dhcpcd nur fuer Ethernet, WLAN macht iwd
+# Append to /etc/dhcpcd.conf: dhcpcd only for Ethernet, iwd handles Wi-Fi
 # NOTE: since NetworkManager was removed, the interface is called "wlan0", not "wlp4s0"
 denyinterfaces wlan0
