@@ -1027,6 +1027,7 @@ ShellRoot {
                         color: Qt.rgba(1, 1, 1, 0.15)
                         Rectangle {
                             width: parent.width * Math.max(0, Math.min(1, osd.value))
+                            visible: osd.value > 0.02   // dunkelste Stufe: ganz leer, kein Reststrich
                             height: parent.height
                             radius: 2
                             color: pal.accent
